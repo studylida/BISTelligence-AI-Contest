@@ -63,7 +63,9 @@ Markdown·HTML·JSON 보고서는 같은 고정 스냅샷에서 생성합니다.
 | `interfaces`, `reports` | MCP·CLI·호스트 설치와 고정 보고서 |
 | `evaluation`, `evals/development` | 다분야 개발 과제, 실제 평가 기록의 채점과 비교 |
 
-**현재는 0.1.0 개발 계열입니다.** 구현 검사, 실제 호스트 사용, 독립 다분야 품질, 경쟁 우세를 각각 구분해 [검증 상태](docs/STATUS.md)에 기록합니다. 세 호스트의 설치 설정이 있다는 사실만으로 세 호스트 실사용이나 경쟁 우세를 주장하지 않습니다. 독립 평가의 절차와 미실행 상태는 [평가 안내](docs/EVALUATION.md)에 있습니다.
+**현재 개발 릴리스는 v0.1.0입니다.** Ubuntu·Windows·macOS에서 각 285개 검사와 깨끗한 패키지 설치를 통과했고, 별도 실제 Docker 검사 3개를 통과했습니다. [CI 기록](https://github.com/studylida/BISTelligence-AI-Contest/actions/workflows/quality.yml)에서 버전별 실행을 확인할 수 있습니다.
+
+구현 검사, 실제 호스트 사용, 독립 다분야 품질, 경쟁 우세는 각각 [검증 상태](docs/STATUS.md)에 기록합니다. 세 호스트의 설치 설정이 있다는 사실만으로 세 호스트 실사용이나 경쟁 우세를 주장하지 않습니다. 독립 평가의 절차와 미실행 상태는 [평가 안내](docs/EVALUATION.md)에 있습니다.
 
 이 프로젝트는 `idea-checker`와 독립적으로 구현합니다. `open-scout`에 의존하지 않습니다. DKM에서 참고한 출처·판본 보존, 문맥 묶음, 검색과 수치 검증의 구분은 [설계 정본](docs/design/technical_review_final_design_20261211.md)에 기록했습니다.
 
