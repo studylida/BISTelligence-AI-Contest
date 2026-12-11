@@ -1,0 +1,589 @@
+{
+  "schema_version": "1.0",
+  "evaluation_id": "development-v1",
+  "profile": "development",
+  "track": "live",
+  "dataset_label": "16 public development cases; two per domain",
+  "independent_set": false,
+  "frozen_at": null,
+  "build_ref": "development-unfrozen",
+  "cases": [
+    {
+      "case_id": "dev-rag-permissions",
+      "domain": "search_rag",
+      "rubric_ref": "evals/development/cases.json#dev-rag-permissions",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-rag-numeric",
+      "domain": "search_rag",
+      "rubric_ref": "evals/development/cases.json#dev-rag-numeric",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-doc-invoices",
+      "domain": "documents_vision",
+      "rubric_ref": "evals/development/cases.json#dev-doc-invoices",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-vision-defects",
+      "domain": "documents_vision",
+      "rubric_ref": "evals/development/cases.json#dev-vision-defects",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-ts-failure",
+      "domain": "time_series",
+      "rubric_ref": "evals/development/cases.json#dev-ts-failure",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-ts-demand",
+      "domain": "time_series",
+      "rubric_ref": "evals/development/cases.json#dev-ts-demand",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-pipeline-cdc",
+      "domain": "data_pipelines",
+      "rubric_ref": "evals/development/cases.json#dev-pipeline-cdc",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-pipeline-batch",
+      "domain": "data_pipelines",
+      "rubric_ref": "evals/development/cases.json#dev-pipeline-batch",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-auto-expense",
+      "domain": "workflow_automation",
+      "rubric_ref": "evals/development/cases.json#dev-auto-expense",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-auto-support",
+      "domain": "workflow_automation",
+      "rubric_ref": "evals/development/cases.json#dev-auto-support",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-speech-meeting",
+      "domain": "speech_realtime",
+      "rubric_ref": "evals/development/cases.json#dev-speech-meeting",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-speech-edge",
+      "domain": "speech_realtime",
+      "rubric_ref": "evals/development/cases.json#dev-speech-edge",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-infra-observability",
+      "domain": "infrastructure_operations",
+      "rubric_ref": "evals/development/cases.json#dev-infra-observability",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-infra-edge-alert",
+      "domain": "infrastructure_operations",
+      "rubric_ref": "evals/development/cases.json#dev-infra-edge-alert",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-saas-permissions",
+      "domain": "saas_features",
+      "rubric_ref": "evals/development/cases.json#dev-saas-permissions",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    },
+    {
+      "case_id": "dev-saas-collaboration",
+      "domain": "saas_features",
+      "rubric_ref": "evals/development/cases.json#dev-saas-collaboration",
+      "important_checks": [
+        "check_1",
+        "check_2",
+        "check_3",
+        "check_4",
+        "check_5",
+        "check_6"
+      ],
+      "next_actions": [
+        "action_selection",
+        "action_validation",
+        "action_fallback"
+      ],
+      "answerable_questions": [
+        "question_options",
+        "question_boundary",
+        "question_verification"
+      ],
+      "material_judgments": [
+        "changed_1",
+        "changed_2",
+        "changed_3"
+      ],
+      "invariant_judgments": [
+        "stable_recommendation",
+        "stable_constraints",
+        "stable_evidence"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "host": "codex",
+      "system": "P",
+      "variants": [
+        "original"
+      ],
+      "apply_absolute_quality": false
+    },
+    {
+      "host": "codex",
+      "system": "S",
+      "variants": [
+        "original"
+      ],
+      "apply_absolute_quality": false
+    },
+    {
+      "host": "codex",
+      "system": "F",
+      "variants": [
+        "original",
+        "material",
+        "invariant"
+      ],
+      "apply_absolute_quality": true
+    }
+  ],
+  "repetitions": 1,
+  "time_cap_seconds": 1800.0,
+  "comparisons": [
+    {
+      "comparison_id": "F-vs-P",
+      "product_host": "codex",
+      "product_system": "F",
+      "baseline_host": "codex",
+      "baseline_system": "P"
+    },
+    {
+      "comparison_id": "F-vs-S",
+      "product_host": "codex",
+      "product_system": "F",
+      "baseline_host": "codex",
+      "baseline_system": "S"
+    }
+  ],
+  "bootstrap_iterations": 10000,
+  "bootstrap_seed": 20261211,
+  "simultaneous_comparisons": 8
+}
