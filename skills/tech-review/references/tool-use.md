@@ -33,8 +33,10 @@ the child cannot choose an arbitrary parent process's decoder.
 1. Submit the evidenced decision and read `data.readiness`. A submitted
    decision can legitimately remain unready.
 2. Call `tr_work_next` or `tr_case_resume`. `data.host_work` contains current
-   required work; `data.optional_work` holds unrelated pending historical
-   reviews. `data.adoption_work` lists declared validation actions and does not
+   required work; `data.optional_work` holds pending reviews outside the current
+   decision's required scope, including unselected current alternatives and
+   historical assessments. Readiness does not validate those assessments.
+   `data.adoption_work` lists declared validation actions and does not
    claim they ran. Read the explicit current conditions in `data.context`.
 3. For each review blocker, copy its exact `target_ref`, `input_revision`,
    `review_kind` and `submission_fields`. Inspect the relevant evidence and

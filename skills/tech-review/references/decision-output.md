@@ -33,6 +33,7 @@ When continuing an older review, explain what changed, what stayed applicable an
 Account for earlier unpassed validation criteria when describing the new gate.
 Explain a criterion's replacement or retirement without implying execution.
 Use the current saved assumptions rather than upgrading them into user facts.
-Separate required report reviews, optional historical reviews and future
-adoption validation. Include the workspace and case ID so a new session can
+Separate required report reviews, optional reviews of unselected alternatives
+or historical assessments, and future adoption validation. Do not imply that
+report readiness validates optional assessments. Include the workspace and case ID so a new session can
 recover the record when a local handoff note is inaccessible.
