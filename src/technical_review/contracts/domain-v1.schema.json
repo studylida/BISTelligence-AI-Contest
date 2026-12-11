@@ -1,0 +1,2999 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:technical-review:domain-contracts:1.0",
+  "title": "Technical Review Domain Contracts v1.0",
+  "description": "Preimplementation design contract. Shapes do not establish truth, execution, authority, source support, cross-object integrity or product quality.",
+  "$comment": "All examples are synthetic. Domain/application checks in the final design remain normative. Externally visible operation schemas will be generated from strict boundary models during implementation.",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "EntityRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision"
+      ],
+      "additionalProperties": false
+    },
+    "SnapshotBasis": {
+      "type": "object",
+      "properties": {
+        "input_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "captured_event_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entity_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "input_revision",
+        "captured_event_seq",
+        "entity_refs"
+      ],
+      "additionalProperties": false
+    },
+    "SourceAnchor": {
+      "type": "object",
+      "properties": {
+        "receipt_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "code",
+            "table",
+            "figure"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "receipt_ref",
+        "kind",
+        "locator",
+        "start",
+        "end",
+        "excerpt"
+      ],
+      "additionalProperties": false
+    },
+    "Measurement": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "aggregation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "conditions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "raw_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "unit",
+        "aggregation",
+        "conditions",
+        "raw_artifact_ids"
+      ],
+      "additionalProperties": false
+    },
+    "UnresolvedIssue": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "impact": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "decisive",
+            "bounded"
+          ]
+        },
+        "impact_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "next_action_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "question",
+        "impact",
+        "impact_reason",
+        "next_action_id"
+      ],
+      "additionalProperties": false
+    },
+    "NextAction": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "validate",
+            "integrate",
+            "modify",
+            "build",
+            "review",
+            "clarify",
+            "operate",
+            "revisit"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "owner_role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "acceptance_criteria": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "description",
+        "owner_role",
+        "acceptance_criteria",
+        "depends_on"
+      ],
+      "additionalProperties": false
+    },
+    "GateCondition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "verification_action_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "blocked_action_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 1
+        },
+        "pass_criteria": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "on_failure": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "id",
+        "condition",
+        "verification_action_id",
+        "blocked_action_ids",
+        "pass_criteria",
+        "on_failure"
+      ],
+      "additionalProperties": false
+    },
+    "Requirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "hard",
+            "preference",
+            "undetermined"
+          ]
+        },
+        "value_status": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "assumed",
+            "missing"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "user_statement",
+            "supplied_document",
+            "host_assumption"
+          ]
+        },
+        "confirmation": {
+          "type": "string",
+          "enum": [
+            "explicit",
+            "needs_confirmation"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "case",
+                "capability",
+                "solution",
+                "interface"
+              ]
+            },
+            "entity_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "kind",
+            "entity_ids"
+          ],
+          "additionalProperties": false
+        },
+        "predicate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "decision_impact": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "decisive",
+            "bounded"
+          ]
+        },
+        "impact_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "text",
+        "strength",
+        "value_status",
+        "origin",
+        "confirmation",
+        "scope",
+        "predicate",
+        "decision_impact",
+        "impact_reason",
+        "source_refs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "host_assumption"
+              }
+            },
+            "required": [
+              "origin"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmation": {
+                "const": "needs_confirmation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Assumption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "verification_method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "affected_requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "statement",
+        "reason",
+        "verification_method",
+        "status",
+        "affected_requirement_refs",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "Capability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "name",
+        "boundary",
+        "inputs",
+        "outputs",
+        "depends_on",
+        "requirement_refs"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateVersion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "open_source",
+            "commercial_service",
+            "existing_asset",
+            "method",
+            "custom_build",
+            "process_change"
+          ]
+        },
+        "identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "version_kind": {
+          "type": "string",
+          "enum": [
+            "git_commit",
+            "release",
+            "service_snapshot",
+            "method_version",
+            "asset_revision",
+            "unknown"
+          ]
+        },
+        "version_value": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "name",
+        "kind",
+        "identity",
+        "version_kind",
+        "version_value",
+        "observed_at",
+        "scope",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "PlanTask": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "decision_question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "possible_decision_change": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "needed_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "documentation",
+              "code",
+              "operational_report",
+              "paper",
+              "experiment",
+              "user_context",
+              "market_evidence"
+            ]
+          },
+          "minItems": 1
+        },
+        "termination_condition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "ready",
+            "running",
+            "waiting_host",
+            "waiting_input",
+            "waiting_resource",
+            "done",
+            "failed",
+            "cancelled"
+          ],
+          "readOnly": true
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "decisive",
+            "bounded"
+          ]
+        },
+        "result_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0,
+          "readOnly": true
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "decision_question",
+        "requirement_refs",
+        "possible_decision_change",
+        "needed_evidence",
+        "termination_condition",
+        "depends_on",
+        "state",
+        "priority",
+        "result_refs",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "$comment": " Server-derived read projection fields: state, result_refs. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "Discovery": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "found",
+            "no_results",
+            "access_denied",
+            "rate_limited",
+            "timeout",
+            "partial"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "core_observed",
+            "imported_host_record",
+            "user_supplied"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "source_receipt_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "query",
+        "provider",
+        "url",
+        "description",
+        "status",
+        "provenance",
+        "limitations",
+        "source_receipt_refs"
+      ],
+      "additionalProperties": false
+    },
+    "SourceReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "core_observed",
+            "imported_host_record",
+            "user_supplied",
+            "model_assertion"
+          ]
+        },
+        "origin_input_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acquisition_status": {
+          "type": "string",
+          "enum": [
+            "acquired",
+            "imported",
+            "unavailable",
+            "partial",
+            "blocked"
+          ]
+        },
+        "content_kind": {
+          "type": "string",
+          "enum": [
+            "html",
+            "text",
+            "pdf",
+            "code",
+            "metadata",
+            "image",
+            "unknown"
+          ]
+        },
+        "raw_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "normalized_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extractor_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_artifact_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "version_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "provenance",
+        "origin_input_revision",
+        "observed_at",
+        "request_url",
+        "final_url",
+        "acquisition_status",
+        "content_kind",
+        "raw_sha256",
+        "normalized_sha256",
+        "extractor_version",
+        "content_artifact_id",
+        "coverage",
+        "truncated",
+        "version_scope",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "$comment": "Read/storage object. Core-observed fields are server-owned. Public host mutation APIs must reject forged observations independently of schema validity."
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "inference",
+            "estimate",
+            "unknown"
+          ]
+        },
+        "subject_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "applies_when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "evidence_status": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "contradicted",
+            "unresolved",
+            "stale"
+          ]
+        },
+        "source_anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0
+        },
+        "experiment_run_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "interpretation_review": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "reviewed",
+            "contested"
+          ],
+          "readOnly": true
+        },
+        "contradiction_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "statement",
+        "kind",
+        "subject_refs",
+        "applies_when",
+        "evidence_status",
+        "source_anchors",
+        "experiment_run_refs",
+        "interpretation_review",
+        "contradiction_refs",
+        "limitations",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "$comment": " Server-derived read projection fields: interpretation_review. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "RequirementAssessment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "requirement_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "target_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "candidate",
+            "solution"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "applies_when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "interpretation_review": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "reviewed",
+            "contested"
+          ],
+          "readOnly": true
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "requirement_ref",
+        "target_ref",
+        "target_kind",
+        "result",
+        "rationale",
+        "claim_refs",
+        "applies_when",
+        "interpretation_review",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "pass"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "claim_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "fail"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "claim_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "$comment": " Server-derived read projection fields: interpretation_review. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "StrategyChoice": {
+      "type": "object",
+      "properties": {
+        "capability_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "existing",
+            "adopt",
+            "adapt",
+            "build",
+            "no_change"
+          ]
+        },
+        "candidate_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "reuse_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "change_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "integration_work": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "verification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "capability_ref",
+        "strategy",
+        "candidate_refs",
+        "reuse_boundary",
+        "change_boundary",
+        "integration_work",
+        "verification",
+        "rationale"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "existing"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "adopt"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "adapt"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "IntegrationEdge": {
+      "type": "object",
+      "properties": {
+        "from_capability_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "to_capability_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "interface_contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "integration_work": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "from_capability_ref",
+        "to_capability_ref",
+        "interface_contract",
+        "integration_work",
+        "requirement_refs"
+      ],
+      "additionalProperties": false
+    },
+    "SolutionPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrategyChoice"
+          },
+          "minItems": 1
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IntegrationEdge"
+          },
+          "minItems": 0
+        },
+        "cross_component_requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "assessment_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0,
+          "readOnly": true
+        },
+        "cost_and_effort_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "unresolved_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnresolvedIssue"
+          },
+          "minItems": 0
+        },
+        "alternative_solution_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "name",
+        "scope",
+        "choices",
+        "interfaces",
+        "cross_component_requirement_refs",
+        "assessment_refs",
+        "cost_and_effort_assumptions",
+        "unresolved_issues",
+        "alternative_solution_refs",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "$comment": " Server-derived read projection fields: assessment_refs. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "ExperimentSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "candidate_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "data_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "ground_truth_basis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "baseline_and_comparison": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "split_and_repetition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "measurement_method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "success_criteria": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "nondeterminism": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "execution_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "resource_status": {
+          "type": "string",
+          "enum": [
+            "unchecked",
+            "ready",
+            "waiting_resource",
+            "blocked"
+          ],
+          "readOnly": true
+        },
+        "resource_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "readOnly": true
+        },
+        "network_policy": {
+          "type": "string",
+          "enum": [
+            "off",
+            "approved_allowlist"
+          ]
+        },
+        "time_limit_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_limit_mib": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "design_review_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0,
+          "readOnly": true
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "purpose",
+        "claim_refs",
+        "requirement_refs",
+        "candidate_refs",
+        "data_artifact_ids",
+        "ground_truth_basis",
+        "baseline_and_comparison",
+        "split_and_repetition",
+        "environment",
+        "measurement_method",
+        "success_criteria",
+        "nondeterminism",
+        "execution_artifact_ids",
+        "resource_status",
+        "resource_reason",
+        "network_policy",
+        "time_limit_seconds",
+        "memory_limit_mib",
+        "design_review_refs",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "$comment": " Server-derived read projection fields: resource_status, resource_reason, design_review_refs. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "ExperimentRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "spec_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "origin_input_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "job_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retry_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "core_observed",
+            "imported_host_record",
+            "user_supplied"
+          ]
+        },
+        "execution_status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "failed",
+            "cancelled",
+            "interrupted",
+            "outcome_unknown"
+          ]
+        },
+        "criteria_outcome": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "not_evaluated"
+          ]
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment_fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "input_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "log_artifact_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measurement"
+          },
+          "minItems": 0
+        },
+        "comparable": {
+          "type": "boolean"
+        },
+        "comparison_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "spec_ref",
+        "origin_input_revision",
+        "job_id",
+        "attempt",
+        "retry_of",
+        "provenance",
+        "execution_status",
+        "criteria_outcome",
+        "started_at",
+        "ended_at",
+        "environment_fingerprint",
+        "input_artifact_ids",
+        "log_artifact_ids",
+        "measurements",
+        "comparable",
+        "comparison_limitations"
+      ],
+      "additionalProperties": false,
+      "$comment": "Runner-owned observation on the public tool path. Imported runs retain their imported provenance. Schema does not authorize creating runner observations."
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "basis": {
+          "$ref": "#/$defs/SnapshotBasis"
+        },
+        "preparation_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "review_required",
+            "ready",
+            "stale"
+          ],
+          "readOnly": true
+        },
+        "recommendation_type": {
+          "type": "string",
+          "enum": [
+            "proceed",
+            "proceed_with_conditions",
+            "validate_first",
+            "revise_requirements",
+            "defer",
+            "stop"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "next_action_horizon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "selected_solution_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decisive_requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "evidence_claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "unresolved_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnresolvedIssue"
+          },
+          "minItems": 0
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NextAction"
+          },
+          "minItems": 0
+        },
+        "allowed_next_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "gated_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "gate_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GateCondition"
+          },
+          "minItems": 0
+        },
+        "revisit_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "search_and_execution_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "review_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0,
+          "readOnly": true
+        },
+        "projection_event_seq": {
+          "type": "integer",
+          "minimum": 0,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "basis",
+        "preparation_status",
+        "recommendation_type",
+        "scope",
+        "next_action_horizon",
+        "rationale",
+        "selected_solution_ref",
+        "decisive_requirement_refs",
+        "evidence_claim_refs",
+        "unresolved_issues",
+        "next_actions",
+        "allowed_next_actions",
+        "gated_actions",
+        "gate_conditions",
+        "revisit_triggers",
+        "search_and_execution_limitations",
+        "review_refs",
+        "projection_event_seq"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recommendation_type": {
+                "const": "proceed_with_conditions"
+              }
+            },
+            "required": [
+              "recommendation_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "allowed_next_actions": {
+                "minItems": 1
+              },
+              "gated_actions": {
+                "minItems": 1
+              },
+              "gate_conditions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recommendation_type": {
+                "const": "proceed"
+              }
+            },
+            "required": [
+              "recommendation_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "allowed_next_actions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recommendation_type": {
+                "const": "validate_first"
+              }
+            },
+            "required": [
+              "recommendation_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "next_actions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recommendation_type": {
+                "const": "defer"
+              }
+            },
+            "required": [
+              "recommendation_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "revisit_triggers": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recommendation_type": {
+                "const": "stop"
+              }
+            },
+            "required": [
+              "recommendation_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "revisit_triggers": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "ready is server-derived after domain checks and review. A schema-valid Decision may still be rejected for constraints, source meaning, references, stale basis or observation permissions. Server-derived read projection fields: preparation_status, review_refs. These do not change the immutable semantic entity_revision. The projection_event_seq records the read cutoff. Public mutations cannot set them. Reports freeze these fields and review references at export."
+    },
+    "Review": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "target_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "reviewed_input_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "semantic",
+            "counterevidence",
+            "decision",
+            "change_impact",
+            "experiment_design"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "reviewer_kind": {
+          "type": "string",
+          "enum": [
+            "host_self_review",
+            "host_separate_context",
+            "human"
+          ]
+        },
+        "reviewer_record": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "accept",
+            "rework"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "target_ref",
+        "reviewed_input_revision",
+        "kind",
+        "scope",
+        "reviewer_kind",
+        "reviewer_record",
+        "outcome",
+        "findings",
+        "evidence_refs",
+        "resolution"
+      ],
+      "additionalProperties": false
+    },
+    "CaseState": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "input_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "intake",
+            "planning",
+            "research",
+            "analysis",
+            "review",
+            "exported"
+          ]
+        },
+        "run_status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "waiting_host",
+            "waiting_input",
+            "waiting_resource",
+            "paused",
+            "partial",
+            "failed",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "preparation_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "review_required",
+            "ready",
+            "stale"
+          ]
+        },
+        "decision_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "research_mode": {
+          "type": "string",
+          "enum": [
+            "host_and_public",
+            "public_catalogs",
+            "supplied_sources",
+            "unavailable"
+          ]
+        },
+        "pending_review_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "active_job_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "case_id",
+        "input_revision",
+        "event_seq",
+        "phase",
+        "run_status",
+        "preparation_status",
+        "decision_ref",
+        "research_mode",
+        "pending_review_refs",
+        "active_job_ids"
+      ],
+      "additionalProperties": false
+    },
+    "ReportSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "entity_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "case_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "basis": {
+          "$ref": "#/$defs/SnapshotBasis"
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "review_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "blob_manifest": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "artifact_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "artifact_id",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "renderer_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "html",
+              "json"
+            ]
+          },
+          "minItems": 1
+        },
+        "preparation_status_at_export": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "review_required",
+            "ready",
+            "stale"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "entity_revision",
+        "case_id",
+        "basis",
+        "decision_ref",
+        "review_refs",
+        "evidence_refs",
+        "blob_manifest",
+        "renderer_version",
+        "created_at",
+        "formats",
+        "preparation_status_at_export"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityObservation": {
+      "type": "object",
+      "properties": {
+        "capability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable",
+            "unverified",
+            "degraded"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "core_probe",
+            "host_declared",
+            "observed_host_result",
+            "configured"
+          ]
+        },
+        "checked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "capability",
+        "availability",
+        "evidence",
+        "checked_at",
+        "reason",
+        "limitations"
+      ],
+      "additionalProperties": false
+    },
+    "ToolError": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "field_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "minItems": 0
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "retry_after_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suggested_action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "field_paths",
+        "retryable",
+        "retry_after_ms",
+        "suggested_action"
+      ],
+      "additionalProperties": false
+    },
+    "ToolResponse": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "request_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "accepted",
+            "partial",
+            "error"
+          ]
+        },
+        "data": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              },
+              "affected_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Id"
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "affected_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_seq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "request_id",
+        "status",
+        "data",
+        "warnings",
+        "error",
+        "input_revision",
+        "event_seq"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ToolError"
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "Operation-specific data is further typed by each MCP/CLI boundary. This shared response envelope is not the full tool payload schema."
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Requirement"
+        },
+        "payload": {
+          "$ref": "#/$defs/Requirement"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Assumption"
+        },
+        "payload": {
+          "$ref": "#/$defs/Assumption"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Capability"
+        },
+        "payload": {
+          "$ref": "#/$defs/Capability"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "CandidateVersion"
+        },
+        "payload": {
+          "$ref": "#/$defs/CandidateVersion"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "PlanTask"
+        },
+        "payload": {
+          "$ref": "#/$defs/PlanTask"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Discovery"
+        },
+        "payload": {
+          "$ref": "#/$defs/Discovery"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "SourceReceipt"
+        },
+        "payload": {
+          "$ref": "#/$defs/SourceReceipt"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Claim"
+        },
+        "payload": {
+          "$ref": "#/$defs/Claim"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "RequirementAssessment"
+        },
+        "payload": {
+          "$ref": "#/$defs/RequirementAssessment"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "SolutionPlan"
+        },
+        "payload": {
+          "$ref": "#/$defs/SolutionPlan"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ExperimentSpec"
+        },
+        "payload": {
+          "$ref": "#/$defs/ExperimentSpec"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ExperimentRun"
+        },
+        "payload": {
+          "$ref": "#/$defs/ExperimentRun"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Decision"
+        },
+        "payload": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "Review"
+        },
+        "payload": {
+          "$ref": "#/$defs/Review"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "CaseState"
+        },
+        "payload": {
+          "$ref": "#/$defs/CaseState"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ReportSnapshot"
+        },
+        "payload": {
+          "$ref": "#/$defs/ReportSnapshot"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "CapabilityObservation"
+        },
+        "payload": {
+          "$ref": "#/$defs/CapabilityObservation"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ToolResponse"
+        },
+        "payload": {
+          "$ref": "#/$defs/ToolResponse"
+        }
+      },
+      "required": [
+        "contract_version",
+        "kind",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

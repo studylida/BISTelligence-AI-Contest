@@ -1,0 +1,1307 @@
+{
+  "contract_version": "1.0",
+  "status": "design_examples_only",
+  "notice": "All objects and observations are synthetic. Cross-object and application-policy cases are specifications, not executed product tests.",
+  "schema_examples": [
+    {
+      "name": "hard_requirement_with_missing_threshold",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Requirement",
+        "payload": {
+          "id": "req_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "text": "응답 지연은 필수 조건이지만 허용 수치는 아직 정하지 않았다.",
+          "strength": "hard",
+          "value_status": "missing",
+          "origin": "user_statement",
+          "confirmation": "explicit",
+          "scope": {
+            "kind": "case",
+            "entity_ids": []
+          },
+          "predicate": "측정 조건과 허용 지연을 확인해야 한다.",
+          "decision_impact": "decisive",
+          "impact_reason": "허용 지연에 따라 배포·후보가 달라진다.",
+          "source_refs": []
+        }
+      }
+    },
+    {
+      "name": "host_assumption_stays_unconfirmed",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Requirement",
+        "payload": {
+          "id": "req_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "text": "응답 지연은 필수 조건이지만 허용 수치는 아직 정하지 않았다.",
+          "strength": "hard",
+          "value_status": "assumed",
+          "origin": "host_assumption",
+          "confirmation": "needs_confirmation",
+          "scope": {
+            "kind": "case",
+            "entity_ids": []
+          },
+          "predicate": "측정 조건과 허용 지연을 확인해야 한다.",
+          "decision_impact": "decisive",
+          "impact_reason": "허용 지연에 따라 배포·후보가 달라진다.",
+          "source_refs": []
+        }
+      }
+    },
+    {
+      "name": "capability_boundary",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Capability",
+        "payload": {
+          "id": "cap_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "name": "문서 검색",
+          "boundary": "허용된 문서를 질의에 맞춰 찾는 기능",
+          "inputs": [
+            "문서",
+            "질의"
+          ],
+          "outputs": [
+            "검색 결과"
+          ],
+          "depends_on": [],
+          "requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "synthetic_candidate",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "CandidateVersion",
+        "payload": {
+          "id": "candidate_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "name": "합성 후보 A",
+          "kind": "open_source",
+          "identity": "https://example.invalid/candidate-a",
+          "version_kind": "release",
+          "version_value": "0.0-example",
+          "observed_at": "2026-12-11T00:00:00Z",
+          "scope": "계약 예시이며 실제 제품이 아니다.",
+          "source_refs": []
+        }
+      }
+    },
+    {
+      "name": "imported_source_keeps_provenance",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "SourceReceipt",
+        "payload": {
+          "id": "receipt_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "provenance": "imported_host_record",
+          "origin_input_revision": 1,
+          "observed_at": "2026-12-11T00:00:00Z",
+          "request_url": "https://example.invalid/doc",
+          "final_url": "https://example.invalid/doc",
+          "acquisition_status": "imported",
+          "content_kind": "text",
+          "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "normalized_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "extractor_version": "example-1",
+          "content_artifact_id": "artifact_00000000-0000-4000-8000-000000000001",
+          "coverage": "합성 본문 전체",
+          "truncated": false,
+          "version_scope": "example-1",
+          "limitations": [
+            "실제 취득이나 진실성 검증을 나타내지 않는 합성 예제다."
+          ]
+        }
+      }
+    },
+    {
+      "name": "unknown_is_not_failed",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Claim",
+        "payload": {
+          "id": "claim_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "statement": "사용자 환경에서 지연 기준을 충족하는지는 미확인이다.",
+          "kind": "unknown",
+          "subject_refs": [
+            {
+              "id": "candidate_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "applies_when": "실제 운영 입력",
+          "evidence_status": "unresolved",
+          "source_anchors": [],
+          "experiment_run_refs": [],
+          "interpretation_review": "pending",
+          "contradiction_refs": [],
+          "limitations": [
+            "실험 미실행"
+          ],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "unknown_assessment",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "RequirementAssessment",
+        "payload": {
+          "id": "assessment_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "requirement_ref": {
+            "id": "req_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "target_ref": {
+            "id": "candidate_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "target_kind": "candidate",
+          "result": "unknown",
+          "rationale": "허용 지연과 실제 측정이 아직 없다.",
+          "claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "applies_when": "사용자 운영 조건",
+          "interpretation_review": "pending",
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "solution_retains_integration_work",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "SolutionPlan",
+        "payload": {
+          "id": "solution_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "name": "합성 조합",
+          "scope": "공개 시험 자료로만 검토",
+          "choices": [
+            {
+              "capability_ref": {
+                "id": "cap_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              "strategy": "adopt",
+              "candidate_refs": [
+                {
+                  "id": "candidate_00000000-0000-4000-8000-000000000001",
+                  "entity_revision": 1
+                }
+              ],
+              "reuse_boundary": "제공된 검색 기능",
+              "change_boundary": "기능 수정 없음",
+              "integration_work": [
+                "시험 데이터 연결"
+              ],
+              "verification": "동일 질의에서 지연과 품질 측정",
+              "rationale": "계약 예시의 후보 경로"
+            }
+          ],
+          "interfaces": [],
+          "cross_component_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "assessment_refs": [
+            {
+              "id": "assessment_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "cost_and_effort_assumptions": [
+            "실제 비용 추정 아님"
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "alternative_solution_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "conditional_has_allowed_and_gated_actions",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "draft",
+          "recommendation_type": "proceed_with_conditions",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "시험은 진행할 수 있고 운영 연결은 핵심 확인 뒤로 둔다.",
+          "selected_solution_ref": {
+            "id": "solution_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [
+            "action_00000000-0000-4000-8000-000000000001"
+          ],
+          "gated_actions": [
+            "action_00000000-0000-4000-8000-000000000002"
+          ],
+          "gate_conditions": [
+            {
+              "id": "gate_00000000-0000-4000-8000-000000000001",
+              "condition": "허용 지연과 운영 조건을 확인한다.",
+              "verification_action_id": "action_00000000-0000-4000-8000-000000000001",
+              "blocked_action_ids": [
+                "action_00000000-0000-4000-8000-000000000002"
+              ],
+              "pass_criteria": "명시한 측정 조건의 기준 충족",
+              "on_failure": "운영 연결을 하지 않고 다른 경로를 검토한다."
+            }
+          ],
+          "revisit_triggers": [
+            "요구 지연 또는 운영 환경 변경"
+          ],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "ready_defer_shape",
+      "expected_schema_valid": true,
+      "reason": "ready를 실제 승인한 결과가 아니며, ready+defer가 모순 없는 형식임만 보여준다. 실제 승격은 코어 검사 필요.",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "ready",
+          "recommendation_type": "defer",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "필요한 자원 접근까지 기다리는 권고의 계약 예시다.",
+          "selected_solution_ref": null,
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [],
+          "gated_actions": [],
+          "gate_conditions": [],
+          "revisit_triggers": [
+            "필요한 자료 접근이 확보되면 재개"
+          ],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [
+            {
+              "id": "review_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "experiment_prepared_not_executed",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "ExperimentSpec",
+        "payload": {
+          "id": "experiment_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "purpose": "합성 지연 기준 시험",
+          "claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "candidate_refs": [
+            {
+              "id": "candidate_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "data_artifact_ids": [
+            "artifact_00000000-0000-4000-8000-000000000002"
+          ],
+          "ground_truth_basis": "고정 질의 및 사용자가 정한 기준; 실제 기준 수립 필요",
+          "baseline_and_comparison": "같은 시험 자료·자원에서 후보 비교",
+          "split_and_repetition": "합성 예시. 실제 분할·반복 수립 필요",
+          "environment": "진단된 container 필요",
+          "measurement_method": "elapsed time 기록",
+          "success_criteria": "사용자 지연 기준 확인 후 고정",
+          "nondeterminism": "환경 차이를 기록한다.",
+          "execution_artifact_ids": [],
+          "resource_status": "waiting_resource",
+          "resource_reason": "실험기와 기준 준비 전",
+          "network_policy": "off",
+          "time_limit_seconds": 300,
+          "memory_limit_mib": 1024,
+          "design_review_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "completed_run_can_fail_criteria",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "ExperimentRun",
+        "payload": {
+          "id": "run_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "spec_ref": {
+            "id": "experiment_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "origin_input_revision": 1,
+          "job_id": "job_00000000-0000-4000-8000-000000000001",
+          "attempt": 1,
+          "retry_of": null,
+          "provenance": "user_supplied",
+          "execution_status": "completed",
+          "criteria_outcome": "fail",
+          "started_at": "2026-12-11T00:00:00Z",
+          "ended_at": "2026-12-11T00:01:00Z",
+          "environment_fingerprint": "synthetic-example",
+          "input_artifact_ids": [
+            "artifact_00000000-0000-4000-8000-000000000002"
+          ],
+          "log_artifact_ids": [
+            "artifact_00000000-0000-4000-8000-000000000003"
+          ],
+          "measurements": [
+            {
+              "name": "synthetic_latency",
+              "value": "2.0",
+              "unit": "seconds",
+              "aggregation": "example only",
+              "conditions": "실제 실행을 나타내지 않는 계약 예시",
+              "raw_artifact_ids": [
+                "artifact_00000000-0000-4000-8000-000000000003"
+              ]
+            }
+          ],
+          "comparable": false,
+          "comparison_limitations": [
+            "실제 실행 기록 아님"
+          ]
+        }
+      }
+    },
+    {
+      "name": "completed_review_can_recommend_defer",
+      "expected_schema_valid": true,
+      "reason": "",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "CaseState",
+        "payload": {
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "input_revision": 1,
+          "event_seq": 12,
+          "phase": "exported",
+          "run_status": "completed",
+          "preparation_status": "ready",
+          "decision_ref": {
+            "id": "decision_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "research_mode": "supplied_sources",
+          "pending_review_refs": [],
+          "active_job_ids": []
+        }
+      }
+    },
+    {
+      "name": "reject_zero_entity_revision",
+      "expected_schema_valid": false,
+      "reason": "entity_revision은 1 이상",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Requirement",
+        "payload": {
+          "id": "req_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 0,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "text": "응답 지연은 필수 조건이지만 허용 수치는 아직 정하지 않았다.",
+          "strength": "hard",
+          "value_status": "missing",
+          "origin": "user_statement",
+          "confirmation": "explicit",
+          "scope": {
+            "kind": "case",
+            "entity_ids": []
+          },
+          "predicate": "측정 조건과 허용 지연을 확인해야 한다.",
+          "decision_impact": "decisive",
+          "impact_reason": "허용 지연에 따라 배포·후보가 달라진다.",
+          "source_refs": []
+        }
+      }
+    },
+    {
+      "name": "reject_self_confirmed_assumption",
+      "expected_schema_valid": false,
+      "reason": "host_assumption은 needs_confirmation",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Requirement",
+        "payload": {
+          "id": "req_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "text": "응답 지연은 필수 조건이지만 허용 수치는 아직 정하지 않았다.",
+          "strength": "hard",
+          "value_status": "assumed",
+          "origin": "host_assumption",
+          "confirmation": "explicit",
+          "scope": {
+            "kind": "case",
+            "entity_ids": []
+          },
+          "predicate": "측정 조건과 허용 지연을 확인해야 한다.",
+          "decision_impact": "decisive",
+          "impact_reason": "허용 지연에 따라 배포·후보가 달라진다.",
+          "source_refs": []
+        }
+      }
+    },
+    {
+      "name": "reject_conditional_without_gate",
+      "expected_schema_valid": false,
+      "reason": "조건부 착수에는 검증 조건 필수",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "draft",
+          "recommendation_type": "proceed_with_conditions",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "시험은 진행할 수 있고 운영 연결은 핵심 확인 뒤로 둔다.",
+          "selected_solution_ref": {
+            "id": "solution_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [
+            "action_00000000-0000-4000-8000-000000000001"
+          ],
+          "gated_actions": [
+            "action_00000000-0000-4000-8000-000000000002"
+          ],
+          "gate_conditions": [],
+          "revisit_triggers": [
+            "요구 지연 또는 운영 환경 변경"
+          ],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "reject_conditional_without_allowed_action",
+      "expected_schema_valid": false,
+      "reason": "조건부 착수는 지금 유용하게 할 행동이 있어야 함",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "draft",
+          "recommendation_type": "proceed_with_conditions",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "시험은 진행할 수 있고 운영 연결은 핵심 확인 뒤로 둔다.",
+          "selected_solution_ref": {
+            "id": "solution_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [],
+          "gated_actions": [
+            "action_00000000-0000-4000-8000-000000000002"
+          ],
+          "gate_conditions": [
+            {
+              "id": "gate_00000000-0000-4000-8000-000000000001",
+              "condition": "허용 지연과 운영 조건을 확인한다.",
+              "verification_action_id": "action_00000000-0000-4000-8000-000000000001",
+              "blocked_action_ids": [
+                "action_00000000-0000-4000-8000-000000000002"
+              ],
+              "pass_criteria": "명시한 측정 조건의 기준 충족",
+              "on_failure": "운영 연결을 하지 않고 다른 경로를 검토한다."
+            }
+          ],
+          "revisit_triggers": [
+            "요구 지연 또는 운영 환경 변경"
+          ],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "reject_strategy_as_overall_recommendation",
+      "expected_schema_valid": false,
+      "reason": "build는 기능 전략이며 전체 권고가 아님",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "draft",
+          "recommendation_type": "build",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "시험은 진행할 수 있고 운영 연결은 핵심 확인 뒤로 둔다.",
+          "selected_solution_ref": {
+            "id": "solution_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [
+            "action_00000000-0000-4000-8000-000000000001"
+          ],
+          "gated_actions": [
+            "action_00000000-0000-4000-8000-000000000002"
+          ],
+          "gate_conditions": [
+            {
+              "id": "gate_00000000-0000-4000-8000-000000000001",
+              "condition": "허용 지연과 운영 조건을 확인한다.",
+              "verification_action_id": "action_00000000-0000-4000-8000-000000000001",
+              "blocked_action_ids": [
+                "action_00000000-0000-4000-8000-000000000002"
+              ],
+              "pass_criteria": "명시한 측정 조건의 기준 충족",
+              "on_failure": "운영 연결을 하지 않고 다른 경로를 검토한다."
+            }
+          ],
+          "revisit_triggers": [
+            "요구 지연 또는 운영 환경 변경"
+          ],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "reject_invalid_hash_shape",
+      "expected_schema_valid": false,
+      "reason": "hash 형식 오류; 형식 통과도 진실성 증명 아님",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "SourceReceipt",
+        "payload": {
+          "id": "receipt_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "provenance": "imported_host_record",
+          "origin_input_revision": 1,
+          "observed_at": "2026-12-11T00:00:00Z",
+          "request_url": "https://example.invalid/doc",
+          "final_url": "https://example.invalid/doc",
+          "acquisition_status": "imported",
+          "content_kind": "text",
+          "raw_sha256": "not-a-hash",
+          "normalized_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "extractor_version": "example-1",
+          "content_artifact_id": "artifact_00000000-0000-4000-8000-000000000001",
+          "coverage": "합성 본문 전체",
+          "truncated": false,
+          "version_scope": "example-1",
+          "limitations": [
+            "실제 취득이나 진실성 검증을 나타내지 않는 합성 예제다."
+          ]
+        }
+      }
+    },
+    {
+      "name": "reject_undeclared_field",
+      "expected_schema_valid": false,
+      "reason": "추측 필드를 묵시적으로 허용하지 않음",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Requirement",
+        "payload": {
+          "id": "req_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "text": "응답 지연은 필수 조건이지만 허용 수치는 아직 정하지 않았다.",
+          "strength": "hard",
+          "value_status": "missing",
+          "origin": "user_statement",
+          "confirmation": "explicit",
+          "scope": {
+            "kind": "case",
+            "entity_ids": []
+          },
+          "predicate": "측정 조건과 허용 지연을 확인해야 한다.",
+          "decision_impact": "decisive",
+          "impact_reason": "허용 지연에 따라 배포·후보가 달라진다.",
+          "source_refs": [],
+          "success_probability": 0.99
+        }
+      }
+    },
+    {
+      "name": "reject_pass_without_claim_reference",
+      "expected_schema_valid": false,
+      "reason": "pass에는 주장 참조 필요",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "RequirementAssessment",
+        "payload": {
+          "id": "assessment_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "requirement_ref": {
+            "id": "req_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "target_ref": {
+            "id": "candidate_00000000-0000-4000-8000-000000000001",
+            "entity_revision": 1
+          },
+          "target_kind": "candidate",
+          "result": "pass",
+          "rationale": "허용 지연과 실제 측정이 아직 없다.",
+          "claim_refs": [],
+          "applies_when": "사용자 운영 조건",
+          "interpretation_review": "pending",
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "reject_defer_without_revisit_trigger",
+      "expected_schema_valid": false,
+      "reason": "보류 재개 조건 누락",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "Decision",
+        "payload": {
+          "id": "decision_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "basis": {
+            "input_revision": 1,
+            "captured_event_seq": 10,
+            "entity_refs": [
+              {
+                "id": "req_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              {
+                "id": "solution_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              }
+            ]
+          },
+          "preparation_status": "ready",
+          "recommendation_type": "defer",
+          "scope": "시험 자료 검토만 지금 진행",
+          "next_action_horizon": "운영 연결 전 검증",
+          "rationale": "필요한 자원 접근까지 기다리는 권고의 계약 예시다.",
+          "selected_solution_ref": null,
+          "decisive_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "evidence_claim_refs": [
+            {
+              "id": "claim_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "next_actions": [
+            {
+              "id": "action_00000000-0000-4000-8000-000000000001",
+              "kind": "validate",
+              "description": "합성 시험 자료로 지연 측정 방법을 마련한다.",
+              "owner_role": "검토 담당자",
+              "acceptance_criteria": "사용자가 정한 측정 조건과 허용값에 따른 결과 확보",
+              "depends_on": []
+            },
+            {
+              "id": "action_00000000-0000-4000-8000-000000000002",
+              "kind": "integrate",
+              "description": "운영 자료를 연결한다.",
+              "owner_role": "개발 담당자",
+              "acceptance_criteria": "승인된 조건에서 연결 검증",
+              "depends_on": [
+                "action_00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          ],
+          "allowed_next_actions": [],
+          "gated_actions": [],
+          "gate_conditions": [],
+          "revisit_triggers": [],
+          "search_and_execution_limitations": [
+            "합성 계약 예시, 실제 조사·실험 없음"
+          ],
+          "review_refs": [
+            {
+              "id": "review_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "projection_event_seq": 12
+        }
+      }
+    },
+    {
+      "name": "reject_adopt_without_candidate",
+      "expected_schema_valid": false,
+      "reason": "도입 대상 누락",
+      "document": {
+        "contract_version": "1.0",
+        "kind": "SolutionPlan",
+        "payload": {
+          "id": "solution_00000000-0000-4000-8000-000000000001",
+          "entity_revision": 1,
+          "case_id": "case_00000000-0000-4000-8000-000000000001",
+          "name": "합성 조합",
+          "scope": "공개 시험 자료로만 검토",
+          "choices": [
+            {
+              "capability_ref": {
+                "id": "cap_00000000-0000-4000-8000-000000000001",
+                "entity_revision": 1
+              },
+              "strategy": "adopt",
+              "candidate_refs": [],
+              "reuse_boundary": "제공된 검색 기능",
+              "change_boundary": "기능 수정 없음",
+              "integration_work": [
+                "시험 데이터 연결"
+              ],
+              "verification": "동일 질의에서 지연과 품질 측정",
+              "rationale": "계약 예시의 후보 경로"
+            }
+          ],
+          "interfaces": [],
+          "cross_component_requirement_refs": [
+            {
+              "id": "req_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "assessment_refs": [
+            {
+              "id": "assessment_00000000-0000-4000-8000-000000000001",
+              "entity_revision": 1
+            }
+          ],
+          "cost_and_effort_assumptions": [
+            "실제 비용 추정 아님"
+          ],
+          "unresolved_issues": [
+            {
+              "id": "issue_00000000-0000-4000-8000-000000000001",
+              "question": "허용 지연과 실제 측정값",
+              "impact": "decisive",
+              "impact_reason": "실사용 착수 여부를 바꿀 수 있음",
+              "next_action_id": "action_00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "alternative_solution_refs": [],
+          "projection_event_seq": 12
+        }
+      }
+    }
+  ],
+  "domain_policy_cases": [
+    {
+      "id": "D01",
+      "input": "schema-valid proceed with an assessment that fails a declared hard requirement",
+      "expected": "reject unconditional proceed",
+      "rule": "등록 필수 위반은 평균 점수로 상쇄하지 않는다."
+    },
+    {
+      "id": "D02",
+      "input": "host tries to submit a schema-valid core_observed receipt or run",
+      "expected": "reject server-owned observation write",
+      "rule": "읽기 schema는 관측 작성 권한이 아니다."
+    },
+    {
+      "id": "D03",
+      "input": "source anchor points outside stored text or quote does not match",
+      "expected": "invalid_anchor",
+      "rule": "구절 위치 검사와 의미 적합성은 별도다."
+    },
+    {
+      "id": "D04",
+      "input": "decision basis input_revision is older than current requirements",
+      "expected": "stale_basis",
+      "rule": "새 요구를 무시한 최종화 금지"
+    },
+    {
+      "id": "D05",
+      "input": "two source fetch jobs finish under the same original input_revision",
+      "expected": "retain both observations with distinct event_seq",
+      "rule": "관측 append는 오래된 전역 revision 때문에 폐기하지 않는다."
+    },
+    {
+      "id": "D06",
+      "input": "decision is committed, reviewed, then rendered without new material facts",
+      "expected": "no self-invalidating loop",
+      "rule": "자신의 commit/review/render 로그는 자동 stale 원인이 아니다."
+    },
+    {
+      "id": "D07",
+      "input": "all components pass individually, but solution-level deployment condition is unknown",
+      "expected": "no unconditional whole-solution pass",
+      "rule": "조합 제약 별도 평가"
+    },
+    {
+      "id": "D08",
+      "input": "same idempotency key with changed payload",
+      "expected": "idempotency_conflict",
+      "rule": "조용한 재실행·덮어쓰기 금지"
+    },
+    {
+      "id": "D09",
+      "input": "same interrupted experiment start is replayed with same key",
+      "expected": "return original job, no second execution",
+      "rule": "재실행은 명시적인 새 attempt"
+    },
+    {
+      "id": "D10",
+      "input": "new hard requirement has no recorded dependency edges",
+      "expected": "request whole-solution impact review",
+      "rule": "edge 부재는 무관의 증거가 아니다."
+    },
+    {
+      "id": "D11",
+      "input": "ready defer decision with evidence and review; export succeeds",
+      "expected": "completed review, defer recommendation preserved",
+      "rule": "보류 권고와 실행 실패를 혼동하지 않는다."
+    },
+    {
+      "id": "D12",
+      "input": "host has no web search, public catalogs return no relevant result",
+      "expected": "limited discovery state, never infer build or stop solely from absence",
+      "rule": "접근 범위와 기술 부재 구분"
+    },
+    {
+      "id": "D13",
+      "input": "requirements change between executive-summary and appendix rendering",
+      "expected": "both outputs use one immutable snapshot",
+      "rule": "live state 혼합 금지"
+    },
+    {
+      "id": "D14",
+      "input": "source refers to old version but host attaches it to a current-version claim",
+      "expected": "record version mismatch/review requirement; semantic scope reviewed",
+      "rule": "최신 취득일은 최신 적용 버전의 증거가 아니다."
+    },
+    {
+      "id": "D15",
+      "input": "decision lists an action as both allowed and gated",
+      "expected": "reject conflicting action classification",
+      "rule": "진행 가능한 범위 명확화"
+    },
+    {
+      "id": "D16",
+      "input": "Review approves Decision v1; readiness and review_refs are projected",
+      "expected": "Decision semantic revision remains v1; subsequent recommendation content edit creates v2 and requires new review",
+      "rule": "내용 버전과 검토 상태를 분리한다."
+    },
+    {
+      "id": "D17",
+      "input": "Assessment targets SolutionPlan v1 and is added to its reverse-reference projection",
+      "expected": "solution stays v1; assessment_refs projection changes at a new event_seq",
+      "rule": "양방향 참조 때문에 검토가 무한 순환하지 않는다."
+    },
+    {
+      "id": "D18",
+      "input": "old report is rendered after current decision review status changes",
+      "expected": "old report uses frozen projection and review refs, not current ledger state",
+      "rule": "과거 snapshot 일관성 유지"
+    },
+    {
+      "id": "D19",
+      "input": "local source import traverses outside an explicit input root or export targets an unrelated existing file",
+      "expected": "policy_blocked; no read or overwrite outside the authorized path",
+      "rule": "파일 경로 권한은 도구 호출과 별개로 검사한다."
+    },
+    {
+      "id": "D20",
+      "input": "host includes ready or reviewed server-projection flags in a semantic mutation",
+      "expected": "reject server-owned projection fields",
+      "rule": "읽기 객체를 쓰기 객체 권한으로 사용하지 않는다."
+    }
+  ]
+}
