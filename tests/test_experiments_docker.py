@@ -1,6 +1,5 @@
 """Fake-driver contract tests; these are not evidence of a live Docker run."""
 
-from copy import deepcopy
 import io
 import json
 import subprocess

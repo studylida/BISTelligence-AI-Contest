@@ -1,0 +1,195 @@
+"""Presentation-only synthetic fixtures; not observed review or benchmark data."""
+
+from copy import deepcopy
+from html.parser import HTMLParser
+import json
+import re
+
+from technical_review.reports.render import html_report, markdown, md, render
+
+
+def _ref(identity):
+    return {"id": identity, "entity_revision": 1}
+
+
+def _row(kind, identity, **fields):
+    return {"kind": kind, "payload": {**_ref(identity), **fields}}
+
+
+def snapshot():
+    return {
+        "case": {"goal": "Synthetic review presentation", "input_revision": 2},
+        "created_at": "2026-12-11T10:00:00Z", "current_entity_refs": [],
+        "decision": {
+            "recommendation_type": "proceed_with_conditions", "selected_solution_ref": _ref("solution"),
+            "scope": "Allow a local pilot only. Production is blocked until every recorded gate passes.",
+            "rationale": "Canonical rationale with all its clauses; no second summary should rewrite this reasoning.",
+            "allowed_next_actions": ["pilot"], "gated_actions": ["operate"],
+            "next_actions": [
+                {"id": "pilot", "description": "Build the synthetic pilot without sending customer data.",
+                 "acceptance_criteria": "Pilot preserves source locations and explicitly reports partial failures.",
+                 "owner_role": "Developer", "depends_on": []},
+                {"id": "operate", "description": "Operate only the scope verified by the pilot.",
+                 "acceptance_criteria": "Every target has an observed status; unavailable targets remain unknown.",
+                 "owner_role": "Reviewer", "depends_on": ["pilot"]},
+            ],
+            "gate_conditions": [{
+                "id": "gate", "condition": "Validate missing inputs and fail-closed behavior.",
+                "pass_criteria": "Zero hidden failures in the declared fixture; this is not a population accuracy claim.",
+                "on_failure": "Retain manual review and do not start production.",
+                "blocked_action_ids": ["operate"], "verification_action_id": "pilot",
+            }],
+            "unresolved_issues": [
+                {"id": "unknown", "question": "The real deployment inventory is absent.", "impact": "decisive",
+                 "impact_reason": "The scope therefore remains a pilot; no full deployment is authorized.",
+                 "next_action_id": "pilot"},
+                {"id": "cost", "question": "Operating effort has not been measured.", "impact": "bounded",
+                 "impact_reason": "Measure effort before expanding the operating scope.", "next_action_id": "pilot"},
+            ],
+            "evidence_claim_refs": [_ref("claim")],
+            "revisit_triggers": ["Revisit if unattended scheduling becomes mandatory."],
+            "search_and_execution_limitations": ["No real experiment was run; no model quality was measured."],
+        },
+        "entities": [
+            _row("Capability", "cap", name="Local collection"),
+            _row("CandidateVersion", "candidate", name="Synthetic component"),
+            _row("SolutionPlan", "solution", choices=[{
+                "capability_ref": _ref("cap"), "strategy": "adapt", "candidate_refs": [_ref("candidate")],
+                "reuse_boundary": "Reuse the public read interface only.",
+                "change_boundary": "Adapt failure handling; do not add write operations.",
+                "integration_work": ["Connect local inputs", "Retain source identifiers"],
+                "verification": "Replay known missing-input cases.", "rationale": "A bounded change meets the declared pilot scope.",
+            }]),
+            _row("Claim", "claim", statement="Long technical evidence belongs after actions, gates and blockers.",
+                 applies_when="Synthetic fixture version only", source_anchors=[{
+                     "receipt_ref": _ref("source"), "locator": "lines 1–2",
+                 }]),
+            _row("SourceReceipt", "source", final_url="https://example.com/evidence", request_url=None,
+                 provenance="user_supplied"),
+        ],
+    }
+
+
+class Document(HTMLParser):
+    def __init__(self, content):
+        super().__init__(convert_charrefs=True)
+        self.ids, self.links, self.tags, self.text = [], [], [], []
+        self.feed(content)
+
+    def handle_starttag(self, tag, attributes):
+        self.tags.append((tag, dict(attributes)))
+        attributes = dict(attributes)
+        if "id" in attributes:
+            self.ids.append(attributes["id"])
+        if tag == "a":
+            self.links.append(attributes.get("href", ""))
+
+    def handle_data(self, text):
+        self.text.append(text)
+
+
+def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issue():
+    data = snapshot()
+    result = markdown(data)
+    summary, appendix = result.split('<a id="tr-appendix"></a>', 1)
+    decision = data["decision"]
+    assert decision["scope"] in summary and decision["scope"] in appendix
+    assert "권고: 조건부 진행" in summary and "권고: 조건부 진행" in appendix
+    assert "수정하여 활용" in summary and "수정하여 활용" in appendix
+    assert decision["rationale"] not in summary and decision["rationale"] in appendix
+    for action in decision["next_actions"]:
+        assert action["description"] in summary and action["description"] in appendix
+        assert action["acceptance_criteria"] in appendix
+        assert action["owner_role"] in appendix
+    assert "| 허용 | Build" in summary
+    assert "| 게이트 통과 후 | Operate" in summary
+    assert "선행: [A1](#tr-action-1)" in summary
+    for gate in decision["gate_conditions"]:
+        for key in ["condition", "pass_criteria"]:
+            assert gate[key] in summary and gate[key] in appendix
+        assert gate["on_failure"] in appendix
+    assert "제한 행동: [A2](#tr-action-2)" in summary
+    assert "검증 행동: [A1](#tr-action-1)" in appendix
+    for issue in decision["unresolved_issues"]:
+        assert issue["question"] in summary and issue["question"] in appendix
+        assert issue["impact_reason"] in appendix
+    evidence = data["entities"][3]["payload"]["statement"]
+    assert evidence not in summary and evidence in appendix
+    assert result.index("다음 행동 상세") < result.index(evidence)
+    assert result.index("진행 게이트 상세") < result.index(evidence)
+    assert result.index("위험과 미확인 상세") < result.index(evidence)
+
+
+def test_navigation_targets_exist_and_print_appendix_is_separated_without_clipping():
+    result = html_report(snapshot())
+    document = Document(result)
+    assert len(document.ids) == len(set(document.ids))
+    internal_links = [href[1:] for href in document.links if href.startswith("#")]
+    assert internal_links and set(internal_links) <= set(document.ids)
+    assert "https://example.com/evidence" in document.links
+    assert any(tag == "nav" and attrs.get("aria-label") == "보고서 탐색" for tag, attrs in document.tags)
+    assert 'class="decision-summary"' in result and 'class="technical-appendix"' in result
+    assert ".technical-appendix{break-before:page}" in result
+    assert "max-height" not in result and "line-clamp" not in result and "overflow:hidden" not in result
+    assert "필요한 조건이 길면 여러 쪽으로 이어집니다" in result
+
+
+def test_long_gate_clauses_are_neither_truncated_nor_rephrased():
+    data = snapshot()
+    clause = "Keep this exact qualification; a missing result remains unknown. " * 180
+    data["decision"]["gate_conditions"][0]["pass_criteria"] = clause
+    result = markdown(data)
+    summary, appendix = result.split('<a id="tr-appendix"></a>', 1)
+    assert clause in summary and clause in appendix
+    text = "".join(Document(html_report(data)).text)
+    assert text.count(clause) == 2
+
+
+def test_canonical_content_and_json_export_remain_unchanged():
+    data = snapshot()
+    original = deepcopy(data)
+    report = markdown(data)
+    document = Document(html_report(data))
+    visible = "".join(document.text)
+    decision = data["decision"]
+    values = [decision["scope"], decision["rationale"], *decision["revisit_triggers"],
+              *decision["search_and_execution_limitations"]]
+    choice = data["entities"][2]["payload"]["choices"][0]
+    values += [choice[key] for key in ["reuse_boundary", "change_boundary", "verification", "rationale"]]
+    values += choice["integration_work"]
+    for value in values:
+        assert md(value) in report and value in visible
+    assert json.loads(render(data, "json")) == original
+    assert data == original
+    assert render(data, "markdown") == report.encode()
+    assert render(data, "html").decode() == html_report(data)
+
+
+def test_summary_fields_and_internal_link_syntax_cannot_inject_html():
+    data = snapshot()
+    attack = '<img src=x onerror="alert(1)"> [unsafe](javascript:alert(2)) <script>bad()</script>'
+    data["decision"]["scope"] = attack
+    data["decision"]["next_actions"][0]["description"] = attack
+    data["decision"]["gate_conditions"][0]["pass_criteria"] = attack
+    data["decision"]["unresolved_issues"][0]["question"] = attack
+    data["entities"][0]["payload"]["name"] = attack
+    data["entities"][4]["payload"]["final_url"] = "javascript:alert(3)"
+    result = html_report(data)
+    document = Document(result)
+    assert attack in "".join(document.text)
+    assert not any(tag in {"script", "img", "iframe"} for tag, _ in document.tags)
+    assert not any(key.startswith("on") for _, attrs in document.tags for key in attrs)
+    assert not any(href.startswith("javascript:") for href in document.links)
+    assert not re.search(r"<img\b|<script\b", result)
+    assert "&lt;img" in result
+
+
+def test_no_selected_solution_or_recorded_actions_is_explicit():
+    data = snapshot()
+    data["decision"].update(selected_solution_ref=None, next_actions=[], allowed_next_actions=[],
+                            gated_actions=[], gate_conditions=[], unresolved_issues=[])
+    summary = markdown(data).split('<a id="tr-appendix"></a>', 1)[0]
+    assert "선택된 기능별 방안 없음" in summary
+    assert "기록된 다음 행동 없음" in summary
+    assert "기록된 진행 게이트 없음" in summary
+    assert "모든 위험의 부재를 보증하지 않음" in summary

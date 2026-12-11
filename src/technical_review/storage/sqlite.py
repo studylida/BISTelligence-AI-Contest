@@ -21,7 +21,7 @@ import tempfile
 from typing import Any, Iterator
 
 from technical_review.domain import (
-    DEFAULT_PROJECTIONS, PROJECTION_FIELDS, ReviewError, canonical_json,
+    PROJECTION_FIELDS, ReviewError, canonical_json,
     check_acyclic, content_payload, extract_refs, generate_id, read_payload,
     utc_now, validate, validate_submission,
 )

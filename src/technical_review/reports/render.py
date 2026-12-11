@@ -1,0 +1,306 @@
+"""Three views of one frozen decision, with no live state lookups."""
+from __future__ import annotations
+
+import html
+import json
+import re
+from urllib.parse import urlsplit
+
+RENDERER_VERSION = "1.1"
+LABELS = {"proceed": "진행", "proceed_with_conditions": "조건부 진행", "validate_first": "검증 우선",
+          "revise_requirements": "요구조건 수정", "defer": "보류", "stop": "중단"}
+STRATEGIES = {"existing": "기존 자산 활용", "adopt": "도입", "adapt": "수정하여 활용", "build": "자체 개발", "no_change": "변경 없음"}
+IMPACTS = {"blocking": "진행을 막음", "decisive": "선택을 바꿀 수 있음", "bounded": "영향 범위가 제한됨", "minor": "경미"}
+
+
+def safe_url(url):
+    if not isinstance(url, str):
+        return None
+    try:
+        parsed = urlsplit(url)
+        return url if parsed.scheme in {"http", "https"} and parsed.hostname and not parsed.username and not parsed.password and not any(ord(c) < 33 or c in '<>"`' for c in url) else None
+    except ValueError:
+        return None
+
+
+def md(text):
+    value = str(text).replace("\\", "\\\\")
+    for character in "`*_{}[]<>|":
+        value = value.replace(character, "\\" + character)
+    return value.replace("\r", " ").replace("\n", " ")
+
+
+def sections(data):
+    decision = data["decision"]
+    entities = {(r["payload"]["id"], r["payload"]["entity_revision"]): r["payload"] for r in data["entities"]}
+    solution = resolve(entities, decision["selected_solution_ref"]) if decision["selected_solution_ref"] else None
+    choices = []
+    for choice in solution["choices"] if solution else []:
+        capability = resolve(entities, choice["capability_ref"])
+        candidates = [resolve(entities, r)["name"] for r in choice["candidate_refs"]]
+        choices.append({"capability": capability["name"], "strategy": STRATEGIES[choice["strategy"]],
+                        "candidates": ", ".join(candidates) or "해당 없음", "reuse": choice["reuse_boundary"],
+                        "change": choice["change_boundary"], "integration": "; ".join(choice["integration_work"]),
+                        "verification": choice["verification"], "rationale": choice["rationale"]})
+    return decision, entities, choices
+
+
+def resolve(index, reference):
+    return index[(reference["id"], reference["entity_revision"])]
+
+
+def _link(label, target):
+    # Labels and targets here are renderer-owned ordinals, never source URLs.
+    return f"[{label}](#tr-{target})"
+
+
+def _action_links(identities, actions):
+    return ", ".join(_link(f"A{actions[identity]}", f"action-{actions[identity]}")
+                     if identity in actions else md(identity) for identity in identities) or "없음"
+
+
+def _anchor(target):
+    # Separate the generated HTML anchor from following Markdown block syntax.
+    return f'<a id="tr-{target}"></a>\n'
+
+
+def _action_status(action, allowed, gated):
+    return "허용" if action["id"] in allowed else "게이트 통과 후" if action["id"] in gated else "계획"
+
+
+def markdown(data):
+    decision, entities, choices = sections(data)
+    allowed, gated = set(decision["allowed_next_actions"]), set(decision["gated_actions"])
+    action_numbers = {action["id"]: number for number, action in enumerate(decision["next_actions"], 1)}
+    lines = ["# 기술 검토 결정", "",
+             " · ".join(_link(label, target) for label, target in [
+                 ("의사결정 요약", "summary"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
+                 ("기술 근거", "evidence"), ("조사·실행 한계", "limitations")]), "",
+             _anchor("summary"), "## 의사결정 요약", "",
+             f"**권고: {LABELS[decision['recommendation_type']]}**", "",
+             f"적용 범위: {md(decision['scope'])}", "",
+             f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
+             "각 항목의 상세 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", "",
+             "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
+    for number, choice in enumerate(choices, 1):
+        cells = [md(choice[key]) for key in ["capability", "strategy", "candidates"]]
+        lines.append("| " + " | ".join([*cells, _link(f"C{number}", f"choice-{number}")]) + " |")
+    if not choices:
+        lines += ["", "선택된 기능별 방안 없음."]
+    lines += ["", "### 다음 행동과 허용 범위", "",
+              "허용된 행동에도 아래 선행 작업이 적용됩니다. 완료 기준과 담당은 각 행동의 상세에 있습니다.", "",
+              "| 상태 | 행동 원문 | 선행 / 상세 |", "|---|---|---|"]
+    for number, action in enumerate(decision["next_actions"], 1):
+        dependencies = _action_links(action.get("depends_on", []), action_numbers)
+        lines.append(f"| {_action_status(action, allowed, gated)} | {md(action['description'])} | "
+                     f"선행: {dependencies}; {_link(f'A{number}', f'action-{number}')} |")
+    if not decision["next_actions"]:
+        lines += ["", "기록된 다음 행동 없음."]
+    lines += ["", "### 진행 게이트와 통과 기준", ""]
+    for number, gate in enumerate(decision["gate_conditions"], 1):
+        lines += [f"- {_link(f'G{number}', f'gate-{number}')} 조건: {md(gate['condition'])}; "
+                  f"통과 기준: {md(gate['pass_criteria'])}; "
+                  f"제한 행동: {_action_links(gate['blocked_action_ids'], action_numbers)}. "
+                  "검증 행동과 미충족 시 조치는 상세 참조."]
+    if not decision["gate_conditions"]:
+        lines.append("기록된 진행 게이트 없음.")
+    lines += ["", "### 미해결 항목", ""]
+    for number, issue in enumerate(decision["unresolved_issues"], 1):
+        lines += [f"- {_link(f'U{number}', f'issue-{number}')} {md(issue['question'])} "
+                  f"(영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; 후속: {_action_links([issue['next_action_id']], action_numbers)}). "
+                  "영향과 제한 이유는 상세 참조."]
+    if not decision["unresolved_issues"]:
+        lines.append("현재 판단에 기록된 미해결 항목 없음. 모든 위험의 부재를 보증하지 않음.")
+    lines += ["", _link("결정 이유 원문", "decision") + " · " + _link("결론을 바꿀 조건", "revisit") + " · " +
+              _link("조사·실행 한계 원문", "limitations"), "", _anchor("appendix"), "## 기술 부록", "",
+              "아래는 요약과 동일한 판단의 상세입니다. 실행하지 않은 검증을 완료된 결과로 해석하지 않습니다.", "",
+              _anchor("decision"), "### 판정 원문", "", f"**권고: {LABELS[decision['recommendation_type']]}**", "",
+              f"목적: {md(data['case']['goal'])}", "", f"적용 범위: {md(decision['scope'])}", "",
+              f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
+              "결정 이유: " + md(decision["rationale"]), "", "### 기능별 선택 상세", ""]
+    for number, choice in enumerate(choices, 1):
+        lines += [_anchor(f"choice-{number}"), f"#### C{number} · {md(choice['capability'])}", "",
+                  f"방안: {md(choice['strategy'])}; 후보: {md(choice['candidates'])}", "",
+                  f"재사용 범위: {md(choice['reuse'])}", "", f"변경 범위: {md(choice['change'])}", "",
+                  f"통합 작업: {md(choice['integration'])}", "", f"검증: {md(choice['verification'])}", "",
+                  f"선택 이유: {md(choice['rationale'])}", ""]
+    lines += [_anchor("actions"), "### 다음 행동 상세", ""]
+    for number, action in enumerate(decision["next_actions"], 1):
+        lines += [_anchor(f"action-{number}"), f"#### A{number} · {_action_status(action, allowed, gated)}", "",
+                  md(action["description"]), "", f"완료 기준: {md(action['acceptance_criteria'])}", "",
+                  f"담당: {md(action.get('owner_role', '기록 없음'))}; "
+                  f"선행: {_action_links(action.get('depends_on', []), action_numbers)}", ""]
+    lines += ["### 진행 게이트 상세", ""]
+    for number, gate in enumerate(decision["gate_conditions"], 1):
+        lines += [_anchor(f"gate-{number}"), f"#### G{number}", "", f"조건: {md(gate['condition'])}", "",
+                  f"통과 기준: {md(gate['pass_criteria'])}", "", f"미충족 시: {md(gate['on_failure'])}", "",
+                  f"검증 행동: {_action_links([gate['verification_action_id']], action_numbers)}; "
+                  f"제한 행동: {_action_links(gate['blocked_action_ids'], action_numbers)}", ""]
+    lines += ["### 위험과 미확인 상세", ""]
+    for number, issue in enumerate(decision["unresolved_issues"], 1):
+        lines += [_anchor(f"issue-{number}"), f"#### U{number} · {md(issue['question'])}", "",
+                  f"영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; 이유: {md(issue['impact_reason'])}", "",
+                  f"후속 행동: {_action_links([issue['next_action_id']], action_numbers)}", ""]
+    if not decision["unresolved_issues"]:
+        lines += ["현재 판단에 기록된 미해결 항목 없음. 모든 위험의 부재를 보증하지 않음.", ""]
+    lines += [_anchor("revisit"), "### 결론을 바꿀 조건", ""] + [f"- {md(x)}" for x in decision["revisit_triggers"]]
+    lines += ["", _anchor("limitations"), "### 조사·실행 범위", ""] + [f"- {md(x)}" for x in decision["search_and_execution_limitations"]]
+    lines += ["", _anchor("evidence"), "### 핵심 근거", ""]
+    for evidence_ref in decision["evidence_claim_refs"]:
+        claim = resolve(entities, evidence_ref)
+        lines += [f"- {md(claim['statement'])} — 적용 조건: {md(claim['applies_when'])}"]
+        for anchor in claim["source_anchors"]:
+            receipt = resolve(entities, anchor["receipt_ref"])
+            url = safe_url(receipt["final_url"] or receipt["request_url"])
+            lines += [f"  출처: <{url}> · {md(anchor['locator'])} · {md(receipt['provenance'])}" if url
+                      else f"  출처: {receipt['id']} · {md(anchor['locator'])} · {md(receipt['provenance'])}"]
+    lines += ["", "### 요구조건 평가", "",
+              "| 요구 | 대상 | 결과 | 판단 근거 |", "|---|---|---|---|"]
+    for row in data["entities"]:
+        if row["kind"] == "RequirementAssessment":
+            assessment = row["payload"]
+            requirement = resolve(entities, assessment["requirement_ref"])
+            target = resolve(entities, assessment["target_ref"])
+            current_keys = {(r['id'],r['entity_revision']) for r in data.get('current_entity_refs', [])}
+            historical = any((r['id'],r['entity_revision']) not in current_keys for r in [assessment['requirement_ref'],assessment['target_ref']])
+            result_label = assessment['result'] + (' (과거 조건/판본)' if historical else '')
+            lines.append(f"| {md(requirement['text'])} | {md(target.get('name',target['id']))} | {result_label} | {md(assessment['rationale'])} |")
+    lines += ["", "### 실험 관측", ""]
+    runs = [r["payload"] for r in data["entities"] if r["kind"] == "ExperimentRun"]
+    if not runs:
+        lines.append("이번 판단 자료에 실제 실험 실행 기록 없음.")
+    for run in runs:
+        lines += [f"- {run['id']}: 실행 {run['execution_status']} · 기준 결과 {run['criteria_outcome']}"]
+        for measurement in run["measurements"]:
+            lines += [f"  - {md(measurement['name'])}: {measurement['value']} {md(measurement['unit'])}; {md(measurement['conditions'])}"]
+    lines += ["", "### 검토 기록", ""]
+    for row in data["entities"]:
+        if row["kind"] == "Review":
+            review = row["payload"]
+            lines += [f"- {review['kind']}: {review['outcome']} · {review['reviewer_kind']} · {md(review['scope'])}"]
+    lines += ["", "고정된 판단·근거·검토 상태에서 생성한 보고서입니다. 형식 검사는 사실의 정확성이나 독립 검증 완료를 의미하지 않습니다.", ""]
+    return "\n".join(lines)
+
+
+def _inline(value):
+    """Render only our escaped Markdown subset; never pass through raw HTML."""
+    rendered, index = [], 0
+    while index < len(value):
+        if value[index] == "\\" and index + 1 < len(value) and value[index + 1] in "\\`*_{}[]<>|":
+            rendered.append(html.escape(value[index + 1]))
+            index += 2
+            continue
+        if value.startswith("**", index):
+            end = value.find("**", index + 2)
+            if end != -1:
+                rendered.append("<strong>" + _inline(value[index + 2:end]) + "</strong>")
+                index = end + 2
+                continue
+        if value[index] == "[":
+            link = re.match(r"\[([^\[\]\n]+)\]\(#(tr-[a-z0-9-]+)\)", value[index:])
+            if link:
+                rendered.append(f'<a href="#{link[2]}">{_inline(link[1])}</a>')
+                index += link.end()
+                continue
+        if value[index] == "<":
+            end = value.find(">", index + 1)
+            url = safe_url(value[index + 1:end]) if end != -1 else None
+            if url:
+                escaped = html.escape(url, quote=True)
+                rendered.append(f'<a href="{escaped}" rel="noopener noreferrer">{escaped}</a>')
+                index = end + 1
+                continue
+        rendered.append(html.escape(value[index]))
+        index += 1
+    return "".join(rendered)
+
+
+def html_report(data):
+    # Markdown and HTML share exactly the same ordered report content. Only the
+    # generated, escaped subset is rendered; source HTML never becomes markup.
+    blocks, in_table, in_list, in_section = [], False, False, False
+    for line in markdown(data).splitlines():
+        if line.startswith("|---"):
+            continue
+        if line.startswith("| "):
+            cells = line.strip("|").split(" | ")
+            if not in_table:
+                blocks.append('<div class="table-wrap"><table><thead><tr>' + "".join(
+                    f'<th scope="col">{_inline(c.strip())}</th>' for c in cells) + '</tr></thead><tbody>')
+                in_table = True
+            else:
+                blocks.append("<tr>" + "".join(f"<td>{_inline(c.strip())}</td>" for c in cells) + "</tr>")
+            continue
+        if in_table:
+            blocks.append("</tbody></table></div>")
+            in_table = False
+        if line.lstrip().startswith("- "):
+            if not in_list:
+                blocks.append("<ul>")
+                in_list = True
+            blocks.append("<li>" + _inline(line.lstrip()[2:]) + "</li>")
+            continue
+        if in_list:
+            blocks.append("</ul>")
+            in_list = False
+        anchor = re.fullmatch(r'<a id="(tr-[a-z0-9-]+)"></a>', line)
+        if anchor:
+            target = anchor[1]
+            if target in {"tr-summary", "tr-appendix"}:
+                if in_section:
+                    blocks.append("</section>")
+                class_name = "decision-summary" if target == "tr-summary" else "technical-appendix"
+                blocks.append(f'<section id="{target}" class="{class_name}" aria-labelledby="{target}-heading">')
+                in_section = True
+            else:
+                blocks.append(f'<span id="{target}" class="report-anchor"></span>')
+        elif line.startswith("[의사결정 요약](#tr-summary)"):
+            blocks.append('<nav aria-label="보고서 탐색">' + _inline(line) + '</nav>')
+        elif line.startswith("# "):
+            blocks.append(f"<h1>{_inline(line[2:])}</h1>")
+        elif line.startswith("#### "):
+            blocks.append(f"<h4>{_inline(line[5:])}</h4>")
+        elif line.startswith("### "):
+            blocks.append(f"<h3>{_inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            heading_id = {"의사결정 요약": "tr-summary-heading", "기술 부록": "tr-appendix-heading"}.get(line[3:])
+            identifier = f' id="{heading_id}"' if heading_id else ""
+            blocks.append(f"<h2{identifier}>{_inline(line[3:])}</h2>")
+        elif line:
+            blocks.append(f"<p>{_inline(line)}</p>")
+    if in_table:
+        blocks.append("</tbody></table></div>")
+    if in_list:
+        blocks.append("</ul>")
+    if in_section:
+        blocks.append("</section>")
+    css = (
+        "body{font:16px/1.7 system-ui,sans-serif;max-width:1040px;margin:48px auto;padding:0 24px;color:#183042;background:#f9fbfd}"
+        "main{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:32px}"
+        "h1{font-size:32px;letter-spacing:-.04em}h2{margin-top:36px;border-top:1px solid #dce5ec;padding-top:20px}"
+        "h3{margin-top:28px}h4{margin:20px 0 8px}nav{margin:0 0 24px;font-size:14px}"
+        "table{border-collapse:collapse;width:100%;background:white}td,th{padding:12px;border:1px solid #dce5ec;vertical-align:top;text-align:left}"
+        "th{background:#edf3f7}.table-wrap{overflow:auto}p,li,td{overflow-wrap:anywhere}li{margin:8px 0}"
+        "a{color:#165c89;text-decoration-thickness:1px;text-underline-offset:3px}.report-anchor{display:block;scroll-margin-top:24px}"
+        ".decision-summary{border:1px solid #bcd0df;border-top:4px solid #165c89;border-radius:8px;padding:20px;line-height:1.5}"
+        ".decision-summary h2{margin:0 0 12px;padding:0;border:0}.decision-summary h3{font-size:16px;margin:18px 0 8px}"
+        ".decision-summary p{margin:8px 0}.decision-summary li{margin:5px 0}.decision-summary td,.decision-summary th{padding:7px;font-size:14px}"
+        "@media(max-width:640px){body{margin:16px auto;padding:0 8px}main{padding:16px}.decision-summary{padding:12px}td,th{padding:8px}}"
+        "@page{margin:16mm}@media print{body{margin:0;padding:0;max-width:none;font-size:10pt;line-height:1.4;background:white}"
+        "main{border:0;padding:0}nav{display:none}h1{font-size:18pt;margin:0 0 12px}h2,h3,h4{break-after:avoid}"
+        "tr{break-inside:avoid}a{color:inherit}.table-wrap{overflow:visible}.decision-summary{border:0;padding:0;line-height:1.35}"
+        ".decision-summary h2{font-size:14pt}.decision-summary h3{font-size:10pt;margin:12px 0 5px}"
+        ".decision-summary td,.decision-summary th{padding:4px;font-size:9pt}.decision-summary p,.decision-summary li{margin:5px 0}"
+        ".technical-appendix{break-before:page}.technical-appendix>h2{margin-top:0}}"
+    )
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>기술 검토 결정</title><style>' + css + '</style></head><body><main>' + "\n".join(blocks) + '</main></body></html>'
+
+
+def render(data, format_name):
+    if format_name == "markdown":
+        return markdown(data).encode("utf-8")
+    if format_name == "html":
+        return html_report(data).encode("utf-8")
+    if format_name == "json":
+        return (json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    raise ValueError("Unsupported report format")

@@ -9,6 +9,11 @@ build/
 .coverage
 htmlcov/
 .tech-review/
+tech-review-reports/
+.agents/
+.claude/
+.codex/
+.mcp.json
 var/
 .env
 .env.*
@@ -17,3 +22,5 @@ var/
 *.sqlite3-*
 *.log
 evals/runs/
+evaluation-records/
+evaluation-results/

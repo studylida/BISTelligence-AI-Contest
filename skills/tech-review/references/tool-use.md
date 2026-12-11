@@ -5,6 +5,7 @@ Use the eighteen `tr_` tools when they are available. When the host can run the 
 ```bash
 tech-review runtime --workspace /absolute/project
 tech-review schema tr_case_create
+tech-review schema Claim
 tech-review call tr_case_create --workspace /absolute/project --input request.json
 ```
 
@@ -13,12 +14,13 @@ Use argument arrays or safely quoted paths for spaces and non-ASCII filenames. S
 ## Request and response rules
 
 - Read `tech-review schema TOOL_NAME` for exact current fields. These schemas describe mutation inputs, not writable copies of read results.
+- For a nested domain payload, call `tr_runtime` with `{"domain_schemas": ["Claim", "RequirementAssessment"]}` or use `tech-review schema Claim` (`--entity Claim` is also accepted). Read the returned descriptor's `schema` and notes. Default runtime output lists `available_domain_kinds`; it does not dump every schema. Only host-submittable kinds have writable shapes. Preserve required nested references and action identifiers.
 - Reuse the same `idempotency_key` when retrying the same uncertain mutation. A different payload needs a different key. A new request ID does not make changed content an identical retry.
 - Supply the current `expected_input_revision` for semantic mutations. If it conflicts, fetch current state and reconcile the user's intent; never blindly replace the expected number and resubmit old conclusions.
 - Preserve `entity_revision` as a substantive content version. Interpretation review, readiness, task state and review references are core-owned projections. Do not submit them from a read object.
 - References point to an exact `{id, entity_revision}`. A later revision is a different basis.
 - Read `status`, `warnings`, `error`, `input_revision` and `event_seq`. `accepted` means accepted work, not successful completion. `partial` must remain visible.
-- Handle `data.next_action` using existing host tools. `host_search` means *the host* must search and import its records. It is not a core-native search success.
+- Handle `data.host_work` using existing host tools. `tr_work_next` returns a list of requests; `tr_search` with provider `host` returns a `public_search` request and `search_executed: false`. The host must actually search and import its records before claiming a search result.
 - For failed or interrupted work, distinguish no results, no access, invalid input, missing resources and uncertain execution outcomes.
 
 ## Operation map
@@ -44,6 +46,14 @@ For a public URL, select URL acquisition. For source text obtained through the h
 Local file import requires the process to have an explicit allowed input root. For CLI use, add `--input-root /absolute/allowed-directory`. Do not register the whole home directory for convenience. Downloading and reading a file is different from executing it.
 
 `tr_source_read` uses zero-based character offsets into the stored normalized text. Copy returned anchors and excerpts exactly; do not calculate an anchor from a web snippet or from differently normalized text. Request additional ranges when the excerpt omits the applicable condition.
+
+For a long source, supply a nonempty `query` to select lexical matches within that receipt. Set `hit_limit` from 1 to 12 (default 6). In this mode, `limit` bounds the actual compact JSON **response data** in characters, including canonical anchors and bundle metadata; the tool envelope is excluded. Omit `offset`. Ordinary reads without `query` retain their existing offset/limit behavior.
+
+Copy the returned `anchors` directly into `Claim.source_anchors` when appropriate. Each `bundles` entry identifies a `match_index` and its `required_context_indices` in that anchor array. Keep the match, headings, conditions and required context together. A bundle that cannot fit is omitted whole; `no_complete_bundle` or `context_budget` means to increase the budget, not that the source supports no claim.
+
+Declare additional dependencies with `required_ranges`, mapping an exact match passage start to `[start,end]` character ranges from the same normalized source, for example `{"125": [[40, 90], [240, 310]]}`. Use offsets actually read from that source. Keys must identify real passage starts; invalid or out-of-source ranges are rejected. At most 32 keys and 8 dependencies per key are accepted.
+
+Selection is lexical and semantic coverage remains incomplete. `no_lexical_match_in_source` describes only this query against this receipt; it does not establish absence of evidence in the source or elsewhere. Review unreturned matches, applicable versions and unstated conditions before drawing conclusions.
 
 ## Experiments and lifecycle
 
