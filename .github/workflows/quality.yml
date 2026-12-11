@@ -1,0 +1,95 @@
+name: Quality and package verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_PYTHON_DOWNLOADS: never
+  PYTHONUTF8: "1"
+
+jobs:
+  quality:
+    name: Python 3.12 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out the reviewed revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned environment manager
+        run: python -m pip install --disable-pip-version-check uv==0.13.13
+      - name: Install locked development dependencies
+        run: uv sync --locked --all-groups
+      - name: Lint
+        run: uv run --locked ruff check .
+      - name: Run tests (live Docker stays opt-in)
+        run: uv run --locked pytest -q
+      - name: Build the wheel with the locked backend
+        run: uv run --locked python -m build --wheel --no-isolation --outdir dist
+      - name: Verify a clean wheel installation and bundled Skill
+        run: uv run --locked python scripts/ci/verify_wheel.py --dist-dir dist
+
+  live-docker:
+    name: Real Docker integration / Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned environment manager
+        run: python -m pip install --disable-pip-version-check uv==0.13.13
+      - name: Install locked development dependencies
+        run: uv sync --locked --all-groups
+      - name: Pull the official integration fixture image explicitly in CI
+        run: docker pull python:3.12-slim
+      - name: Resolve and record the actual local image digest
+        run: python scripts/ci/pin_docker_image.py
+      - name: Exercise real metrics, cancellation and container cleanup
+        env:
+          TECH_REVIEW_LIVE_DOCKER: "1"
+        run: uv run --locked pytest -q -s tests/test_experiments_live_docker.py
+
+  version-tag:
+    name: Record a tested development version
+    needs: [quality, live-docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the exact tested revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Create an annotated version tag without moving existing tags
+        run: python scripts/ci/version_tag.py
