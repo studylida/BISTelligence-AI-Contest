@@ -1,0 +1,61 @@
+---
+name: tech-review
+description: Review a proposed technical idea against the user's actual requirements using public implementation, operational, commercial and research evidence. Use for predevelopment feasibility checks, technology or open-source adoption, adopt/adapt/build decisions, risk reviews, and revisiting a previous technical choice after requirements change. Produce an actionable decision summary and traceable technical details using the existing host agent and the local tech-review tools; no separate model API key is required.
+---
+
+# Technical review
+
+Turn the user's idea into a defensible next decision. Use the current host for reasoning and its available research tools; use the local core for evidence, revisions, execution observations and fixed reports. A successful tool call verifies its stated operation, not the truth of an interpretation.
+
+## Start or resume
+
+1. Call `tr_runtime`. Treat host-native search, source access and isolated experiments as separate capabilities. Do not infer that the core can call the host model or native search tools.
+2. For an existing case, call `tr_case_resume` before changing it. Use current conditions and exact entity revisions; do not reconstruct state from a previous chat summary alone.
+3. For a new case, record the idea and intended decision with `tr_case_create`. Separate confirmed requirements from assumptions and missing values. Preserve an explicitly mandatory condition as hard; do not silently relax it to obtain a recommendation.
+4. Read [tool-use.md](references/tool-use.md) when forming tool requests or using the CLI instead of MCP. Read operation schemas before inventing a payload. Let the core allocate identifiers and projection state where supported.
+
+Use four user-facing concepts: start a review, read the result, change conditions, continue the review. Do not ask the user to fill in domain objects or internal status codes.
+
+## Find the decision that needs evidence
+
+Clarify the intended use, deployment boundary, hard constraints and what the user will do next. Ask only when an unknown could change the choice, cannot be learned from permitted material, and is better resolved by asking than by explicit conditional alternatives. Group at most three necessary questions; continue independent research while waiting.
+
+Split the needed outcome into meaningful capabilities and integration boundaries. Include existing internal assets, configuration and doing nothing when relevant. Compare a complete solution as well as its components: authentication, data movement, deployment, total cost and end-to-end latency can fail even when each component looks suitable.
+
+Submit a plan in which each task states the decision question, the requirement it informs, what evidence would change the decision and when investigation is sufficient. Read the relevant sections of [domain-checks.md](references/domain-checks.md); these are kinds of ideas to review, not eight engines to build.
+
+## Investigate and preserve evidence
+
+Follow [evidence-review.md](references/evidence-review.md). Use sources according to the question, without requiring every source category for every idea.
+
+- **Implementation:** inspect the actual relevant code, configuration, interface and tests. Distinguish a test file's existence from relevance and from an observed passing run.
+- **Operations:** connect reports and issues to the affected version, workload and environment. An issue being closed is not itself proof that the problem is fixed.
+- **Use conditions:** inspect the relevant project's, model's and data's terms for the proposed usage. Record unresolved interpretation and its effect; do not pronounce legal approval from a license label.
+- **Research:** use papers when they can resolve technical uncertainty. Check the tested setting and implementation. Citation counts and publication dates do not establish applicability.
+- **Commercial alternatives:** include current products and actual plan limits when they are plausible alternatives. Do not assume that building is necessary because one repository search found nothing.
+
+Generalize customer names, internal project labels and unnecessary confidential detail before *public* queries. Cloud reasoning input is permitted under the user's settings; public-search minimization is a separate boundary. Apply this rule to host-native searches too: the local core cannot intercept all host tools.
+
+Record source content through `tr_source_acquire` and read exact ranges with `tr_source_read`. Imported host records remain imported records. Do not label a snippet, metadata result, inaccessible page, proposed experiment or generated example as an inspected source or executed result.
+
+Bind each material claim to exact source anchors or actual experiment runs and state its applicable conditions. Preserve the relevant heading, version and experimental conditions alongside the quoted result. Check counterevidence, incompatible versions and duplicated source lineages. Record unsupported interpretations as unresolved, not as confirmed facts.
+
+## Assess and recommend
+
+Submit requirements, capabilities, candidates, claims, assessments and solution combinations through the corresponding core operations. Keep assessments as pass, fail, unknown or not applicable with a reason. Do not average away a hard failure with a high aggregate score.
+
+For each capability choose `existing`, `adopt`, `adapt`, `build` or `no_change`. State what is reused, changed, connected and verified. Select one overall recommendation: `proceed`, `proceed_with_conditions`, `validate_first`, `revise_requirements`, `defer` or `stop`.
+
+Use experiments only for uncertainty that can change the decision. Specify the target claim, fixed inputs, comparison, measurement and pass criteria before execution. Use `tr_experiment_prepare` and `tr_experiment_start`; if the isolated runner or required resource is unavailable, report that fact and give the next validation action. Do not run downloaded candidate code through an unrestricted shell to make a missing runner look available.
+
+Before finalizing, inspect contrary evidence and check that the selected *whole solution* meets hard conditions. Review the exact decision version with `tr_review_submit`. A self-review remains a self-review; do not relabel it independent validation.
+
+For conditional recommendations, include the action allowed now, the action still blocked, the verification and pass criterion, and the alternative if it fails. For a bounded unknown, preserve its limit without withholding an otherwise useful decision. Search access failures alone justify neither `build` nor `stop`.
+
+## Deliver and handle change
+
+Export through `tr_report_export` so the summary, appendix and structured data share one fixed snapshot. Use [decision-output.md](references/decision-output.md) for the chat explanation. Distinguish the review's completed/partial state from the recommendation itself: a complete review can correctly recommend deferring.
+
+When a condition changes, call `tr_case_update`, then inspect affected and potentially omitted relationships. Reuse source observations only when their identity, freshness and applicability still hold. Review the whole proposed solution for missing dependency links. Export a new snapshot; keep prior reports unchanged.
+
+Report what was actually searched, read, executed and reviewed. Do not claim comprehensive market coverage, reliable commercial suitability, three-host support or competitive superiority from the presence of this Skill or from schema validation.
