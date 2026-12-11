@@ -193,3 +193,84 @@ def test_no_selected_solution_or_recorded_actions_is_explicit():
     assert "기록된 다음 행동 없음" in summary
     assert "기록된 진행 게이트 없음" in summary
     assert "모든 위험의 부재를 보증하지 않음" in summary
+
+
+def test_current_assumption_is_visible_without_promoting_it_or_reviving_history():
+    data = snapshot()
+    first = _row("Assumption", "formats", statement="Synthetic PDF scope", reason="A sample choice only",
+                 verification_method="Ask about actual documents", status="proposed")
+    current = deepcopy(first)
+    current["payload"].update(entity_revision=2, statement="Synthetic XLSX is a proposed sample")
+    requirement = _row("Requirement", "req", text="Use original source positions", origin="user_statement",
+                       confirmation="explicit", value_status="confirmed")
+    data["entities"] += [first, current, requirement]
+    data["current_entity_refs"] = [_ref("req"), {"id": "formats", "entity_revision": 2}]
+    before = deepcopy(data)
+    report = markdown(data)
+    summary, appendix = report.split('<a id="tr-appendix"></a>', 1)
+    assert "Synthetic XLSX is a proposed sample" in summary
+    assert "확인 전 가정" in summary and "확인 전 가정" in appendix
+    assert "사용자 진술; 확정 값; 명시됨" in summary
+    assert "Ask about actual documents" in summary
+    assert "Synthetic PDF scope" not in report
+    assert data == before
+
+
+def test_comparison_rationale_and_gate_retirement_remain_inspectable_not_passed():
+    data = snapshot()
+    solution = data["entities"][2]["payload"]
+    choice = solution["choices"][0]
+    choice["comparison"] = {
+        "status": "provisional", "findings": "Synthetic comparison is incomplete.",
+        "evidence_refs": [_ref("claim")], "limitations": ["No complete alternative was exercised."],
+    }
+    solution["candidate_dispositions"] = [{
+        "target_ref": _ref("candidate"), "target_kind": "candidate", "capability_refs": [_ref("cap")],
+        "disposition": "deferred", "reason": "Synthetic evidence leaves a material requirement unknown.",
+        "evidence_refs": [_ref("claim")],
+    }]
+    old_gate = deepcopy(data["decision"]["gate_conditions"][0])
+    old_gate.update(id="old_gate", condition="Synthetic prior QA validation", pass_criteria="Known answers must match")
+    data["entities"].append(_row("Decision", "prior", gate_conditions=[old_gate]))
+    data["decision"]["gate_resolutions"] = [{
+        "previous_decision_ref": _ref("prior"), "gate_id": "old_gate", "disposition": "retired",
+        "current_gate_ids": [], "reason": "The user removed this feature from scope.",
+        "evidence_refs": [_ref("claim")],
+    }]
+    report = markdown(data)
+    visible = "".join(Document(html_report(data)).text)
+    for value in ["Synthetic comparison is incomplete.", "No complete alternative was exercised.",
+                  "Synthetic evidence leaves a material requirement unknown.", "Synthetic prior QA validation",
+                  "Known answers must match", "The user removed this feature from scope."]:
+        assert value in report and value in visible
+    assert "비교 상태: 잠정 판단" in report
+    assert "추가 확인" in report
+    assert "해제는 검증 통과를 뜻하지 않습니다" in report
+
+
+def test_confirmed_assumption_records_confirmation_source_and_escapes_content():
+    data = snapshot()
+    attack = '<script>untrusted()</script>'
+    assumption = _row("Assumption", "assumption", statement="Synthetic confirmed source format",
+                      reason="Previously provisional", verification_method="Ask the user", status="confirmed",
+                      confirmation_evidence={"kind": "user_statement", "statement": attack, "source_refs": []})
+    data["entities"].append(assumption)
+    data["current_entity_refs"] = [_ref("assumption")]
+    report = markdown(data)
+    document = Document(html_report(data))
+    assert "확인 근거가 기록된 가정" in report
+    assert "확인 선언의 출처: 사용자 진술" in report
+    assert attack in "".join(document.text)
+    assert not any(tag == "script" for tag, _ in document.tags)
+
+
+def test_legacy_confirmed_assumption_does_not_invent_a_confirmation_record():
+    data = snapshot()
+    data["entities"].append(_row("Assumption", "legacy", statement="Synthetic legacy assumption",
+                                 reason="Recorded by an older version", verification_method="Ask the user",
+                                 status="confirmed"))
+    data["current_entity_refs"] = [_ref("legacy")]
+    report = markdown(data)
+    assert "확인 상태로 저장된 가정 · 확인 선언 상세 없음" in report
+    assert "확인 근거가 기록된 가정" not in report
+    assert "확인 선언의 출처" not in report

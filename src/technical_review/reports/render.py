@@ -6,11 +6,16 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.1"
+RENDERER_VERSION = "1.2"
 LABELS = {"proceed": "진행", "proceed_with_conditions": "조건부 진행", "validate_first": "검증 우선",
           "revise_requirements": "요구조건 수정", "defer": "보류", "stop": "중단"}
 STRATEGIES = {"existing": "기존 자산 활용", "adopt": "도입", "adapt": "수정하여 활용", "build": "자체 개발", "no_change": "변경 없음"}
 IMPACTS = {"blocking": "진행을 막음", "decisive": "선택을 바꿀 수 있음", "bounded": "영향 범위가 제한됨", "minor": "경미"}
+ASSUMPTIONS = {"proposed": "확인 전 가정", "confirmed": "확인 근거가 기록된 가정",
+               "rejected": "기각한 가정", "superseded": "대체된 가정"}
+ORIGINS = {"user_statement": "사용자 진술", "supplied_document": "제공 자료", "host_assumption": "호스트 가정",
+           "research_evidence": "조사 근거", "experiment_observation": "실험 관측"}
+VALUES = {"confirmed": "확정 값", "assumed": "가정 값", "missing": "값 미정"}
 
 
 def safe_url(url):
@@ -41,12 +46,96 @@ def sections(data):
         choices.append({"capability": capability["name"], "strategy": STRATEGIES[choice["strategy"]],
                         "candidates": ", ".join(candidates) or "해당 없음", "reuse": choice["reuse_boundary"],
                         "change": choice["change_boundary"], "integration": "; ".join(choice["integration_work"]),
-                        "verification": choice["verification"], "rationale": choice["rationale"]})
+                        "verification": choice["verification"], "rationale": choice["rationale"],
+                        "comparison": choice.get("comparison")})
     return decision, entities, choices
 
 
 def resolve(index, reference):
     return index[(reference["id"], reference["entity_revision"])]
+
+
+def current_entities(data, kind):
+    """Use snapshot-local current references, never live or historical assumptions."""
+    current = {(r["id"], r["entity_revision"]) for r in data.get("current_entity_refs", [])}
+    rows = [row["payload"] for row in data["entities"] if row["kind"] == kind]
+    if "current_entity_refs" in data:
+        return [row for row in rows if (row["id"], row["entity_revision"]) in current]
+    # Older compatible inputs without a cutoff list retain only the latest
+    # frozen revision per identity. This does not query the current ledger.
+    latest = {}
+    for row in rows:
+        if row["entity_revision"] > latest.get(row["id"], {}).get("entity_revision", 0):
+            latest[row["id"]] = row
+    return list(latest.values())
+
+
+def condition_lines(data):
+    lines = ["### 조건과 가정", ""]
+    requirements = current_entities(data, "Requirement")
+    for item in requirements:
+        confirmation = "명시됨" if item["confirmation"] == "explicit" else "확인 필요"
+        lines.append(f"- 요구: {md(item['text'])} "
+                     f"({md(ORIGINS.get(item['origin'], item['origin']))}; "
+                     f"{md(VALUES.get(item['value_status'], item['value_status']))}; {confirmation}).")
+    assumptions = current_entities(data, "Assumption")
+    for item in assumptions:
+        label = ASSUMPTIONS.get(item["status"], item["status"])
+        if item["status"] == "confirmed" and not item.get("confirmation_evidence"):
+            label = "확인 상태로 저장된 가정 · 확인 선언 상세 없음"
+        lines.append(f"- **{md(label)}**: {md(item['statement'])}. "
+                     f"확인 방법: {md(item['verification_method'])}.")
+    if not requirements and not assumptions:
+        lines.append("별도로 기록된 요구조건·가정 없음.")
+    return lines
+
+
+def _evidence_labels(index, references):
+    labels = []
+    for reference in references:
+        item = resolve(index, reference)
+        labels.append(md(item.get("name") or item.get("statement") or item.get("text") or item.get("description")
+                         or item.get("final_url") or item.get("request_url") or item["id"]))
+    return "; ".join(labels) or "연결된 근거 없음"
+
+
+def comparison_lines(decision, index):
+    if not decision["selected_solution_ref"]:
+        return []
+    solution = resolve(index, decision["selected_solution_ref"])
+    entries = solution.get("candidate_dispositions", [])
+    lines = ["### 후보를 선택하거나 제외한 이유", ""]
+    if not entries:
+        return lines + ["구조화된 후보 비교 기록 없음. 후보 탐색의 완전성이나 최소 개발량을 입증하지 않습니다.", ""]
+    labels = {"selected": "선택", "rejected": "제외", "deferred": "추가 확인"}
+    for entry in entries:
+        target = resolve(index, entry["target_ref"])
+        name = target.get("name") or target.get("url") or target.get("description") or target["id"]
+        capabilities = _evidence_labels(index, entry["capability_refs"])
+        lines += [f"- **{md(labels.get(entry['disposition'], entry['disposition']))} · {md(name)}** "
+                  f"(관련 기능: {capabilities}): {md(entry['reason'])}",
+                  f"  판단 근거: {_evidence_labels(index, entry['evidence_refs'])}"]
+    return lines + [""]
+
+
+def gate_history_lines(decision, index):
+    entries = decision.get("gate_resolutions", [])
+    if not entries:
+        return []
+    labels = {"carried_forward": "유지", "replaced": "대체", "retired": "해제"}
+    current_numbers = {gate["id"]: number for number, gate in enumerate(decision["gate_conditions"], 1)}
+    lines = ["### 이전 검증 과제의 처리", "",
+             "검증 과제를 유지·대체·해제한 선언입니다. 해제는 검증 통과를 뜻하지 않습니다.", ""]
+    for entry in entries:
+        previous = resolve(index, entry["previous_decision_ref"])
+        gate = next(item for item in previous["gate_conditions"] if item["id"] == entry["gate_id"])
+        successors = ", ".join(_link(f"G{current_numbers[identity]}", f"gate-{current_numbers[identity]}")
+                               for identity in entry["current_gate_ids"]) or "없음"
+        lines += [f"- **{md(labels.get(entry['disposition'], entry['disposition']))}**: {md(gate['condition'])}",
+                  f"  이전 통과 기준: {md(gate['pass_criteria'])}",
+                  f"  처리 이유: {md(entry['reason'])}; 현재 검증 과제: {successors}",
+                  f"  판단 근거: {_evidence_labels(index, entry['evidence_refs'])}"]
+    return lines + [""]
 
 
 def _link(label, target):
@@ -80,8 +169,9 @@ def markdown(data):
              f"**권고: {LABELS[decision['recommendation_type']]}**", "",
              f"적용 범위: {md(decision['scope'])}", "",
              f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
-             "각 항목의 상세 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", "",
-             "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
+             "각 항목의 상세 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
+    lines += condition_lines(data)
+    lines += ["", "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
     for number, choice in enumerate(choices, 1):
         cells = [md(choice[key]) for key in ["capability", "strategy", "candidates"]]
         lines.append("| " + " | ".join([*cells, _link(f"C{number}", f"choice-{number}")]) + " |")
@@ -117,13 +207,30 @@ def markdown(data):
               _anchor("decision"), "### 판정 원문", "", f"**권고: {LABELS[decision['recommendation_type']]}**", "",
               f"목적: {md(data['case']['goal'])}", "", f"적용 범위: {md(decision['scope'])}", "",
               f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
-              "결정 이유: " + md(decision["rationale"]), "", "### 기능별 선택 상세", ""]
+              "결정 이유: " + md(decision["rationale"]), ""]
+    lines += condition_lines(data)
+    for item in current_entities(data, "Assumption"):
+        lines += ["", f"가정 이유: {md(item['reason'])}"]
+        evidence = item.get("confirmation_evidence")
+        if evidence:
+            lines += [f"확인 선언의 출처: {md(ORIGINS.get(evidence['kind'], evidence['kind']))}; "
+                      f"내용: {md(evidence['statement'])}. 호스트가 기록한 확인 근거입니다."]
+    lines += ["", "### 기능별 선택 상세", ""]
     for number, choice in enumerate(choices, 1):
         lines += [_anchor(f"choice-{number}"), f"#### C{number} · {md(choice['capability'])}", "",
                   f"방안: {md(choice['strategy'])}; 후보: {md(choice['candidates'])}", "",
                   f"재사용 범위: {md(choice['reuse'])}", "", f"변경 범위: {md(choice['change'])}", "",
                   f"통합 작업: {md(choice['integration'])}", "", f"검증: {md(choice['verification'])}", "",
                   f"선택 이유: {md(choice['rationale'])}", ""]
+        comparison = choice["comparison"]
+        if comparison:
+            label = "명시한 범위의 비교 근거 기록" if comparison["status"] == "investigated" else "잠정 판단"
+            lines += [f"비교 상태: {label}. 조사 범위: {md(comparison['findings'])}", "",
+                      f"비교 근거: {_evidence_labels(entities, comparison['evidence_refs'])}", ""]
+            lines += [f"- 비교 한계: {md(item)}" for item in comparison["limitations"]] + [""]
+        else:
+            lines += ["비교 상태: 잠정 판단 · 별도의 비교 근거 범위가 기록되지 않았습니다.", ""]
+    lines += comparison_lines(decision, entities)
     lines += [_anchor("actions"), "### 다음 행동 상세", ""]
     for number, action in enumerate(decision["next_actions"], 1):
         lines += [_anchor(f"action-{number}"), f"#### A{number} · {_action_status(action, allowed, gated)}", "",
@@ -136,6 +243,9 @@ def markdown(data):
                   f"통과 기준: {md(gate['pass_criteria'])}", "", f"미충족 시: {md(gate['on_failure'])}", "",
                   f"검증 행동: {_action_links([gate['verification_action_id']], action_numbers)}; "
                   f"제한 행동: {_action_links(gate['blocked_action_ids'], action_numbers)}", ""]
+        if gate.get("requirement_refs"):
+            lines += [f"검증할 요구조건: {_evidence_labels(entities, gate['requirement_refs'])}", ""]
+    lines += gate_history_lines(decision, entities)
     lines += ["### 위험과 미확인 상세", ""]
     for number, issue in enumerate(decision["unresolved_issues"], 1):
         lines += [_anchor(f"issue-{number}"), f"#### U{number} · {md(issue['question'])}", "",
