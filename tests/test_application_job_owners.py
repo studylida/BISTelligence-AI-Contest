@@ -142,7 +142,6 @@ def test_second_process_cannot_launch_the_first_owners_queued_job_on_replay(tmp_
     scenario = Scenario(tmp_path)
     try:
         scenario.engine.runner = ReadyOnlyRunner()
-        monkeypatch.setattr(experiment_ops.threading, "Thread", PausedThread)
         receipt = scenario.ok("tr_source_acquire", mode="text", text="Synthetic replay manifest", provenance="user_supplied")["receipt"]
         spec = {"purpose": "Queued owner replay fixture", "claim_refs": [], "requirement_refs": [ref(scenario.req)],
                 "candidate_refs": [], "data_artifact_ids": [], "ground_truth_basis": "No actual benchmark",
@@ -154,7 +153,10 @@ def test_second_process_cannot_launch_the_first_owners_queued_job_on_replay(tmp_
         prepared = scenario.ok("tr_experiment_prepare", spec=spec)["spec"]
         scenario.review(prepared, kind="experiment_design")
         arguments = {"case_id": scenario.case_id, "spec_ref": ref(prepared), "idempotency_key": "queued-owner-replay"}
-        first = scenario.ok("tr_experiment_start", **arguments)
+        # Restore real threads before Windows subprocess pipe readers start.
+        with monkeypatch.context() as paused_worker:
+            paused_worker.setattr(experiment_ops.threading, "Thread", PausedThread)
+            first = scenario.ok("tr_experiment_start", **arguments)
         marker = tmp_path / "unauthorized-worker-started"
         script = """
 import json

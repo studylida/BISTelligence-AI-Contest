@@ -7,7 +7,7 @@ is invoked by this module. Public application methods own write authorization.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from copy import deepcopy
 from functools import wraps
 import hashlib
@@ -194,7 +194,7 @@ class Store:
                                    suggested_action="Use a compatible newer core; do not downgrade this database.")
             if current < SCHEMA_VERSION and existed:
                 backup = self.root / f"before-schema-{SCHEMA_VERSION}-{generate_id('backup')}.sqlite3"
-                with sqlite3.connect(backup) as destination:
+                with closing(sqlite3.connect(backup)) as destination, destination:
                     connection.backup(destination)
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("PRAGMA synchronous=FULL")
@@ -438,7 +438,7 @@ class Store:
         temporary = Path(tempfile.mkdtemp(prefix=".review-backup-", dir=target.parent))
         connection = self._connection()
         try:
-            with sqlite3.connect(temporary / "review.sqlite3") as output:
+            with closing(sqlite3.connect(temporary / "review.sqlite3")) as output, output:
                 connection.backup(output)
                 artifacts = output.execute("SELECT artifact_id,sha256,size FROM artifacts").fetchall()
                 output.execute("PRAGMA journal_mode=DELETE")
@@ -476,7 +476,7 @@ class Store:
         try:
             shutil.copyfile(source / "review.sqlite3", temporary / "review.sqlite3")
             (temporary / "blobs").mkdir()
-            with sqlite3.connect(temporary / "review.sqlite3") as connection:
+            with closing(sqlite3.connect(temporary / "review.sqlite3")) as connection, connection:
                 if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                     raise ReviewError("storage_corrupt", "Backup database integrity check failed.")
                 if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:

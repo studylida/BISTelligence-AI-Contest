@@ -3,7 +3,7 @@
 import io
 import json
 import subprocess
-from threading import Event, Timer
+from threading import Event
 
 import pytest
 
@@ -46,9 +46,11 @@ class FakeProcess:
 
 
 class FakeDocker:
-    def __init__(self, stdout=None, *, running=False, image_available=True, terminal=True, exit_code=0):
+    def __init__(self, stdout=None, *, running=False, image_available=True, terminal=True, exit_code=0,
+                 cancel_after_start=None):
         self.stdout = output() if stdout is None else stdout
         self.running, self.image_available, self.terminal, self.exit_code = running, image_available, terminal, exit_code
+        self.cancel_after_start = cancel_after_start
         self.calls, self.processes = [], []
 
     def command(self, argv, **kwargs):
@@ -79,6 +81,8 @@ class FakeDocker:
         self.calls.append((argv, kwargs))
         process = FakeProcess(self.stdout, stay_running=self.running)
         self.processes.append(process)
+        if self.cancel_after_start is not None:
+            self.cancel_after_start.set()
         return process
 
     def runner(self, **kwargs):
@@ -205,13 +209,9 @@ def test_cancellation_before_start_never_launches_program(store):
 
 
 def test_running_cancellation_confirms_container_removal(store):
-    fake, event = FakeDocker(running=True), Event()
-    timer = Timer(0.05, event.set)
-    timer.start()
-    try:
-        result = fake.runner().run(generate_id("job"), spec(store), store, event)
-    finally:
-        timer.cancel()
+    event = Event()
+    fake = FakeDocker(running=True, cancel_after_start=event)
+    result = fake.runner().run(generate_id("job"), spec(store), store, event)
     assert result.execution_status == "cancelled"
     assert result.started_at is not None
     assert any(args[1:3] == ["container", "rm"] for args, _ in fake.calls)
@@ -251,23 +251,21 @@ def test_time_limit_stops_a_running_container(store):
 
 
 def test_failed_cleanup_does_not_claim_cancellation_completed(store):
-    fake = FakeDocker(running=True)
+    event = Event()
+    fake = FakeDocker(running=True, cancel_after_start=event)
     original = fake.command
 
     def command(argv, **kwargs):
         if argv[1:3] == ["container", "rm"]:
+            fake.calls.append((argv, kwargs))
             return subprocess.CompletedProcess(argv, 1, b"", b"daemon unreachable")
         return original(argv, **kwargs)
 
     fake.command = command
-    event = Event()
-    timer = Timer(0.05, event.set)
-    timer.start()
-    try:
-        result = fake.runner().run(generate_id("job"), spec(store), store, event)
-    finally:
-        timer.cancel()
+    result = fake.runner().run(generate_id("job"), spec(store), store, event)
     assert result.execution_status == "outcome_unknown"
+    assert result.started_at is not None
+    assert any(args[1:3] == ["container", "rm"] for args, _ in fake.calls)
     assert "cleanup" in " ".join(result.limitations)
 
 

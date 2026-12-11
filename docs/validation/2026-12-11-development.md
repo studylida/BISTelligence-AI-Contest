@@ -56,6 +56,22 @@
 
 이 사례에서 다음 행동이 많은 원문 근거 뒤로 밀리는 문제를 확인했다. 렌더러 1.1은 권고·위험·허용/보류 행동·진행 조건을 먼저 제시하고 전체 근거와 판단 이유를 부록에서 연결한다. 페이지 수를 맞추기 위해 중요한 조건을 숨기지 않는다. 이처럼 조건이 많은 사례는 실제 인쇄에서 한 쪽을 넘을 수 있다.
 
+## GitHub CI 첫 실행과 수정
+
+[실행 #1](https://github.com/studylida/BISTelligence-AI-Contest/actions/runs/48716258333)은 `eb681bac8950e87ce173e68517b086a05c19b1a4`에서 실제 실행됐다.
+
+| 작업 | 결과 |
+|---|---|
+| Ubuntu / Python 3.12 | Ruff, 285개 통과·Docker opt-in 3개 건너뜀, wheel 빌드와 깨끗한 설치 통과 |
+| macOS / Python 3.12 | 동일 검사 통과 |
+| 실제 Docker / Ubuntu | 3개 통과. 성공 측정, 기준 미달, 실행 중 취소와 정리 확인 |
+| Windows / Python 3.12 | 281개 통과·4개 실패·3개 건너뜀. 설치 검사는 선행 실패로 미실행 |
+| 버전 태그 | 선행 검사 실패로 미실행 |
+
+Windows 실패에서 백업·복원용 SQLite 연결의 트랜잭션 context가 파일 handle을 닫지 않는 문제를 확인했다. 파일 이동 전에 `closing`으로 연결을 닫도록 수정했다. 실제 자식 프로세스의 파이프 읽기까지 영향을 주던 테스트의 Thread 패치와 50ms 취소 타이머도 결정적인 fixture로 고쳤다. 상태·복구 판정의 기대값은 완화하지 않았다. 관련 로컬 검사 72개가 통과했으며 Windows 재실행으로 확인한다.
+
+실제 Docker 실행은 `python:3.12-slim`을 CI에서 명시적으로 가져온 뒤 `python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016`으로 고정했다. 관측 runtime은 Docker 29.4.2, Linux amd64다. 합성 산술·취소 fixture의 실행 경계 검증이며 제품 성능 측정이 아니다.
+
 ## 아직 이 기록으로 증명하지 못하는 것
 
 - Codex·Claude Code·Antigravity가 실제 모델 세션에서 MCP를 이용했다는 사실.
