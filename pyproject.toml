@@ -16,6 +16,7 @@ dependencies = [
   "httpx>=0.28,<1",
   "pypdf>=6,<7",
   "platformdirs>=4,<5",
+  "psutil>=7.2,<8",
   "PyYAML>=6,<7",
 ]
 
@@ -23,7 +24,7 @@ dependencies = [
 tech-review = "technical_review.interfaces.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.12,<1", "build>=1,<2"]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.12,<1", "build>=1,<2", "hatchling>=1.27,<2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/technical_review"]
