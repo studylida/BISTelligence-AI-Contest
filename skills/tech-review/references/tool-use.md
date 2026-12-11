@@ -1,6 +1,6 @@
 # Tool use
 
-Use the eighteen `tr_` tools when they are available. When the host can run the installed CLI, use the same core with:
+Use the eighteen `tr_` tools when they are available. If neither MCP nor the CLI is ready, follow `references/bootstrap.md` from the Skill root. A newly registered MCP server does not need to appear before the current review can continue through the CLI. When the host can run the installed CLI, use the same core with:
 
 ```bash
 tech-review runtime --workspace /absolute/project

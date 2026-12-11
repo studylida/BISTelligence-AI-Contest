@@ -1,4 +1,15 @@
-# Development instructions
+# Agent instructions
+
+## Use this repository as a Skill
+
+When the user asks to use this repository to review an idea, read
+`skills/tech-review/SKILL.md` and perform that review. If the core is not ready,
+follow `skills/tech-review/references/bootstrap.md` yourself, using available
+permissions and keeping the user's original review workspace. Continue through
+the CLI in the current session when MCP tools are not connected. Do not stop at
+manual installation instructions, require MCP registration, or turn a usage
+request into repository development. The development instructions below apply
+when the user actually asks to change this project.
 
 ## Product boundary
 

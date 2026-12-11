@@ -7,9 +7,15 @@ description: Review a proposed technical idea against the user's actual requirem
 
 Turn the user's idea into a defensible next decision. Use the current host for reasoning and its available research tools; use the local core for evidence, revisions, execution observations and fixed reports. A successful tool call verifies its stated operation, not the truth of an interpretation.
 
+## First use from a repository URL or copied Skill
+
+Treat "use this repository/Skill to review my idea" as a request to carry out the review, including permitted preparation. Check whether `tr_runtime` is available. Otherwise use an available `tech-review` CLI, or follow [bootstrap.md](references/bootstrap.md) to prepare the full core in an isolated environment. A copied Skill folder does not by itself contain the Python core.
+
+Continue with the CLI in this session when MCP tools are unavailable; both use the same core. Do not require MCP registration, a new session, or a host choice merely to begin. Keep the user's review workspace distinct from the tool checkout. Handle preparation yourself instead of handing the user a shell checklist. Use the host's normal permission flow for genuinely blocked actions, and describe any unresolved blocker accurately.
+
 ## Start or resume
 
-1. Call `tr_runtime`. Treat host-native search, source access and isolated experiments as separate capabilities. Do not infer that the core can call the host model or native search tools.
+1. Call `tr_runtime` through MCP or its CLI equivalent after the first-use check. Treat host-native search, source access and isolated experiments as separate capabilities. Do not infer that the core can call the host model or native search tools.
 2. For an existing case, call `tr_case_resume` before changing it. Use current conditions and exact entity revisions; do not reconstruct state from a previous chat summary alone.
 3. For a new case, record the idea and intended decision with `tr_case_create`. Separate confirmed requirements from assumptions and missing values. Preserve an explicitly mandatory condition as hard; do not silently relax it to obtain a recommendation.
 4. Read [tool-use.md](references/tool-use.md) when forming tool requests or using the CLI instead of MCP. Read operation schemas before inventing a payload. Let the core allocate identifiers and projection state where supported.

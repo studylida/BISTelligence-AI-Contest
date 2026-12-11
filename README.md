@@ -6,7 +6,23 @@
 
 ## 바로 시작
 
-Python 3.12와 [uv](https://docs.astral.sh/uv/)가 필요합니다.
+사용 중인 코딩 에이전트에게 **저장소 주소와 검토할 아이디어를 함께 전달**하세요.
+
+> https://github.com/studylida/BISTelligence-AI-Contest 의 Tech Review Skill을 사용해서 아래 아이디어를 검토해 줘. 필요한 준비는 네가 진행하고, 현재 작업 폴더에 검토 기록을 남겨 줘.
+>
+> 아이디어: 공개 GitHub 프로젝트 30개의 릴리스와 중요 변경을 주간 보고서로 정리하고 싶어. 개발자 한 명이 관리하고 Windows 노트북에서 시작할 거야. 별도 유료 검색 API 키는 쓰지 않아. 도입·수정·개발할 부분과 먼저 확인해야 할 위험을 알려 줘.
+
+에이전트는 [Skill](skills/tech-review/SKILL.md)을 읽고 현재 도구를 확인합니다. 코어가 준비되지 않았으면 [첫 사용 절차](skills/tech-review/references/bootstrap.md)에 따라 격리된 환경을 준비하고, **같은 대화에서 CLI로 검토를 시작**합니다. 사용자가 명령어를 직접 입력하거나, 첫 검토 전에 MCP 설정을 마칠 필요는 없습니다.
+
+이 흐름에는 에이전트의 파일 읽기·명령 실행 권한과 최초 패키지 준비에 필요한 네트워크 접근이 필요합니다. 환경에서 막힌 권한이나 도구가 있으면 실제 막힌 항목을 안내합니다. 호스트가 자체적으로 요구하는 승인 절차는 따릅니다.
+
+### 에이전트를 위한 진입점
+
+이 저장소로 아이디어를 검토하라는 요청을 받았다면 [skills/tech-review/SKILL.md](skills/tech-review/SKILL.md)부터 읽고 실행하세요. 설치 설명을 사용자에게 전달하는 데서 끝내지 말고, 허용된 환경에서 준비와 검토를 이어가세요. 저장소를 개발하거나 테스트하라는 요청으로 바꾸지 마세요. 지속적인 Skill·MCP 등록은 사용자가 설치를 요청할 때 진행하며, 등록 전에도 CLI로 같은 코어를 사용할 수 있습니다.
+
+### 직접 설치하는 경우
+
+다음 명령은 직접 설정하거나 개발할 때 쓰는 선택 사항입니다. Python 3.12와 [uv](https://docs.astral.sh/uv/)를 사용합니다.
 
 ```bash
 git clone https://github.com/studylida/BISTelligence-AI-Contest.git
@@ -17,11 +33,7 @@ uv run tech-review install codex --workspace /absolute/review-workspace
 
 `codex` 대신 `claude-code` 또는 `antigravity`를 지정할 수 있습니다. Windows에서는 `--workspace 'C:\Projects\기술 검토'`처럼 절대 경로를 사용합니다. 설치기는 해당 프로젝트에 Skill과 자신의 MCP 설정을 추가하고 기존 설정을 백업합니다. 실제 호스트에서 도구가 연결되는지는 별도로 확인해야 합니다.
 
-그 작업 폴더를 에이전트에서 열고 다음처럼 요청합니다.
-
-> Tech Review로 이 아이디어를 검토해 줘. 공개 GitHub 프로젝트 30개의 릴리스와 중요 변경을 주간 보고서로 정리하고 싶어. 개발자 한 명이 관리하고 Windows 노트북에서 시작할 거야. 별도 유료 검색 API 키는 쓰지 않아. 도입·수정·개발할 부분과 먼저 확인해야 할 위험을 알려 줘.
-
-사용자는 **검토 시작 → 결과 확인 → 조건 변경 → 이어서 검토**하면 됩니다. 내부 객체나 JSON을 직접 작성할 필요는 없습니다. MCP 연결이 어려운 환경에서는 같은 코어의 CLI를 이용할 수 있습니다.
+그 작업 폴더를 에이전트에서 열고 "Tech Review로 이 아이디어를 검토해 줘"라고 요청합니다. 사용자는 **검토 시작 → 결과 확인 → 조건 변경 → 이어서 검토**하면 됩니다. 내부 객체나 JSON을 직접 작성할 필요는 없습니다.
 
 ```bash
 uv run tech-review version
@@ -63,7 +75,7 @@ Markdown·HTML·JSON 보고서는 같은 고정 스냅샷에서 생성합니다.
 | `interfaces`, `reports` | MCP·CLI·호스트 설치와 고정 보고서 |
 | `evaluation`, `evals/development` | 다분야 개발 과제, 실제 평가 기록의 채점과 비교 |
 
-**현재 개발 릴리스는 v0.1.0입니다.** Ubuntu·Windows·macOS에서 각 285개 검사와 깨끗한 패키지 설치를 통과했고, 별도 실제 Docker 검사 3개를 통과했습니다. [CI 기록](https://github.com/studylida/BISTelligence-AI-Contest/actions/workflows/quality.yml)에서 버전별 실행을 확인할 수 있습니다.
+**현재 개발 릴리스는 v0.1.1입니다.** v0.1.0에서 Ubuntu·Windows·macOS 각 285개 검사와 깨끗한 패키지 설치, 별도 실제 Docker 검사 3개를 통과했습니다. 새 버전에도 같은 필수 CI를 적용하며, [CI 기록](https://github.com/studylida/BISTelligence-AI-Contest/actions/workflows/quality.yml)에서 버전별 결과를 확인할 수 있습니다.
 
 구현 검사, 실제 호스트 사용, 독립 다분야 품질, 경쟁 우세는 각각 [검증 상태](docs/STATUS.md)에 기록합니다. 세 호스트의 설치 설정이 있다는 사실만으로 세 호스트 실사용이나 경쟁 우세를 주장하지 않습니다. 독립 평가의 절차와 미실행 상태는 [평가 안내](docs/EVALUATION.md)에 있습니다.
 
