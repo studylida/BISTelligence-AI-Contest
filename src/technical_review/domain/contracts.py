@@ -141,6 +141,15 @@ def validate_submission(kind: str, payload: dict, *, authority: str = "host") ->
     result = read_payload(kind, content_payload(kind, payload),
                           {key: value for key, value in payload.items() if key in PROJECTION_FIELDS.get(kind, ())}
                           if authority == "core" else None)
+    if authority == "host" and kind == "Assumption" and result["status"] == "confirmed" and not result.get("confirmation_evidence"):
+        raise ReviewError(
+            "confirmation_evidence_required", "New confirmed assumptions require an explicit user, document, research or experiment confirmation record.",
+            ["confirmation_evidence"],
+            suggested_action="Keep the assumption proposed, or record the confirmation statement and readable source references.",
+        )
+    if authority == "host" and kind == "Requirement" and result["origin"] == "host_assumption" and result["value_status"] == "confirmed":
+        raise ReviewError("unconfirmed_assumption", "A host assumption cannot declare a confirmed requirement value.",
+                          ["value_status"], suggested_action="Preserve assumed/missing status until user or document confirmation is recorded.")
     return result
 
 

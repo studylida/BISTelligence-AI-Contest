@@ -6,8 +6,9 @@ import os
 from pathlib import Path
 
 from technical_review.domain import ReviewError, extract_refs, generate_id, utc_now
-from technical_review.application.checks import check_decision, ref, ref_key
+from technical_review.application.checks import ref, ref_key
 from technical_review.application.common import Outcome
+from technical_review.application.readiness import decision_readiness, refresh_readiness
 from technical_review.reports.render import RENDERER_VERSION, render
 
 
@@ -56,9 +57,13 @@ def export(engine, args):
     else:
         def freeze(tx):
             decision = tx.get_entity(args["decision_ref"], kind="Decision")
-            if decision["preparation_status"] != "ready" or tx.case["decision_ref"] != args["decision_ref"]:
-                raise ReviewError("decision_not_ready", "Finalize the current decision before exporting a final report.")
-            check_decision(tx, decision, final=True)
+            readiness = decision_readiness(tx, decision)
+            if not readiness["ready"]:
+                raise ReviewError("decision_not_ready", "Resolve the current report's listed readiness blockers before export.",
+                                  suggested_action="Use error.details.readiness.blockers or tr_work_next for exact review kinds and target revisions.",
+                                  details={"readiness": readiness})
+            refresh_readiness(tx, readiness)
+            decision = tx.get_entity(args["decision_ref"], kind="Decision")
             current_rows = [row for row in tx.list_entities() if row["kind"] != "ReportSnapshot"]
             indexed = {ref_key(ref(row["payload"])): row for row in tx.list_entities(latest=False)}
             frozen_rows = {ref_key(ref(row["payload"])): row for row in current_rows}

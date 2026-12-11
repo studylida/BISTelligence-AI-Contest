@@ -14,6 +14,7 @@ class ReviewError(Exception):
         retryable: bool = False,
         retry_after_ms: int | None = None,
         suggested_action: str = "Check the supplied input and retry the operation.",
+        details: dict | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
@@ -22,9 +23,12 @@ class ReviewError(Exception):
         self.retryable = retryable
         self.retry_after_ms = retry_after_ms
         self.suggested_action = suggested_action or "Check the supplied input and retry the operation."
+        # Only core-constructed values belong here. Acquisition adapters must
+        # allowlist untrusted diagnostic fields before crossing this boundary.
+        self.details = dict(details or {})
 
     def to_dict(self) -> dict:
-        return {
+        result = {
             "code": self.code,
             "message": self.message,
             "field_paths": self.field_paths,
@@ -32,3 +36,6 @@ class ReviewError(Exception):
             "retry_after_ms": self.retry_after_ms,
             "suggested_action": self.suggested_action,
         }
+        if self.details:
+            result["details"] = self.details
+        return result

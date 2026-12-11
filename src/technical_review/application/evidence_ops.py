@@ -5,6 +5,7 @@ import hashlib
 
 from technical_review.domain import ReviewError, generate_id, utc_now
 from technical_review.research import ResearchError, SourcePolicy, SourceService
+from technical_review.research.errors import source_diagnostics
 from technical_review.application.checks import check_assessment, check_claim, check_solution, ref
 from technical_review.application.common import Outcome, policy_value, replay, semantic_arguments, warning
 
@@ -60,8 +61,11 @@ def acquire(engine, args):
         else:
             acquisition = service.import_text(args["text"], args["url"], args["provenance"], version_scope=args["version_scope"])
     except ResearchError as exc:
+        retry_ms = int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None
+        diagnostics = source_diagnostics(exc.details, stage="import" if args["mode"] != "url" else "transport",
+                                         retry_after_ms=retry_ms)
         error = ReviewError(exc.code, exc.message, retryable=exc.retryable,
-                            retry_after_ms=int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None,
+                            retry_after_ms=retry_ms, details={"diagnostics": diagnostics},
                             suggested_action="Use an available source path or disclose the failed acquisition; do not treat it as no evidence exists.")
         with engine.store.transaction(args["case_id"]) as tx:
             previous = tx.idempotency_get("tr_source_acquire", args["idempotency_key"], semantic_arguments(args))
@@ -73,9 +77,9 @@ def acquire(engine, args):
                        "acquisition_status": "blocked" if exc.code == "policy_blocked" else "unavailable",
                        "content_kind": "unknown", "raw_sha256": None, "normalized_sha256": None, "extractor_version": None,
                        "content_artifact_id": None, "coverage": "No source content was acquired.", "truncated": False,
-                       "version_scope": args["version_scope"], "limitations": [exc.message]}
+                       "version_scope": args["version_scope"], "limitations": [exc.message], "diagnostics": diagnostics}
             tx.put_entity("SourceReceipt", receipt, authority="core")
-            tx.append_event("source_failed", {"receipt_ref": ref(receipt), "code": exc.code})
+            tx.append_event("source_failed", {"receipt_ref": ref(receipt), "code": exc.code, "diagnostics": diagnostics})
             engine.material_changed(tx, [ref(receipt)])
             tx.idempotency_put("tr_source_acquire", args["idempotency_key"], semantic_arguments(args), {"_error": error.to_dict()})
         raise error from exc
@@ -95,6 +99,10 @@ def read(engine, args):
     if not receipt["content_artifact_id"]:
         raise ReviewError("source_unavailable", "This receipt has no readable source content.")
     text = engine.store.read_blob(receipt["content_artifact_id"]).decode("utf-8")
+    if not text:
+        raise ReviewError("source_content_limited", "The fetched page has no readable document text.",
+                          details={"diagnostics": source_diagnostics(receipt.get("diagnostics"))},
+                          suggested_action="Inspect the receipt limitation and acquire an accessible public text or raw source path; do not cite a document that was not read.")
     if args.get("query") is not None:
         return _read_context(receipt, text, args)
     start, end = args["offset"], min(len(text), args["offset"] + args["limit"])
@@ -194,14 +202,17 @@ def search(engine, args):
     try:
         result = service.search(args["provider"], transform.query, limit=args["limit"])
     except ResearchError as exc:
+        retry_ms = int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None
+        diagnostics = source_diagnostics(exc.details, stage="transport", retry_after_ms=retry_ms)
         error = ReviewError(exc.code, exc.message, retryable=exc.retryable,
-                            retry_after_ms=int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None,
+                            retry_after_ms=retry_ms, details={"diagnostics": diagnostics},
                             suggested_action="Use host discovery or report the provider limitation. A failed search is not proof that no candidate exists.")
         with engine.store.transaction(args["case_id"]) as tx:
             previous = tx.idempotency_get("tr_search", args["idempotency_key"], semantic_arguments(args))
             if previous is not None:
                 return replay(previous)
-            tx.append_event("operation_failed", {"operation": "tr_search", "code": error.code, "retryable": error.retryable})
+            tx.append_event("operation_failed", {"operation": "tr_search", "code": error.code,
+                                                  "retryable": error.retryable, "diagnostics": diagnostics})
             tx.idempotency_put("tr_search", args["idempotency_key"], semantic_arguments(args), {"_error": error.to_dict()})
         raise error from exc
     def apply(tx):

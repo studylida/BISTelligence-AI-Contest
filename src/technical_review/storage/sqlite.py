@@ -18,7 +18,7 @@ import re
 import shutil
 import sqlite3
 import tempfile
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 from technical_review.domain import (
     PROJECTION_FIELDS, ReviewError, canonical_json,
@@ -243,12 +243,15 @@ class Store:
     def create_case(self, idea: str, *, goal: str | None = None, policy: dict | None = None,
                     research_mode: str = "public_catalogs", case_id: str | None = None,
                     idempotency_key: str | None = None, request_id: str | None = None,
-                    initial_entities: list[dict] | None = None, creation_payload: Any | None = None) -> dict:
+                    initial_entities: list[dict] | None = None, creation_payload: Any | None = None,
+                    initial_validator: Callable[["CaseTransaction"], None] | None = None) -> dict:
         """Create case and initial input atomically, replaying its original result.
 
         ``creation_payload`` may hold the original semantic request before UUID
         assignment; it is the idempotency fingerprint when supplied. Initial
         entities use the normal batch shape and must share this explicit case ID.
+        An application validator may check the initial batch within this same
+        transaction. It never reruns when an original creation result is replayed.
         """
         if not isinstance(idea, str) or not idea.strip() or len(idea) > 12000:
             raise ReviewError("invalid_input", "An idea must contain 1–12000 characters.", ["idea"])
@@ -290,6 +293,8 @@ class Store:
                     raise ReviewError("invalid_input", "Initial case input can contain requirements and assumptions only.")
                 transaction = CaseTransaction(self, connection, case_id)
                 transaction.put_entities(initial_entities)
+                if initial_validator is not None:
+                    initial_validator(transaction)
                 transaction.case["last_material_event_seq"] = transaction.case["event_seq"]
                 transaction._persist_case()
                 data = deepcopy(transaction.case)
