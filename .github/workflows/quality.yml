@@ -43,9 +43,13 @@ jobs:
         run: uv run --locked ruff check .
       - name: Run tests (live Docker stays opt-in)
         run: uv run --locked pytest -q
-      - name: Verify native Windows UTF-8 capture under a legacy child stream
+      - name: Verify PowerShell 7 UTF-8 capture under a legacy child stream
         if: matrix.os == 'windows-latest'
         shell: pwsh
+        run: ./scripts/ci/check_windows_capture.ps1
+      - name: Verify Windows PowerShell 5.1 UTF-8 capture under a legacy child stream
+        if: matrix.os == 'windows-latest'
+        shell: powershell
         run: ./scripts/ci/check_windows_capture.ps1
       - name: Build the wheel with the locked backend
         run: uv run --locked python -m build --wheel --no-isolation --outdir dist

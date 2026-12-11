@@ -11,7 +11,13 @@ try {
     [Console]::OutputEncoding = $captureUtf8
     $env:PYTHONUTF8 = '0'
     $env:PYTHONIOENCODING = 'cp949:strict'
-    $expectedIdea = '합성 인코딩 검사: 문서·표 🧪 𠀀'
+    # Keep this script ASCII so Windows PowerShell 5.1 cannot silently corrupt
+    # the fixture while loading a UTF-8 script without a BOM. The actual JSON
+    # still contains Hangul, an emoji and a supplementary CJK character.
+    $expectedIdea = (
+        'Synthetic encoding ' + [char]0xD55C + [char]0xAE00 + ' ' +
+        [char]::ConvertFromUtf32(0x1F9EA) + ' ' + [char]::ConvertFromUtf32(0x20000)
+    )
     $createPath = Join-Path $captureRoot 'create.json'
     $createRequest = @{
         idea = $expectedIdea
