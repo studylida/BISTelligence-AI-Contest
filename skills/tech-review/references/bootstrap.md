@@ -14,8 +14,9 @@ request a provider API key.
    that workspace, not accidentally in the downloaded source checkout.
 2. If MCP already exposes `tr_runtime`, use it. Otherwise check an existing
    `tech-review` executable with `version` and `runtime --workspace ...`.
-   The 0.1.0 and 0.1.1 cores use the same operation contract for this Skill; record
-   the observed version. Do not silently replace an existing installation.
+   Record the observed version. This Skill's readiness and continuity guidance
+   needs core 0.2.0 or newer. If an older installation is present, prepare the
+   matching requested checkout in isolation; preserve the existing installation.
 3. If no usable core exists, find the complete repository checkout accompanying
    this Skill: its root contains `pyproject.toml` with project name
    `tech-review-skill`, `uv.lock`, and `src/technical_review`. A Skill copied into
@@ -26,10 +27,10 @@ request a provider API key.
 
 Use an agent-owned writable tool/cache directory, separate from the review
 workspace and other source checkouts. For this Skill's release, fetch the fixed
-tag `v0.1.1` from the repository explicitly selected by the user:
+tag `v0.2.0` from the repository explicitly selected by the user:
 
 ```text
-git clone --depth 1 --branch v0.1.1 https://github.com/studylida/BISTelligence-AI-Contest.git <absolute-core-directory>
+git clone --depth 1 --branch v0.2.0 https://github.com/studylida/BISTelligence-AI-Contest.git <absolute-core-directory>
 ```
 
 Run commands as argument arrays or safely quote every substituted path. Use a
@@ -70,6 +71,12 @@ are blocked, report the exact observed blocker and the smallest required action.
 Use normal host authorization if required; never bypass it. A text-only review
 while blocked must be described as preliminary, without claiming durable core
 records, version checks or immutable reports.
+
+Check CLI execution and MCP access separately. If one route fails but an already
+available authorized route reaches the same workspace, use that route and state
+what worked. A failed host process cannot be repaired by changing its access
+controls or copying credentials. If neither route works, retain the observed
+blocker instead of asking a surrounding implementer to manufacture completion.
 
 ## Start work immediately through the CLI
 

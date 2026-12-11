@@ -11,6 +11,11 @@ tech-review call tr_case_create --workspace /absolute/project --input request.js
 
 Use argument arrays or safely quoted paths for spaces and non-ASCII filenames. Send multiline content in UTF-8 JSON files, not interpolated shell commands. A request file must contain one JSON object and no NaN/Infinity. The CLI's JSON result is the same response envelope used by MCP. A tool error exits nonzero.
 
+Machine JSON stdout is UTF-8, including under a legacy Windows code page. Decode
+captured bytes as UTF-8. If using a PowerShell text pipeline, configure that
+pipeline's console decoder for UTF-8 as described in the installation guide;
+the child cannot choose an arbitrary parent process's decoder.
+
 ## Request and response rules
 
 - Read `tech-review schema TOOL_NAME` for exact current fields. These schemas describe mutation inputs, not writable copies of read results.
@@ -22,6 +27,53 @@ Use argument arrays or safely quoted paths for spaces and non-ASCII filenames. S
 - Read `status`, `warnings`, `error`, `input_revision` and `event_seq`. `accepted` means accepted work, not successful completion. `partial` must remain visible.
 - Handle `data.host_work` using existing host tools. `tr_work_next` returns a list of requests; `tr_search` with provider `host` returns a `public_search` request and `search_executed: false`. The host must actually search and import its records before claiming a search result.
 - For failed or interrupted work, distinguish no results, no access, invalid input, missing resources and uncertain execution outcomes.
+
+## Finalize a report using returned blockers
+
+1. Submit the evidenced decision and read `data.readiness`. A submitted
+   decision can legitimately remain unready.
+2. Call `tr_work_next` or `tr_case_resume`. `data.host_work` contains current
+   required work; `data.optional_work` holds unrelated pending historical
+   reviews. `data.adoption_work` lists declared validation actions and does not
+   claim they ran. Read the explicit current conditions in `data.context`.
+3. For each review blocker, copy its exact `target_ref`, `input_revision`,
+   `review_kind` and `submission_fields`. Inspect the relevant evidence and
+   supply the actual outcome, reviewer scope, findings, evidence and resolution.
+4. The decision itself requires **both** a `decision` review and a separate
+   `counterevidence` review. Claims and assessments also need their applicable
+   semantic reviews. A pending counterevidence rework finding must be resolved
+   in its own kind; a general acceptance cannot override it.
+5. Read the updated readiness after each submission. Export when its blockers
+   are empty. If export fails, inspect `error.details.readiness` and its exact
+   next work; do not repeatedly submit the same generic decision review.
+
+A review request has this structure. Substitute actual IDs/revisions and
+review findings; the placeholders below are not executable identifiers:
+
+```json
+{
+  "case_id": "<case ID>",
+  "expected_input_revision": 2,
+  "idempotency_key": "<unique key for this exact submission>",
+  "review": {
+    "target_ref": {"id": "<exact target ID>", "entity_revision": 1},
+    "reviewed_input_revision": 2,
+    "kind": "counterevidence",
+    "scope": "<the counterevidence and whole-solution boundaries actually checked>",
+    "reviewer_kind": "host_self_review",
+    "reviewer_record": "<an honest description of this reviewing context>",
+    "outcome": "rework",
+    "findings": ["<an actual unresolved finding>"],
+    "evidence_refs": [],
+    "resolution": "<what must change before this finding is resolved>"
+  }
+}
+```
+
+Use `accept` only for an actually completed review that supports it. Returned
+submission fields deliberately do not prefill an acceptance. Complete report
+readiness is distinct from completing product validation; retain those future
+actions and their pass criteria in the user answer.
 
 ## Operation map
 
@@ -44,6 +96,16 @@ Complete plan tasks with explicit `completions`, referencing the task version an
 For a public URL, select URL acquisition. For source text obtained through the host, select text import and declare `imported_host_record`. For text the user supplies, declare `user_supplied`. Keep the original URL and applicable version when known. The origin declaration must describe what happened.
 
 Local file import requires the process to have an explicit allowed input root. For CLI use, add `--input-root /absolute/allowed-directory`. Do not register the whole home directory for convenience. Downloading and reading a file is different from executing it.
+
+Inspect `receipt.diagnostics` and, for failures,
+`error.details.diagnostics`. They expose available HTTP status, redirect count,
+retry interval, acquisition stage and content status without arbitrary headers.
+`html_redirect`, `html_interstitial` and `client_rendered_shell` are limited
+content observations; a transport success is not evidence that the requested
+document was obtained. Follow an authorized official raw/documentation route,
+or import text actually read through the host. Do not execute source scripts or
+follow an HTML redirect automatically. A short real document is not rejected
+because of its length. `text_extracted` still requires checking its meaning.
 
 `tr_source_read` uses zero-based character offsets into the stored normalized text. Copy returned anchors and excerpts exactly; do not calculate an anchor from a web snippet or from differently normalized text. Request additional ranges when the excerpt omits the applicable condition.
 

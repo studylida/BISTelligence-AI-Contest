@@ -17,7 +17,7 @@ Continue with the CLI in this session when MCP tools are unavailable; both use t
 
 1. Call `tr_runtime` through MCP or its CLI equivalent after the first-use check. Treat host-native search, source access and isolated experiments as separate capabilities. Do not infer that the core can call the host model or native search tools.
 2. For an existing case, call `tr_case_resume` before changing it. Use current conditions and exact entity revisions; do not reconstruct state from a previous chat summary alone.
-3. For a new case, record the idea and intended decision with `tr_case_create`. Separate confirmed requirements from assumptions and missing values. Preserve an explicitly mandatory condition as hard; do not silently relax it to obtain a recommendation.
+3. For a new case, record the idea and intended decision with `tr_case_create`. Separate confirmed requirements from assumptions and missing values. Persist each material host assumption as an `Assumption` with `status: proposed`; a caveat only in chat will not survive resumption. Preserve an explicitly mandatory condition as hard; do not silently relax it to obtain a recommendation.
 4. Read [tool-use.md](references/tool-use.md) when forming tool requests or using the CLI instead of MCP. Read operation schemas before inventing a payload. Let the core allocate identifiers and projection state where supported.
 
 Use four user-facing concepts: start a review, read the result, change conditions, continue the review. Do not ask the user to fill in domain objects or internal status codes.
@@ -50,11 +50,11 @@ Bind each material claim to exact source anchors or actual experiment runs and s
 
 Submit requirements, capabilities, candidates, claims, assessments and solution combinations through the corresponding core operations. Keep assessments as pass, fail, unknown or not applicable with a reason. Do not average away a hard failure with a high aggregate score.
 
-For each capability choose `existing`, `adopt`, `adapt`, `build` or `no_change`. State what is reused, changed, connected and verified. Select one overall recommendation: `proceed`, `proceed_with_conditions`, `validate_first`, `revise_requirements`, `defer` or `stop`.
+For each capability choose `existing`, `adopt`, `adapt`, `build` or `no_change`. State what is reused, changed, connected and verified. Record why decision-relevant candidates were selected, rejected or deferred, including alternatives found outside the core search. Before proposing `build`, investigate existing ways to fill that specific gap. Keep the build boundary provisional when that comparison is incomplete. Follow [decision-continuity.md](references/decision-continuity.md) for the small structured records that preserve these distinctions. Select one overall recommendation: `proceed`, `proceed_with_conditions`, `validate_first`, `revise_requirements`, `defer` or `stop`.
 
 Use experiments only for uncertainty that can change the decision. Specify the target claim, fixed inputs, comparison, measurement and pass criteria before execution. Use `tr_experiment_prepare` and `tr_experiment_start`; if the isolated runner or required resource is unavailable, report that fact and give the next validation action. Do not run downloaded candidate code through an unrestricted shell to make a missing runner look available.
 
-Before finalizing, inspect contrary evidence and check that the selected *whole solution* meets hard conditions. Review the exact decision version with `tr_review_submit`. A self-review remains a self-review; do not relabel it independent validation.
+Before finalizing, inspect contrary evidence and check that the selected *whole solution* meets hard conditions. Use `tr_work_next` and its `readiness.blockers` to complete the exact required reviews. The decision needs separate `decision` and `counterevidence` review declarations; review its supporting claims and assessments too. Follow [tool-use.md](references/tool-use.md) for finalization and error recovery. Submit each actual outcome with `tr_review_submit`; never auto-accept a returned task merely to clear the queue. A self-review remains a self-review; do not relabel it independent validation.
 
 For conditional recommendations, include the action allowed now, the action still blocked, the verification and pass criterion, and the alternative if it fails. For a bounded unknown, preserve its limit without withholding an otherwise useful decision. Search access failures alone justify neither `build` nor `stop`.
 
@@ -62,6 +62,8 @@ For conditional recommendations, include the action allowed now, the action stil
 
 Export through `tr_report_export` so the summary, appendix and structured data share one fixed snapshot. Use [decision-output.md](references/decision-output.md) for the chat explanation. Distinguish the review's completed/partial state from the recommendation itself: a complete review can correctly recommend deferring.
 
-When a condition changes, call `tr_case_update`, then inspect affected and potentially omitted relationships. Reuse source observations only when their identity, freshness and applicability still hold. Review the whole proposed solution for missing dependency links. Export a new snapshot; keep prior reports unchanged.
+When a condition changes, call `tr_case_update`, then inspect affected and potentially omitted relationships. Read the current conditions, still-proposed assumptions and existing validation gates from the saved case. Carry forward each outstanding gate unchanged or explain its replacement or retirement; retirement never means a test passed. Reuse source observations only when their identity, freshness and applicability still hold. Review the whole proposed solution for missing dependency links. Export a new snapshot; keep prior reports unchanged.
+
+On continuation, distinguish report blockers, optional historical reviews and adoption validation actions. A completed report can still require product experiments. Do not describe a retained candidate or a proposed test as validated functionality. Give the case ID and workspace with the report so another session can resume even if a note cannot be opened.
 
 Report what was actually searched, read, executed and reviewed. Do not claim comprehensive market coverage, reliable commercial suitability, three-host support or competitive superiority from the presence of this Skill or from schema validation.
