@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -17,7 +18,22 @@ InputRoots = Annotated[list[Path] | None, typer.Option("--input-root", help="Exp
 
 
 def _json(value) -> None:
-    typer.echo(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2))
+    """Write the machine interface as UTF-8, including legacy Windows pipes.
+
+    A text stream can inherit CP949 even when the request and database are
+    UTF-8. Writing its binary channel avoids silent capture-side replacement
+    and also supports characters that the inherited code page cannot encode.
+    Test/embedded text-only streams keep the original Unicode value.
+    """
+    output = json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+    binary = getattr(sys.stdout, "buffer", None)
+    if binary is None:
+        sys.stdout.write(output)
+        sys.stdout.flush()
+    else:
+        sys.stdout.flush()
+        binary.write(output.encode("utf-8"))
+        binary.flush()
 
 
 def _engine(workspace: Path, input_roots: list[Path] | None = None):

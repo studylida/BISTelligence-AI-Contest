@@ -2,6 +2,7 @@
 from technical_review.domain import ReviewError
 from technical_review.application.checks import check_current, check_decision, ref
 from technical_review.application.common import Outcome, warning
+from technical_review.application.readiness import decision_readiness, refresh_readiness
 
 
 def submit(engine, args):
@@ -16,7 +17,8 @@ def submit(engine, args):
         stored = tx.put_entity("Decision", decision, expected_entity_revision=expected)
         stored = tx.set_projection(ref(stored), {"preparation_status": "review_required"})
         tx.update_case(decision_ref=ref(stored), preparation_status="review_required", phase="review", run_status="waiting_host")
-        return {"decision": stored, "next": "Review source meaning, combined requirements and counterevidence before finalizing."}
+        return {"decision": stored, "readiness": decision_readiness(tx),
+                "next": "Resolve the listed readiness blockers; record actual review outcomes before exporting."}
     return engine.mutate("tr_decision_submit", args, apply)
 
 
@@ -58,31 +60,14 @@ def review(engine, args):
                 if value["target_ref"] not in allowed_targets:
                     raise ReviewError("review_target", "Change impact must review the current decision or its selected solution.")
             tx.update_case(change_review_required=not accepted)
-        warnings = []
         if target_kind == "Decision":
             refs = [*target["review_refs"], ref(stored)]
             tx.set_projection(value["target_ref"], {"review_refs": refs})
-            reviews = [tx.get_entity(r, kind="Review") for r in refs]
-            # Later rework on the same review kind supersedes an earlier acceptance.
-            latest = {r["kind"]: r for r in reviews if r["reviewed_input_revision"] == tx.case["input_revision"]}
-            ready_reviews = all(latest.get(kind, {}).get("outcome") == "accept" for kind in {"decision", "counterevidence"})
-            ready = False
-            if accepted and ready_reviews:
-                try:
-                    check_decision(tx, target, final=True)
-                    ready = True
-                except ReviewError as exc:
-                    warnings.append(warning(exc.code, exc.message, [target["id"]]))
-            preparation = "ready" if ready else "review_required"
-            tx.set_projection(value["target_ref"], {"preparation_status": preparation})
-            if tx.case["decision_ref"] == value["target_ref"]:
-                tx.update_case(preparation_status=preparation, pending_review_refs=[] if ready else tx.case["pending_review_refs"],
-                               run_status="active" if ready else "waiting_host")
-        else:
-            current = tx.case["decision_ref"]
-            if current and not accepted:
-                tx.set_projection(current, {"preparation_status": "review_required"})
-                tx.update_case(preparation_status="review_required", run_status="waiting_host")
+        readiness = refresh_readiness(tx)
+        warnings = [warning(item["code"], item["instruction"],
+                            [item["target_ref"]["id"]] if item["target_ref"] else [])
+                    for item in readiness["blockers"]]
         return Outcome({"review": stored, "target": tx.get_entity(value["target_ref"]),
+                        "readiness": readiness,
                         "assurance": "Recorded host/human review declaration; not independent factual certification."}, warnings=warnings)
     return engine.mutate("tr_review_submit", args, apply)

@@ -61,14 +61,30 @@ class _VisibleHTML(HTMLParser):
         self.merged_cells = False
         self.has_image = False
         self.heading = False
+        self.has_html_redirect = False
+        self.has_challenge = False
+        self.has_script = False
+        self.has_app_root = False
+        self.noscript_text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs):
         attributes = dict(attrs)
+        # Observe markup only. Never follow a meta refresh, execute scripts or
+        # export their targets as diagnostic metadata.
+        if tag == "meta" and (attributes.get("http-equiv") or "").strip().lower() == "refresh":
+            self.has_html_redirect |= bool(re.search(r"(?:^|;)\s*url\s*=", attributes.get("content") or "", re.IGNORECASE))
+        if tag == "script":
+            self.has_script = True
+            self.has_challenge |= "/cdn-cgi/challenge-platform/" in (attributes.get("src") or "").lower()
+        if tag == "form":
+            self.has_challenge |= (attributes.get("id") or "").lower() in {"challenge-form", "challenge-stage"}
+        if tag in {"div", "main"} and (attributes.get("id") or "").lower() in {"app", "root", "__next", "__nuxt"}:
+            self.has_app_root = True
         if self.ignored:
             if tag not in {"br", "img", "meta", "link", "input", "hr", "source", "wbr", "area", "base", "embed", "param", "track", "col"}:
                 self.ignored.append(tag)
             return
-        if tag in self._IGNORE or "hidden" in attributes or attributes.get("aria-hidden", "").lower() == "true":
+        if tag in self._IGNORE or "hidden" in attributes or (attributes.get("aria-hidden") or "").lower() == "true":
             self.ignored.append(tag)
             return
         if tag == "title":
@@ -112,6 +128,8 @@ class _VisibleHTML(HTMLParser):
 
     def handle_data(self, data: str):
         if self.ignored:
+            if "noscript" in self.ignored:
+                self.noscript_text.append(data)
             return
         if self.in_title:
             self.title.append(data)
@@ -139,13 +157,28 @@ def extract_bytes(raw: bytes, *, content_type: str = "", source_name: str = "", 
             raise ResearchError("parse_failed", "HTML text extraction failed; the original source was not interpreted.") from None
         normalized = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", "".join(parser.parts)).strip()
         warnings += ["Only the fetched HTML text was extracted; client-rendered content and script execution are not included."]
+        content_status = "text_extracted"
+        coverage = "Visible text in the fetched HTML response; scripts and styling excluded."
+        if parser.has_html_redirect:
+            content_status = "html_redirect"
+            coverage = "Visible text of an HTML refresh page; the refresh destination was not acquired."
+            warnings.append("HTML meta-refresh markup was detected. This may be a redirect notice rather than the requested document; use a verified public destination or a raw source path. No HTML redirect was followed.")
+        elif parser.has_challenge:
+            content_status = "html_interstitial"
+            coverage = "Visible text of an HTML access-challenge page; the requested document was not confirmed."
+            warnings.append("HTML access-challenge markup was detected. The extracted notice is not confirmed document content; use an accessible public source path or disclose the limitation.")
+        elif not normalized and parser.has_script and (parser.has_app_root or re.search(r"javascript", " ".join(parser.noscript_text), re.IGNORECASE)):
+            content_status = "client_rendered_shell"
+            coverage = "An HTML application shell was fetched without extractable document text."
+            warnings.append("An empty script-backed application shell was detected. Client-rendered document content was not acquired; use a public text, raw or export endpoint.")
         if parser.merged_cells:
             warnings.append("Merged HTML table cells were serialized as text; inspect the original table before interpreting cell relationships.")
         if parser.has_image:
             warnings.append("Images were not visually interpreted; available alternative text is labeled separately.")
         title = " ".join("".join(parser.title).split())
-        return _bounded(normalized, "html", "html-visible/1.0", "Visible text in the fetched HTML response; scripts and styling excluded.", maximum_characters,
-                        warnings, {"title": title, "has_tables": parser.has_table, "has_merged_cells": parser.merged_cells})
+        return _bounded(normalized, "html", "html-visible/1.1", coverage, maximum_characters,
+                        warnings, {"title": title, "has_tables": parser.has_table, "has_merged_cells": parser.merged_cells,
+                                   "content_status": content_status})
     if media_type == "application/json" or suffix == ".json":
         try:
             parsed = json.loads(text)
@@ -167,8 +200,9 @@ def _bounded(text: str, kind: str, version: str, coverage: str, maximum: int, wa
     if truncated:
         text = text[:maximum]
         warnings.append("Extracted text was truncated at the configured character limit; omitted content is not reviewed.")
-    if not text.strip():
-        raise ResearchError("parse_failed", "The source contains no extractable text; no full-content review was performed.")
+    if not text.strip() and (metadata or {}).get("content_status") not in {"html_redirect", "html_interstitial", "client_rendered_shell"}:
+        raise ResearchError("parse_failed", "The source contains no extractable text; no full-content review was performed.",
+                            details={"acquisition_stage": "extraction", "content_status": "no_extractable_text"})
     return Extraction(text, kind, version, coverage, truncated, tuple(warnings), metadata or {})
 
 

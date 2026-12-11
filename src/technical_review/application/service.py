@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from technical_review.domain import ReviewError, generate_id, validate
 from technical_review.interfaces.models import validate_arguments
 from technical_review.research import ResearchError
+from technical_review.research.errors import source_diagnostics
 from technical_review.application.common import EngineContext
 from technical_review.application import case_ops, decision_ops, evidence_ops, experiment_ops, report_ops
 
@@ -57,8 +58,10 @@ class ReviewEngine(EngineContext):
         except ReviewError as exc:
             envelope = self._error(request_id, exc)
         except ResearchError as exc:
+            retry_ms = int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None
             envelope = self._error(request_id, ReviewError(exc.code, exc.message, retryable=exc.retryable,
-                retry_after_ms=int(exc.retry_after_seconds * 1000) if exc.retry_after_seconds is not None else None,
+                retry_after_ms=retry_ms,
+                details={"diagnostics": source_diagnostics(exc.details, stage="request", retry_after_ms=retry_ms)},
                 suggested_action="Correct the source request or disclose the access limitation."))
         except (ValueError, TypeError):
             envelope = self._error(request_id, ReviewError("invalid_arguments", "The request contains an invalid value or shape.",

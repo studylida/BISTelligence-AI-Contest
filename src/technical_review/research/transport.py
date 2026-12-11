@@ -23,7 +23,7 @@ from typing import Callable, Mapping
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 from technical_review.policy.sources import SourcePolicy
-from technical_review.research.errors import ResearchError
+from technical_review.research.errors import ResearchError, source_diagnostics
 
 
 _DNS_SLOTS = threading.BoundedSemaphore(4)
@@ -258,6 +258,7 @@ class PublicHTTPTransport:
             # member and hiding a destination-policy violation.
             verified = [verify_public_address(address) for address in addresses]
             connection = self._connection_factory(target, verified[0], _remaining(deadline))
+            diagnostics = {"acquisition_stage": "transport", "redirect_count": redirects}
             try:
                 connection.request("GET", target.target, headers={
                     "User-Agent": self.policy.user_agent,
@@ -268,6 +269,7 @@ class PublicHTTPTransport:
                 if connection.sock is not None:
                     connection.sock.settimeout(_remaining(deadline))
                 response = connection.getresponse()
+                diagnostics.update(http_status=response.status, acquisition_stage="http_response")
                 headers = {key.lower(): value for key, value in response.getheaders()}
                 if response.status in {301, 302, 303, 307, 308}:
                     if redirects >= self.policy.maximum_redirects:
@@ -293,14 +295,16 @@ class PublicHTTPTransport:
                 if headers.get("x-ratelimit-remaining") == "0":
                     _remember_backoff(target.hostname, retry_after(headers))
                 return HTTPResult(initial, target.url, response.status, headers, body, redirects)
-            except ResearchError:
+            except ResearchError as exc:
+                exc.details = {**diagnostics, **source_diagnostics(exc.details)}
                 raise
             except (TimeoutError, socket.timeout):
-                raise ResearchError("timeout", "The public source did not complete within the request time limit.", retryable=True) from None
+                raise ResearchError("timeout", "The public source did not complete within the request time limit.",
+                                    retryable=True, details=diagnostics) from None
             except ssl.SSLError:
-                raise ResearchError("tls_failed", "The source TLS certificate or handshake could not be verified.") from None
+                raise ResearchError("tls_failed", "The source TLS certificate or handshake could not be verified.", details=diagnostics) from None
             except (OSError, http.client.HTTPException, UnicodeError, ValueError):
-                raise ResearchError("source_unavailable", "The public source connection failed.", retryable=True) from None
+                raise ResearchError("source_unavailable", "The public source connection failed.", retryable=True, details=diagnostics) from None
             finally:
                 connection.close()
         raise ResearchError("redirect_limit", "The source exceeded the redirect limit.")

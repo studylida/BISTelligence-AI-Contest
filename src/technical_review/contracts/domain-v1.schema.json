@@ -288,6 +288,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 12000
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
         }
       },
       "required": [
@@ -489,6 +496,10 @@
             "$ref": "#/$defs/EntityRef"
           },
           "minItems": 0
+        },
+        "confirmation_evidence": {
+          "$ref": "#/$defs/ConfirmationEvidence",
+          "description": "Required for newly submitted confirmed assumptions; omitted legacy records remain readable."
         }
       },
       "required": [
@@ -1004,6 +1015,9 @@
             "maxLength": 12000
           },
           "minItems": 0
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/SourceDiagnostics"
         }
       },
       "required": [
@@ -1316,6 +1330,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 12000
+        },
+        "comparison": {
+          "$ref": "#/$defs/ChoiceComparison"
         }
       },
       "required": [
@@ -1504,6 +1521,14 @@
           "type": "integer",
           "minimum": 0,
           "readOnly": true
+        },
+        "candidate_dispositions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateDisposition"
+          },
+          "minItems": 0,
+          "description": "Record relevant candidates or discovery results retained, rejected, or deferred, with a reason and investigation evidence."
         }
       },
       "required": [
@@ -1977,6 +2002,14 @@
           "type": "integer",
           "minimum": 0,
           "readOnly": true
+        },
+        "gate_resolutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GateResolution"
+          },
+          "minItems": 0,
+          "description": "Unchanged gates carry forward automatically. Changed or omitted prior gates require exact predecessor/gate accounting."
         }
       },
       "required": [
@@ -2501,6 +2534,18 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 12000
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "diagnostics": {
+              "$ref": "#/$defs/SourceDiagnostics"
+            },
+            "readiness": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "required": [
@@ -2632,6 +2677,212 @@
         }
       ],
       "$comment": "Operation-specific data is further typed by each MCP/CLI boundary. This shared response envelope is not the full tool payload schema."
+    },
+    "ConfirmationEvidence": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "user_statement",
+            "supplied_document",
+            "research_evidence",
+            "experiment_observation"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 1,
+          "description": "Exact source, supported claim, or completed experiment references matching kind; these are host-attributed interpretation records."
+        }
+      },
+      "required": [
+        "kind",
+        "statement",
+        "source_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Explicit host-recorded confirmation and readable source references. The core checks provenance and integrity, not whether a statement is true."
+    },
+    "GateResolution": {
+      "type": "object",
+      "properties": {
+        "previous_decision_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "gate_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "disposition": {
+          "enum": [
+            "carried_forward",
+            "replaced",
+            "retired"
+          ]
+        },
+        "current_gate_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "minItems": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "previous_decision_ref",
+        "gate_id",
+        "disposition",
+        "current_gate_ids",
+        "reason",
+        "evidence_refs"
+      ],
+      "additionalProperties": false,
+      "description": "Account for a prior validation gate. Retirement records a reason for ending the gate; it does not certify a passed experiment."
+    },
+    "CandidateDisposition": {
+      "type": "object",
+      "properties": {
+        "target_ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "target_kind": {
+          "enum": [
+            "candidate",
+            "discovery"
+          ]
+        },
+        "capability_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 1
+        },
+        "disposition": {
+          "enum": [
+            "selected",
+            "rejected",
+            "deferred"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "target_ref",
+        "target_kind",
+        "capability_refs",
+        "disposition",
+        "reason",
+        "evidence_refs"
+      ],
+      "additionalProperties": false
+    },
+    "ChoiceComparison": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "provisional",
+            "investigated"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          },
+          "minItems": 0
+        },
+        "findings": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "status",
+        "evidence_refs",
+        "findings",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "description": "Investigation declaration for this capability and boundary, not independent certification or an exhaustive/minimum-build proof. Omission means provisional."
+    },
+    "SourceDiagnostics": {
+      "type": "object",
+      "properties": {
+        "http_status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "redirect_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retry_after_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acquisition_stage": {
+          "enum": [
+            "request",
+            "transport",
+            "http_response",
+            "extraction",
+            "import"
+          ]
+        },
+        "content_status": {
+          "enum": [
+            "text_extracted",
+            "html_redirect",
+            "html_interstitial",
+            "client_rendered_shell",
+            "no_extractable_text"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "oneOf": [

@@ -9,9 +9,11 @@ from datetime import datetime, timezone
 from uuid import UUID
 
 from technical_review import __version__
-from technical_review.domain import ReviewError, schema, utc_now, validate_submission
-from technical_review.application.checks import check_current, ref
+from technical_review.domain import ReviewError, schema, utc_now
+from technical_review.application.checks import check_current, check_input_evidence, ref
 from technical_review.application.common import Outcome, mark_relevant_reviews_pending, policy_value, semantic_arguments, warning
+from technical_review.application.continuity import case_context
+from technical_review.application.readiness import decision_readiness
 
 
 def runtime(engine, args):
@@ -57,12 +59,16 @@ def create(engine, args):
     for kind, key in [("Requirement", "requirements"), ("Assumption", "assumptions")]:
         for item in args[key]:
             payload = engine.stamp(case_id, kind, item)
-            validate_submission(kind, payload)
             initial.append({"kind": kind, "payload": payload})
+
+    def validate_initial(tx):
+        for row in tx.list_entities():
+            check_input_evidence(tx, row["kind"], row["payload"])
+
     case = engine.store.create_case(args["idea"], goal=args["goal"], policy=policy_value(args["policy"]),
                                     research_mode=args["research_mode"], case_id=case_id,
                                     idempotency_key=args["idempotency_key"], initial_entities=initial,
-                                    creation_payload=semantic_arguments(args))
+                                    creation_payload=semantic_arguments(args), initial_validator=validate_initial)
     return Outcome({"case": case, "entities": engine.store.list_entities(case_id, as_of_event_seq=case["event_seq"]),
                     "next": "Interpret the goal, state material assumptions and submit decision-relevant research tasks."})
 
@@ -118,14 +124,16 @@ def update(engine, args):
                 tx.remove_entity(old)
             else:
                 payload = dict(change["value"])
+                previous = None
                 if op == "replace":
                     old = {"id": change["id"], "entity_revision": expected}
-                    check_current(tx, old, kind=kind)
+                    previous = check_current(tx, old, kind=kind)
                     affected += tx.dependents(old, transitive=True)
                     if payload.get("id", change["id"]) != change["id"]:
                         raise ReviewError("invalid_change", "Replacement identity differs from the target.")
                     payload["id"] = change["id"]
                 payload = engine.stamp(args["case_id"], kind, payload, expected)
+                check_input_evidence(tx, kind, payload, previous=previous)
                 stored = tx.put_entity(kind, payload, expected_entity_revision=expected)
                 affected.append(ref(stored))
         tx.bump_input(changes)
@@ -164,30 +172,30 @@ def plan(engine, args):
 
 
 def work_next(engine, args):
-    case = engine.store.get_case(args["case_id"])
-    rows = engine.store.list_entities(args["case_id"], as_of_event_seq=case["event_seq"])
-    requests = []
-    if case.get("change_review_required"):
-        requests.append({"kind": "change_impact", "instruction": "Review the whole solution and current requirements, including unlinked interactions; submit a current-input change_impact review."})
+    # A single read transaction keeps readiness and its explanatory work list on
+    # the same event snapshot without adding a review or changing case state.
+    with engine.store._read(args["case_id"]) as tx:
+        case = tx.case
+        rows = tx.list_entities()
+        readiness = decision_readiness(tx)
+        context = case_context(tx)
+    requests = list(readiness["blockers"])
+    optional_work = list(readiness["optional_reviews"])
     tasks = {r["payload"]["id"]: r["payload"] for r in rows if r["kind"] == "PlanTask"}
     for task in tasks.values():
         if task["state"] in {"planned", "ready", "waiting_host"} and all(tasks.get(r["id"], {}).get("state") == "done" for r in task["depends_on"]):
-            requests.append({"kind": "research", "task_ref": ref(task), "question": task["decision_question"],
-                             "needed_evidence": task["needed_evidence"], "termination_condition": task["termination_condition"]})
-    for row in rows:
-        if row["kind"] in {"Claim", "RequirementAssessment"} and row["payload"]["interpretation_review"] != "reviewed":
-            requests.append({"kind": "semantic_review", "target_ref": ref(row["payload"]),
-                             "instruction": "Check source meaning, version, conditions, contradictory evidence and whether the claim supports the assessment."})
-    if case["decision_ref"] and case["preparation_status"] != "ready":
-        requests.append({"kind": "decision_review", "target_ref": case["decision_ref"], "instruction": "Review the current solution and counterevidence; update stale content before approving."})
-    if not requests and not case["decision_ref"]:
-        requests.append({"kind": "plan_or_decide", "instruction": "Submit a decision-relevant investigation plan or an evidenced decision; do not invent unavailable evidence."})
+            work = {"kind": "research", "task_ref": ref(task), "question": task["decision_question"],
+                    "needed_evidence": task["needed_evidence"], "termination_condition": task["termination_condition"],
+                    "blocking": False, "next_tool": "tr_plan_submit", "input_revision": case["input_revision"]}
+            (optional_work if readiness["ready"] else requests).append(work)
     elapsed = max(0, int((datetime.now(timezone.utc) - datetime.fromisoformat(case["created_at"])).total_seconds()))
     budget = {"elapsed_wall_seconds": elapsed, "soft_budget_seconds": case["policy"]["soft_budget_seconds"],
               "exceeded": elapsed >= case["policy"]["soft_budget_seconds"],
               "effect": "advisory_only", "clock_basis": "Elapsed since case creation, including idle time."}
     warnings = [warning("soft_budget_exceeded", "The advisory elapsed-time budget was reached. Prioritize remaining decision-critical work or state the bounded investigation limits.")] if budget["exceeded"] else []
-    return Outcome({"case": case, "host_work": requests, "active_jobs": engine.store.list_jobs(args["case_id"]),
+    return Outcome({"case": case, "host_work": requests, "optional_work": optional_work,
+                    "readiness": readiness, "context": context, "adoption_work": readiness["adoption_work"],
+                    "active_jobs": engine.store.list_jobs(args["case_id"]),
                     "budget": budget, "core_will_call_host_model": False}, warnings=warnings)
 
 

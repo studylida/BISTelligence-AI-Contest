@@ -16,16 +16,76 @@ def fail(code: str, message: str, *fields: str) -> None:
     raise ReviewError(code, message, list(fields), suggested_action="Read the current case and correct the affected evidence or assessment.")
 
 
-def latest_map(tx) -> dict[str, dict]:
-    return {item["payload"]["id"]: item for item in tx.list_entities()}
-
-
 def check_current(tx, reference: dict, *, kind: str | None = None) -> dict:
     value = tx.get_entity(reference, kind=kind)
-    current = latest_map(tx).get(reference["id"])
-    if current is None or current["payload"]["entity_revision"] != reference["entity_revision"]:
+    # Resolve this identity at the transaction's cutoff without reading every
+    # current entity again for each reference in a decision's evidence graph.
+    try:
+        current = tx.get_entity(reference["id"])
+    except ReviewError as exc:
+        if exc.code != "missing_reference":
+            raise
+        current = None  # Exact historical content remains after removal.
+    if current is None or current["entity_revision"] != reference["entity_revision"]:
         fail("stale_reference", "The reference is removed or has a newer substantive revision.", reference["id"])
     return value
+
+
+def readable_source_evidence(tx, receipt: dict) -> bool:
+    """Distinguish acquired document content from a known access/redirect shell."""
+    if receipt.get("diagnostics", {}).get("content_status") in {
+        "html_redirect", "html_interstitial", "client_rendered_shell", "no_extractable_text",
+    }:
+        return False
+    return bool(receipt["content_artifact_id"]
+                and receipt["acquisition_status"] in {"acquired", "imported", "partial"}
+                and tx.read_blob(receipt["content_artifact_id"]).decode("utf-8").strip())
+
+
+def claim_has_usable_evidence(tx, claim: dict) -> bool:
+    """A claim about failed access may be valid without supplying document facts."""
+    return any(readable_source_evidence(tx, tx.get_entity(anchor["receipt_ref"], kind="SourceReceipt"))
+               for anchor in claim["source_anchors"]) or any(
+        tx.get_entity(reference, kind="ExperimentRun")["execution_status"] == "completed"
+        for reference in claim["experiment_run_refs"])
+
+
+def check_input_evidence(tx, kind: str, value: dict, *, previous: dict | None = None) -> None:
+    """Check explicit input promotions; declarations remain host-attributed.
+
+    Existing read objects are left untouched. A new confirmation must point to
+    readable evidence instead of changing an assumption label on its own.
+    """
+    from technical_review.domain import validate_submission
+    validate_submission(kind, value)
+    evidence = None
+    if kind == "Assumption" and value["status"] == "confirmed":
+        evidence = value.get("confirmation_evidence")
+        if not evidence:
+            fail("confirmation_evidence_required", "Confirming an assumption requires an explicit confirmation record and readable source references.", "confirmation_evidence")
+    elif kind == "Requirement" and previous and previous["origin"] == "host_assumption" and value["origin"] != "host_assumption":
+        evidence = {"kind": value["origin"], "source_refs": value["source_refs"]}
+    if evidence is None:
+        return
+    if not evidence["source_refs"]:
+        fail("confirmation_evidence_required", "Promoting a host assumption requires recorded user or document evidence.", "source_refs")
+    for reference in evidence["source_refs"]:
+        if evidence["kind"] == "experiment_observation":
+            run = check_current(tx, reference, kind="ExperimentRun")
+            if run["execution_status"] != "completed" or run["criteria_outcome"] not in {"pass", "fail"}:
+                fail("confirmation_evidence_required", "An experimental confirmation needs a completed, evaluated execution record.", "source_refs")
+            continue
+        if evidence["kind"] == "research_evidence" and tx.entity_kind(reference) == "Claim":
+            claim = check_current(tx, reference, kind="Claim")
+            check_claim(tx, claim)
+            if claim["evidence_status"] != "supported" or not claim_has_usable_evidence(tx, claim):
+                fail("confirmation_evidence_required", "A research confirmation must point to supported evidence.", "source_refs")
+            continue
+        receipt = check_current(tx, reference, kind="SourceReceipt")
+        if not readable_source_evidence(tx, receipt):
+            fail("confirmation_evidence_required", "Confirmation must reference readable document content; failed access, redirects and empty shells do not confirm the premise.", "source_refs")
+        if evidence["kind"] == "user_statement" and receipt["provenance"] != "user_supplied":
+            fail("confirmation_origin", "A user-statement confirmation must reference a user-supplied record.", "source_refs")
 
 
 def check_claim(tx, claim: dict) -> None:
@@ -88,6 +148,62 @@ def check_solution(tx, solution: dict) -> None:
         cap = tx.get_entity(choice["capability_ref"], kind="Capability")
         if any(dep["id"] not in selected for dep in cap["depends_on"]):
             fail("missing_capability", "A selected capability depends on a capability outside the solution.")
+    check_candidate_comparisons(tx, solution)
+
+
+def check_candidate_comparisons(tx, solution: dict) -> None:
+    """Validate explicit comparison records, without inventing search coverage."""
+    choices = {ref_key(choice["capability_ref"]): choice for choice in solution["choices"]}
+    dispositions = solution.get("candidate_dispositions", [])
+    seen = set()
+    for item in dispositions:
+        kind = "CandidateVersion" if item["target_kind"] == "candidate" else "Discovery"
+        check_current(tx, item["target_ref"], kind=kind)
+        for cap_ref in item["capability_refs"]:
+            key = ref_key(cap_ref)
+            if key not in choices:
+                fail("comparison_scope", "A candidate disposition must name a capability in this solution.", "candidate_dispositions")
+            pair = (ref_key(item["target_ref"]), key)
+            if pair in seen:
+                fail("duplicate_disposition", "Record one disposition per candidate/discovery and capability.", "candidate_dispositions")
+            seen.add(pair)
+            selected = {ref_key(r) for r in choices[key]["candidate_refs"]}
+            is_selected = item["target_kind"] == "candidate" and ref_key(item["target_ref"]) in selected
+            if (item["disposition"] == "selected") != is_selected:
+                fail("comparison_selection", "The disposition must agree with this capability's selected candidate references.", "candidate_dispositions")
+        for evidence in item["evidence_refs"]:
+            check_current(tx, evidence)
+    for choice in choices.values():
+        comparison = choice.get("comparison")
+        if not comparison:
+            continue  # Legacy or omitted comparison means provisional, not investigated.
+        usable = []
+        for evidence in comparison["evidence_refs"]:
+            value = check_current(tx, evidence)
+            kind = tx.entity_kind(evidence)
+            if kind not in {"SourceReceipt", "Discovery", "Claim", "ExperimentRun"}:
+                fail("comparison_evidence", "Comparison evidence must be an acquired source, discovery, claim or execution record.", "comparison.evidence_refs")
+            if kind == "SourceReceipt" and readable_source_evidence(tx, value):
+                usable.append((kind, value))
+            elif kind == "Discovery" and value["status"] in {"found", "no_results", "partial"}:
+                usable.append((kind, value))
+            elif kind == "Claim" and value["evidence_status"] in {"supported", "contradicted"} and claim_has_usable_evidence(tx, value):
+                usable.append((kind, value))
+            elif kind == "ExperimentRun" and value["execution_status"] == "completed":
+                usable.append((kind, value))
+        if comparison["status"] != "investigated":
+            continue
+        if not usable:
+            fail("comparison_evidence_required", "An investigated comparison needs usable evidence; failed access alone leaves it provisional.", "comparison.evidence_refs")
+        relevant = [item for item in dispositions if choice["capability_ref"] in item["capability_refs"]]
+        selected = {ref_key(item["target_ref"]) for item in relevant if item["disposition"] == "selected"}
+        if {ref_key(r) for r in choice["candidate_refs"]} - selected:
+            fail("candidate_disposition_required", "An investigated comparison must explain the selected candidates for this capability.", "candidate_dispositions")
+        if choice["strategy"] == "build" and not (
+            any(item["disposition"] in {"rejected", "deferred"} for item in relevant)
+            or any(kind == "Discovery" and value["status"] == "no_results" for kind, value in usable)
+        ):
+            fail("build_comparison_required", "Keep the build boundary provisional or record the relevant alternatives and their disposition, including a bounded no-results discovery when applicable.", "candidate_dispositions")
 
 
 def check_action_graph(decision: dict) -> None:
@@ -141,6 +257,25 @@ def selected_assessments(tx, decision: dict) -> list[dict]:
             if ref_key(row["payload"]["target_ref"]) in targets]
 
 
+def decision_claim_refs(tx, decision: dict) -> list[dict]:
+    """Collect current claim evidence used by the selected decision's reasoning."""
+    claims = {ref_key(r): r for r in decision["evidence_claim_refs"]}
+    claims.update({ref_key(r): r for item in selected_assessments(tx, decision) for r in item["claim_refs"]})
+    additional = [r for resolution in decision.get("gate_resolutions", []) for r in resolution["evidence_refs"]]
+    if decision["selected_solution_ref"]:
+        solution = tx.get_entity(decision["selected_solution_ref"], kind="SolutionPlan")
+        additional += [r for choice in solution["choices"] for r in choice.get("comparison", {}).get("evidence_refs", [])]
+        additional += [r for item in solution.get("candidate_dispositions", []) for r in item["evidence_refs"]]
+    for row in tx.list_entities("Assumption"):
+        assumption = row["payload"]
+        if assumption["status"] == "confirmed":
+            additional += assumption.get("confirmation_evidence", {}).get("source_refs", [])
+    for reference in additional:
+        if tx.entity_kind(reference) == "Claim":
+            claims[ref_key(reference)] = reference
+    return list(claims.values())
+
+
 def check_decision(tx, decision: dict, *, final: bool = False) -> None:
     basis = decision["basis"]
     if basis["input_revision"] != tx.case["input_revision"]:
@@ -156,6 +291,11 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
         if any(ref_key(r) not in basis_keys for r in decision[name]):
             fail("incomplete_basis", "The decision basis must freeze its decisive requirements and evidence.", name)
     check_action_graph(decision)
+    from technical_review.application.continuity import check_gate_continuity
+    check_gate_continuity(tx, decision)
+    for gate in decision["gate_conditions"]:
+        for reference in gate.get("requirement_refs", []):
+            check_current(tx, reference, kind="Requirement")
     recommendation = decision["recommendation_type"]
     if recommendation in {"proceed", "proceed_with_conditions"} and not decision["evidence_claim_refs"]:
         fail("evidence_required", "A proceed recommendation needs explicit evidence claims.")
@@ -215,13 +355,13 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
             }
             if any(review["outcome"] == "rework" for review in solution_reviews.values()):
                 fail("solution_review_required", "Resolve each outstanding review of the selected solution before finalizing.")
-        claims = {ref_key(r): r for r in decision["evidence_claim_refs"]}
-        claims.update({ref_key(r): r for a in assessments for r in a["claim_refs"]})
-        relevant = [tx.get_entity(r, kind="Claim") for r in claims.values()] + assessments
+        relevant = [tx.get_entity(r, kind="Claim") for r in decision_claim_refs(tx, decision)] + assessments
         for item in relevant:
             if item.get("interpretation_review") != "reviewed":
                 fail("semantic_review_required", "Critical evidence and requirement assessments require a recorded interpretation review.")
-        for reference in extract_refs({k: v for k, v in decision.items() if k not in {"basis", "review_refs"}}):
+        # Gate-resolution predecessor refs are intentionally historical. Their
+        # exact identity is checked by check_gate_continuity, not current-head rules.
+        for reference in extract_refs({k: v for k, v in decision.items() if k not in {"basis", "review_refs", "gate_resolutions"}}):
             check_current(tx, reference)
 
 

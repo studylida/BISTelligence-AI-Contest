@@ -13,23 +13,34 @@
         "date": "2026-12-11",
         "client_version": "codex-cli 0.172.0-alpha.2",
         "outcome": "blocked_before_host_initialization",
-        "reason": "The installed CLI could not initialize its app-server because the environment reported a read-only filesystem. No MCP tool invocation occurred."
+        "reason": "A fresh minimal exec session could not open the state DB and exited before app-server initialization with a read-only filesystem error. No model answer or Tech Review invocation occurred.",
+        "exit_code": 1,
+        "evidence": "docs/validation/2026-12-11-remediation.md"
       },
-      "sources": ["https://learn.chatgpt.com/docs/build-skills", "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"]
+      "sources": [
+        "https://learn.chatgpt.com/docs/build-skills",
+        "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
+      ]
     },
     "claude-code": {
       "project_skill": ".claude/skills/tech-review",
       "project_mcp": ".mcp.json",
       "server_collection": "mcpServers",
       "actual_host_validation": "unverified",
-      "sources": ["https://code.claude.com/docs/en/skills", "https://code.claude.com/docs/en/mcp"]
+      "sources": [
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/mcp"
+      ]
     },
     "antigravity": {
       "project_skill": ".agents/skills/tech-review",
       "project_mcp": ".agents/mcp_config.json",
       "server_collection": "mcpServers",
       "actual_host_validation": "unverified",
-      "sources": ["https://antigravity.google/docs/skills/", "https://antigravity.google/docs/mcp/"]
+      "sources": [
+        "https://antigravity.google/docs/skills/",
+        "https://antigravity.google/docs/mcp/"
+      ]
     }
   },
   "notes": [
