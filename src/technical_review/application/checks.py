@@ -16,14 +16,17 @@ def fail(code: str, message: str, *fields: str) -> None:
     raise ReviewError(code, message, list(fields), suggested_action="Read the current case and correct the affected evidence or assessment.")
 
 
-def latest_map(tx) -> dict[str, dict]:
-    return {item["payload"]["id"]: item for item in tx.list_entities()}
-
-
 def check_current(tx, reference: dict, *, kind: str | None = None) -> dict:
     value = tx.get_entity(reference, kind=kind)
-    current = latest_map(tx).get(reference["id"])
-    if current is None or current["payload"]["entity_revision"] != reference["entity_revision"]:
+    # Resolve this identity at the transaction's cutoff without reading every
+    # current entity again for each reference in a decision's evidence graph.
+    try:
+        current = tx.get_entity(reference["id"])
+    except ReviewError as exc:
+        if exc.code != "missing_reference":
+            raise
+        current = None  # Exact historical content remains after removal.
+    if current is None or current["entity_revision"] != reference["entity_revision"]:
         fail("stale_reference", "The reference is removed or has a newer substantive revision.", reference["id"])
     return value
 
