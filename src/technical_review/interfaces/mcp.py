@@ -27,14 +27,16 @@ DESCRIPTIONS = {
     "tr_analysis_submit": "Submit capabilities, candidates, claims, requirement assessments or solution combinations.",
     "tr_experiment_prepare": "Prepare a versioned experiment and observe resource readiness without claiming execution.",
     "tr_experiment_start": "Start an isolated, reviewed experiment or report an unavailable resource.",
-    "tr_job_get": "Read actual job state, logs and recorded execution outcome.",
+    "tr_job_get": "Read and reconcile actual job state; interrupted owner recovery may update state and remove this job's container.",
     "tr_job_cancel": "Request cancellation; distinguish the request from observed termination.",
     "tr_decision_submit": "Submit a decision with fixed evidence basis and conditional next actions.",
     "tr_review_submit": "Record a semantic, counterevidence, decision, change-impact or experiment-design review.",
     "tr_report_export": "Export one immutable decision snapshot as Markdown, HTML or JSON.",
-    "tr_case_resume": "Resume with current conditions, important changes, pending reviews and evidence pointers.",
+    "tr_case_resume": "Reconcile interrupted jobs and resume current conditions, pending reviews and evidence pointers; recovery can update local state.",
 }
-READ_ONLY = {"tr_runtime", "tr_case_get", "tr_source_read", "tr_job_get", "tr_case_resume", "tr_work_next"}
+# Recovery observes and persists interrupted jobs and may remove their owned
+# container, so job_get/case_resume must not advertise a read-only operation.
+READ_ONLY = {"tr_runtime", "tr_case_get", "tr_source_read", "tr_work_next"}
 
 
 def error_response(arguments: dict, code: str, message: str, fields: list[str] | None = None) -> dict:
