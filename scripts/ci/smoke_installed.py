@@ -79,8 +79,24 @@ def main() -> None:
             document = (tomllib.loads(config.read_text(encoding="utf-8")) if config.suffix == ".toml"
                         else json.loads(config.read_text(encoding="utf-8")))
             launcher = document[server_key]["tech-review"]
-            require(os.path.normcase(os.path.abspath(launcher["command"])) == os.path.normcase(sys.executable),
-                    "Installer did not preserve the clean venv's Python executable.")
+            identity_probe = subprocess.run([
+                launcher["command"], "-I", "-c",
+                "import json, sys, technical_review\n"
+                "print(json.dumps({'prefix': sys.prefix, 'executable': sys.executable, "
+                "'package_import': technical_review.__file__}))",
+            ], cwd=host_workspace, text=True, encoding="utf-8", capture_output=True, check=True, timeout=30)
+            identity = json.loads(identity_probe.stdout)
+            diagnostics = (
+                f"{host}: command={launcher['command']!r}, executable={identity['executable']!r}, "
+                f"prefix={identity['prefix']!r}, package={identity['package_import']!r}; "
+                f"expected executable={sys.executable!r}, prefix={sys.prefix!r}, package={str(package)!r}"
+            )
+            # Directory/file identities accept Windows short-name aliases while
+            # distinguishing a venv from the base interpreter it may symlink to.
+            require(Path(identity["prefix"]).samefile(sys.prefix),
+                    f"The recorded host launcher did not use the clean venv. {diagnostics}")
+            require(Path(identity["package_import"]).samefile(package),
+                    f"The recorded host launcher did not import the installed wheel. {diagnostics}")
             require(launcher["args"][:3] == ["-m", "technical_review.interfaces.cli", "mcp"],
                     "Installed MCP launcher is incomplete.")
             launched = subprocess.run([launcher["command"], *launcher["args"][:2], "schema"],

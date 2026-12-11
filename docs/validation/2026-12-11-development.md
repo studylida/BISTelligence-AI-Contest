@@ -72,6 +72,12 @@ Windows 실패에서 백업·복원용 SQLite 연결의 트랜잭션 context가 
 
 실제 Docker 실행은 `python:3.12-slim`을 CI에서 명시적으로 가져온 뒤 `python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016`으로 고정했다. 관측 runtime은 Docker 29.4.2, Linux amd64다. 합성 산술·취소 fixture의 실행 경계 검증이며 제품 성능 측정이 아니다.
 
+## GitHub CI 두 번째 실행
+
+[실행 #2](https://github.com/studylida/BISTelligence-AI-Contest/actions/runs/48716920270)은 `4669bdb8ccdd587dd7828708548828d04aab03cc`에서 실행됐다. 세 OS 모두 일반 검사 **285개 통과, Docker opt-in 3개 건너뜀**을 확인했고, 실제 Docker 3개도 통과했다. Windows의 백업·복원과 프로세스 관련 실패는 해결됐다.
+
+Windows의 wheel 빌드는 통과했으나, 깨끗한 설치 검사에서 실행 파일 경로의 문자열 비교가 실패했다. Windows 짧은 경로 별칭과 긴 경로 표기가 다른 가능성이 있으므로, 설치기가 기록한 Python을 실제 실행해 `sys.prefix` 디렉터리와 설치된 패키지 파일의 동일성을 확인하도록 검사 방법을 수정했다. 이는 Unix 가상환경의 Python이 기본 실행 파일과 같은 링크 대상을 갖는 경우도 구분한다. 실제 모듈 실행과 기존 설치·제거 검사는 유지한다.
+
 ## 아직 이 기록으로 증명하지 못하는 것
 
 - Codex·Claude Code·Antigravity가 실제 모델 세션에서 MCP를 이용했다는 사실.
