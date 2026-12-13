@@ -416,6 +416,26 @@ def test_allowed_action_cannot_depend_on_its_own_gated_followup(scenario):
     assert result["error"]["code"] != "internal_error"
 
 
+@pytest.mark.parametrize("assessment", ["fail", "unknown"])
+def test_conditional_proceed_distinguishes_failed_and_unverified_hard_requirement(scenario, assessment):
+    scenario.build_analysis(assessment)
+    payload = scenario.decision_payload(recommendation_type="proceed_with_conditions")
+    blocked = payload["next_actions"][0]
+    verification = {"id": generate_id("action"), "kind": "validate", "owner_role": "developer", "depends_on": [],
+                    "description": "Test whether the whole solution works offline.",
+                    "acceptance_criteria": "The search works with network disabled."}
+    payload.update(next_actions=[verification, blocked], allowed_next_actions=[verification["id"]], gated_actions=[blocked["id"]],
+                   gate_conditions=[{"id": generate_id("gate"), "condition": verification["description"],
+                                     "verification_action_id": verification["id"], "blocked_action_ids": [blocked["id"]],
+                                     "pass_criteria": verification["acceptance_criteria"], "on_failure": "Choose another approach."}])
+    result = scenario.call("tr_decision_submit", decision=payload)
+    if assessment == "fail":
+        assert result["status"] == "error"
+        assert result["error"]["code"] == "hard_requirement_failed"
+    else:
+        assert result["status"] == "ok"
+
+
 def test_stale_case_cursor_cannot_mix_new_and_old_reads(scenario):
     scenario.build_analysis()
     first = scenario.ok("tr_case_get", limit=1)

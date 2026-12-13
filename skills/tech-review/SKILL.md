@@ -56,7 +56,7 @@ Use experiments only for uncertainty that can change the decision. Specify the t
 
 Before finalizing, inspect contrary evidence and check that the selected *whole solution* meets hard conditions. Use `tr_work_next` and its `readiness.blockers` to complete the exact required reviews. The decision needs separate `decision` and `counterevidence` review declarations; review its supporting claims and assessments too. Follow [tool-use.md](references/tool-use.md) for finalization and error recovery. Submit each actual outcome with `tr_review_submit`; never auto-accept a returned task merely to clear the queue. A self-review remains a self-review; do not relabel it independent validation.
 
-For conditional recommendations, include the action allowed now, the action still blocked, the verification and pass criterion, and the alternative if it fails. For a bounded unknown, preserve its limit without withholding an otherwise useful decision. Search access failures alone justify neither `build` nor `stop`.
+Use conditional proceeding for conditions still to verify. If the selected solution or one of its components has a failed hard requirement, choose a compliant alternative or recommend changing the solution, validating a different approach, or stopping. For conditional recommendations, include the action allowed now, the action still blocked, the verification and pass criterion, and the alternative if it fails. For a bounded unknown, preserve its limit without withholding an otherwise useful decision. Search access failures alone justify neither `build` nor `stop`.
 
 ## Deliver and handle change
 

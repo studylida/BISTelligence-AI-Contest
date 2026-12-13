@@ -333,8 +333,9 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
         if recommendation == "proceed":
             if requirement["value_status"] != "confirmed" or requirement["confirmation"] != "explicit":
                 fail("unconfirmed_hard_requirement", "Unconditional proceeding requires confirmed hard constraints.")
-            if any(a["result"] == "fail" for a in results):
-                fail("hard_requirement_failed", "The selected solution or component violates a hard requirement.")
+        if recommendation in {"proceed", "proceed_with_conditions"} and any(a["result"] == "fail" for a in results):
+            fail("hard_requirement_failed", "The selected solution or component violates a hard requirement.")
+        if recommendation == "proceed":
             # A whole-solution assessment is essential for shared/integration constraints.
             if requirement["scope"]["kind"] in {"case", "solution", "interface"}:
                 results = [a for a in results if a["target_kind"] == "solution"]
