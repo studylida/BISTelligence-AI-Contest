@@ -2,9 +2,12 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import call, patch
 
 import pytest
 
@@ -67,6 +70,19 @@ def store(tmp_path):
 @pytest.fixture
 def case(store):
     return store.create_case("Review a searchable document service")
+
+
+@pytest.mark.parametrize(("platform", "mode"), [("nt", 0o777), ("posix", 0o700)])
+def test_store_directory_modes(tmp_path, monkeypatch, platform, mode):
+    monkeypatch.setattr("technical_review.storage.sqlite.os", SimpleNamespace(name=platform))
+    monkeypatch.setattr(Store, "_initialize", lambda self: None)
+    root = tmp_path.resolve() / ".tech-review"
+    with patch.object(Path, "mkdir", autospec=True) as mkdir:
+        Store(root)
+    assert mkdir.call_args_list == [
+        call(root, parents=True, exist_ok=True, mode=mode),
+        call(root / "blobs", exist_ok=True, mode=mode),
+    ]
 
 
 def test_creation_replays_original_result_and_rejects_different_semantics(store):

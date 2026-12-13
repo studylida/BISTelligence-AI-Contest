@@ -168,12 +168,14 @@ class Store:
 
     def __init__(self, root: str | Path, *, busy_timeout_ms: int = 5000) -> None:
         self.root = Path(root).expanduser().resolve()
-        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        # On Windows, 0o700 overrides the inherited ACL.
+        directory_mode = 0o777 if os.name == "nt" else 0o700
+        self.root.mkdir(parents=True, exist_ok=True, mode=directory_mode)
         self.db_path = self.root / "review.sqlite3"
         self.blob_root = self.root / "blobs"
         if self.blob_root.is_symlink() or self.db_path.is_symlink():
             raise ReviewError("policy_blocked", "Storage database and blob paths must not be symbolic links.")
-        self.blob_root.mkdir(exist_ok=True, mode=0o700)
+        self.blob_root.mkdir(exist_ok=True, mode=directory_mode)
         self.busy_timeout_ms = busy_timeout_ms
         self._initialize()
 
