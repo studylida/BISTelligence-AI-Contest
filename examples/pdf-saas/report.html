@@ -1,0 +1,260 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>기술 검토 결정</title><style>body{font:16px/1.7 system-ui,sans-serif;max-width:1040px;margin:48px auto;padding:0 24px;color:#183042;background:#f9fbfd}main{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:32px}h1{font-size:32px;letter-spacing:-.04em}h2{margin-top:36px;border-top:1px solid #dce5ec;padding-top:20px}h3{margin-top:28px}h4{margin:20px 0 8px}nav{margin:0 0 24px;font-size:14px}table{border-collapse:collapse;width:100%;background:white}td,th{padding:12px;border:1px solid #dce5ec;vertical-align:top;text-align:left}th{background:#edf3f7}.table-wrap{overflow:auto}p,li,td{overflow-wrap:anywhere}li{margin:8px 0}a{color:#165c89;text-decoration-thickness:1px;text-underline-offset:3px}.report-anchor{display:block;scroll-margin-top:24px}.decision-summary{border:1px solid #bcd0df;border-top:4px solid #165c89;border-radius:8px;padding:20px;line-height:1.5}.decision-summary h2{margin:0 0 12px;padding:0;border:0}.decision-summary h3{font-size:16px;margin:18px 0 8px}.decision-summary p{margin:8px 0}.decision-summary li{margin:5px 0}.decision-summary td,.decision-summary th{padding:7px;font-size:14px}@media(max-width:640px){body{margin:16px auto;padding:0 8px}main{padding:16px}.decision-summary{padding:12px}td,th{padding:8px}}@page{margin:16mm}@media print{body{margin:0;padding:0;max-width:none;font-size:10pt;line-height:1.4;background:white}main{border:0;padding:0}nav{display:none}h1{font-size:18pt;margin:0 0 12px}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}a{color:inherit}.table-wrap{overflow:visible}.decision-summary{border:0;padding:0;line-height:1.35}.decision-summary h2{font-size:14pt}.decision-summary h3{font-size:10pt;margin:12px 0 5px}.decision-summary td,.decision-summary th{padding:4px;font-size:9pt}.decision-summary p,.decision-summary li{margin:5px 0}.technical-appendix{break-before:page}.technical-appendix>h2{margin-top:0}}</style></head><body><main><h1>기술 검토 결정</h1>
+<nav aria-label="보고서 탐색"><a href="#tr-summary">의사결정 요약</a> · <a href="#tr-traps">함정 목록</a> · <a href="#tr-decision">판정 원문</a> · <a href="#tr-actions">행동과 게이트</a> · <a href="#tr-evidence">기술 근거</a> · <a href="#tr-limitations">조사·실행 한계</a></nav>
+<section id="tr-summary" class="decision-summary" aria-labelledby="tr-summary-heading">
+<h2 id="tr-summary-heading">의사결정 요약</h2>
+<p><strong>권고: 검증 우선</strong></p>
+<p>적용 범위: 상용 비공개 SaaS의 고객 PDF 검색·요약</p>
+<p>함정 5건이 기록되었습니다. 근거와 대응은 <a href="#tr-traps">함정 목록</a>에 있습니다.</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T01:36:13.820932Z</p>
+<p>각 항목의 &#x27;상세&#x27; 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.</p>
+<h3>조건과 가정</h3>
+<ul>
+<li>요구: 상용 SaaS에서 자사 소스를 공개하지 않는다. (사용자 진술; 확정 값; 명시됨).</li>
+<li>요구: 고객 업로드 PDF의 요약과 검색을 제공한다. (사용자 진술; 확정 값; 명시됨).</li>
+<li><strong>확인 전 가정</strong>: 외부 전송 없이 서버에서 처리하고 기존 인증과 검색 저장소를 우선 검토한다.. 확인 방법: 운영팀과 저장소·권한·서버 구성을 확인한다..</li>
+<li><strong>확인 전 가정</strong>: 텍스트 PDF와 페이지 근거가 있는 발췌 요약·키워드 검색부터 시험한다.. 확인 방법: 대표 문서와 기대 답변을 확보하고 OCR·생성 필요성과 목표 비용·지연을 확정한다..</li>
+</ul>
+<h3>기능별 선택</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">기능</th><th scope="col">방안</th><th scope="col">후보</th><th scope="col">상세</th></tr></thead><tbody>
+<tr><td>페이지 추출</td><td>수정하여 활용</td><td>pypdf</td><td><a href="#tr-choice-1">상세</a></td></tr>
+<tr><td>검색과 발췌 요약</td><td>수정하여 활용</td><td>SQLite FTS5</td><td><a href="#tr-choice-2">상세</a></td></tr>
+</tbody></table></div>
+<h3>지금 할 일과 보류할 일</h3>
+<p>허용된 일에도 &#x27;먼저 할 일&#x27;이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">상태</th><th scope="col">할 일</th><th scope="col">먼저 할 일</th><th scope="col">상세</th></tr></thead><tbody>
+<tr><td>허용</td><td>실제 빌드의 라이브러리·확장·고지와 문서 처리 권한을 점검한다. OCR·모델 추가 시 가중치와 데이터 조건도 확인한다.</td><td>없음</td><td><a href="#tr-action-1">상세</a></td></tr>
+<tr><td>허용</td><td>허가된 서로 다른 문서로 언어·표·다단·글꼴·스캔별 정답 페이지와 필수 문장을 표시한다. 추출, 검색, 요약 단계별 누락을 구분한다.</td><td>없음</td><td><a href="#tr-action-2">상세</a></td></tr>
+<tr><td>허용</td><td>대형·암호·손상 파일과 동시 업로드, 두 테넌트의 권한 회수·삭제·재시도를 시험한다. 업로드부터 검색·요약 준비까지 p95와 월비용을 측정한다.</td><td>없음</td><td><a href="#tr-action-3">상세</a></td></tr>
+<tr><td>게이트 통과 후</td><td>검증된 범위에서 고객 대상 서비스를 개시한다.</td><td>실제 빌드의 라이브러리·확장·고지와 문서 처리 권한을 점검한다, 허가된 서로 다른 문서로 언어·표·다단·글꼴·스캔별 정답 페이지와 필수…, 대형·암호·손상 파일과 동시 업로드, 두 테넌트의 권한…</td><td><a href="#tr-action-4">상세</a></td></tr>
+</tbody></table></div>
+<h3>진행하기 전에 통과해야 할 조건</h3>
+<ul>
+<li><strong>비공개 운영 권리가 확인됐는가?</strong> 통과 기준: 자사 소스 공개 의무와 미확정 권리가 없고 필요한 고지를 반영한다. 통과 전 보류: 검증된 범위에서 고객 대상 서비스를 개시한다. <a href="#tr-gate-1">상세</a></li>
+<li><strong>요약과 검색이 대표 문서에서 유용한가?</strong> 통과 기준: 제안 기준은 정답 페이지 상위 5개 적중률 95% 이상, 필수 조건 왜곡과 근거 없는 문장 0건, 단순 기준선 이상이다. 미처리 페이지를 모두 알리고 발췌 방식과 지원 범위를 제품 담당자가 승인해야 한다. 통과 전 보류: 검증된 범위에서 고객 대상 서비스를 개시한다. <a href="#tr-gate-2">상세</a></li>
+<li><strong>권한과 처리 한도를 지키는가?</strong> 통과 기준: 무권한 노출·삭제 후 잔존 결과·중복 색인 0건이며 격리 작업이 제한 내 종료되고 사전에 합의한 지연·비용 상한을 지킨다. 통과 전 보류: 검증된 범위에서 고객 대상 서비스를 개시한다. <a href="#tr-gate-3">상세</a></li>
+</ul>
+<h3>아직 답하지 못한 질문</h3>
+<ul>
+<li>비공개 운영 권리가 확인됐는가? (영향: 진행을 막음; 확인할 일: 실제 빌드의 라이브러리·확장·고지와 문서 처리 권한을 점검한다). <a href="#tr-issue-1">상세</a></li>
+<li>요약과 검색이 대표 문서에서 유용한가? (영향: 진행을 막음; 확인할 일: 허가된 서로 다른 문서로 언어·표·다단·글꼴·스캔별 정답 페이지와 필수…). <a href="#tr-issue-2">상세</a></li>
+<li>권한과 처리 한도를 지키는가? (영향: 진행을 막음; 확인할 일: 대형·암호·손상 파일과 동시 업로드, 두 테넌트의 권한…). <a href="#tr-issue-3">상세</a></li>
+</ul>
+<p><a href="#tr-decision">결정 이유 원문</a> · <a href="#tr-revisit">결론을 바꿀 조건</a> · <a href="#tr-limitations">조사·실행 한계 원문</a></p>
+</section>
+<span id="tr-traps" class="report-anchor"></span>
+<h2>함정 목록</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">함정</th><th scope="col">근거</th><th scope="col">우리 조건에서의 영향</th><th scope="col">심각도</th><th scope="col">대응</th></tr></thead><tbody>
+<tr><td>[라이선스·이용 조건] PyMuPDF는 AGPL과 상용 라이선스를 제공한다. Artifex는 서버 애플리케이션의 소스 공개 조건을 충족할 수 없으면 상용 계약이 필요하다고 안내한다.</td><td>“PyMuPDF and MuPDF are maintained by [Artifex Software, Inc.](https://artifex.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=pymupdf_github&amp;utm_content=f…” <a href="https://raw.githubusercontent.com/pymupdf/PyMuPDF/main/README.md" rel="noopener noreferrer">https://raw.githubusercontent.com/pymupdf/PyMuPDF/main/README.md</a></td><td>공급사 해석에 따르면 자사 소스를 공개하지 않는 상용 서비스와 충돌한다.</td><td>높음</td><td>무료 AGPL 경로는 제외하고 필요 시 계약으로 비공개 운영 권한을 확인한다.</td></tr>
+<tr><td>[실제 장애·운영 문제] 이슈 #4113은 특정 글꼴에서 단어가 갈라지는 현상을 보고했고 PR #4124가 해당 수정을 명시했다.</td><td>“BUG: 6.16.0 inserts spurious spaces inside words in `extract_text()` for subset TrueType fonts without `/Encoding` (regression from #3905)” <a href="https://api.github.com/repos/py-pdf/pypdf/issues/4113" rel="noopener noreferrer">https://api.github.com/repos/py-pdf/pypdf/issues/4113</a></td><td>단어 안의 공백으로 정확 검색이 누락되고 요약문이 손상될 수 있다.</td><td>높음</td><td>해당 글꼴 표본으로 원문과 추출문, 검색 성공 여부를 버전마다 비교한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] 이미지뿐인 페이지는 추출문이 비거나 매우 짧을 수 있다. 전체 스트림 처리 시 비압축 약 300 MB에 RAM 10 GB가 필요했던 사례도 있다.</td><td>“we have seen 10 GB RAM being required for an uncompressed content stream of about 300 MB (which should not occur” <a href="https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/docs/user/extract-text.md" rel="noopener noreferrer">https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/docs/user/extract-text.md</a></td><td>스캔 페이지가 검색과 요약에서 빠지거나 대용량 작업이 중단된다.</td><td>높음</td><td>페이지별 텍스트 품질을 판별하고 미처리 상태를 노출한다. 작업자 메모리·시간을 제한하고 OCR을 별도로 평가한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] Textract Core의 동기 PDF 한도는 10 MB와 1쪽이며 비동기는 500 MB와 3,000쪽이다.</td><td>“limit of 10 MB in memory. PDF and TIFF files also have a limit of 1” <a href="https://docs.aws.amazon.com/textract/latest/dg/limits-document.html" rel="noopener noreferrer">https://docs.aws.amazon.com/textract/latest/dg/limits-document.html</a></td><td>여러 쪽인 고객 PDF를 동기 호출 한 번으로 처리할 수 없다.</td><td>높음</td><td>외부 전송이 승인되면 비동기 작업과 실패 복구를 평가한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] FTS5는 BM25로 일치 행을 정렬한다. trigram 전문 검색은 유니코드 세 글자 미만인 부분 문자열에 매치하지 않는다.</td><td>“CREATE VIRTUAL TABLE tri USING fts5(a, tokenize=&quot;trigram&quot;);” <a href="https://www.sqlite.org/fts5.html" rel="noopener noreferrer">https://www.sqlite.org/fts5.html</a></td><td>‘계약’ 같은 짧은 검색어에 결과가 없을 수 있다.</td><td>높음</td><td>세 글자 미만은 권한 범위 안에서 원문 부분 문자열 검색으로 분기하고 지연을 측정한다.</td></tr>
+</tbody></table></div>
+<section id="tr-appendix" class="technical-appendix" aria-labelledby="tr-appendix-heading">
+<h2 id="tr-appendix-heading">기술 부록</h2>
+<p>아래는 요약과 동일한 판단의 상세입니다. 실행하지 않은 검증을 완료된 결과로 해석하지 않습니다.</p>
+<span id="tr-decision" class="report-anchor"></span>
+<h3>판정 원문</h3>
+<p><strong>권고: 검증 우선</strong></p>
+<p>목적: 비공개 상용 서비스에서 검증할 PDF 처리 조합과 출시 조건 결정</p>
+<p>적용 범위: 상용 비공개 SaaS의 고객 PDF 검색·요약</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T01:36:13.820932Z</p>
+<p>결정 이유: pypdf 7.3.1로 페이지를 추출하고 SQLite FTS5로 검색과 근거 문장 발췌를 시험한다. 두 프로젝트의 공개 조건은 유망하다. PyMuPDF의 무료 서버 통합은 공급사 공개 조건과 충돌한다. 스캔 누락과 두 글자 검색 실패를 먼저 점검한다.</p>
+<h3>조건과 가정</h3>
+<ul>
+<li>요구: 상용 SaaS에서 자사 소스를 공개하지 않는다. (사용자 진술; 확정 값; 명시됨).</li>
+<li>요구: 고객 업로드 PDF의 요약과 검색을 제공한다. (사용자 진술; 확정 값; 명시됨).</li>
+<li><strong>확인 전 가정</strong>: 외부 전송 없이 서버에서 처리하고 기존 인증과 검색 저장소를 우선 검토한다.. 확인 방법: 운영팀과 저장소·권한·서버 구성을 확인한다..</li>
+<li><strong>확인 전 가정</strong>: 텍스트 PDF와 페이지 근거가 있는 발췌 요약·키워드 검색부터 시험한다.. 확인 방법: 대표 문서와 기대 답변을 확보하고 OCR·생성 필요성과 목표 비용·지연을 확정한다..</li>
+</ul>
+<p>가정 이유: 기술 스택과 외부 전송 허용 여부가 미정이다.</p>
+<p>가정 이유: 스캔 비중, 언어, 생성 요약 필요성, 부하와 예산은 미정이다.</p>
+<h3>기능별 선택 상세</h3>
+<span id="tr-choice-1" class="report-anchor"></span>
+<h4>C1 · 페이지 추출</h4>
+<p>방안: 수정하여 활용; 후보: pypdf</p>
+<p>재사용 범위: pypdf 7.3.1의 페이지별 extract_text를 사용한다.</p>
+<p>변경 범위: 네트워크가 차단된 제한 작업자에서 실행하고 빈 페이지·깨진 글자·암호 문서는 실패 또는 검토 대상으로 구분한다.</p>
+<p>통합 작업: 업로드 권한과 크기를 확인하고 재시도 시 같은 문서 버전의 중복 색인을 막는다.</p>
+<p>검증: 글꼴·다단·표·혼합 스캔의 원문 순서와 누락을 대조한다.</p>
+<p>선택 이유: 비공개 운영을 검토하기 좋은 조건이며 관리형 전송을 피할 수 있다. 품질이 부족하면 상용 PyMuPDF와 비교한다.</p>
+<p>비교 상태: 잠정 판단. 조사 범위: 비공개 운영을 검토하기 좋은 조건이며 관리형 전송을 피할 수 있다. 품질이 부족하면 상용 PyMuPDF와 비교한다.</p>
+<p>비교 근거: pypdf 7.3.1은 수정·재배포를 허용하며 소스·바이너리 재배포 시 고지와 면책문 보존, 무단 보증 표시 금지를 규정한다.; extract_text는 콘텐츠 스트림을 따르며 읽기 순서를 보장하지 않는다. 테스트 하나는 정상 리소스의 특정 문구를 검사한다.; 이미지뿐인 페이지는 추출문이 비거나 매우 짧을 수 있다. 전체 스트림 처리 시 비압축 약 300 MB에 RAM 10 GB가 필요했던 사례도 있다.; 이슈 #4113은 특정 글꼴에서 단어가 갈라지는 현상을 보고했고 PR #4124가 해당 수정을 명시했다.; PyMuPDF는 AGPL과 상용 라이선스를 제공한다. Artifex는 서버 애플리케이션의 소스 공개 조건을 충족할 수 없으면 상용 계약이 필요하다고 안내한다.; DocLayNet 6개 문서 범주에서 10개 도구를 비교한 논문은 일반 텍스트 추출에서 PyMuPDF와 pypdfium의 강점을 보고했다.; Textract Core의 동기 PDF 한도는 10 MB와 1쪽이며 비동기는 500 MB와 3,000쪽이다.</p>
+<ul>
+<li>비교 한계: 고객 표본과 기존 시스템의 실제 구성은 미확인이다.</li>
+</ul>
+<span id="tr-choice-2" class="report-anchor"></span>
+<h4>C2 · 검색과 발췌 요약</h4>
+<p>방안: 수정하여 활용; 후보: SQLite FTS5</p>
+<p>재사용 범위: 기존 인증과 저장소를 우선 확인하고 동등한 검색 기능이 없으면 SQLite FTS5를 시험한다.</p>
+<p>변경 범위: 문장을 행으로 저장한다. 제목과 반복 핵심어를 질의로 삼아 BM25 상위 문장의 중복을 제거하고 원문 순으로 페이지와 함께 제시한다.</p>
+<p>통합 작업: 세 글자 미만은 허가된 원문에서 직접 찾는다. 조회와 인용 시 권한과 최신 버전을 다시 확인하고 삭제 시 색인·요약 캐시도 폐기한다.</p>
+<p>검증: 첫 세 문장 발췌와 단순 문자열 검색을 기준으로 핵심 조건 보존과 정답 페이지 순위를 비교한다.</p>
+<p>선택 이유: 추가 모델 없이 출처를 검토할 수 있다. 생성 요약이나 의미 검색이 필수라면 재선정한다.</p>
+<p>비교 상태: 잠정 판단. 조사 범위: 추가 모델 없이 출처를 검토할 수 있다. 생성 요약이나 의미 검색이 필수라면 재선정한다.</p>
+<p>비교 근거: SQLite 저자들은 코드와 문서를 퍼블릭 도메인으로 제공한다고 밝힌다.; FTS5는 BM25로 일치 행을 정렬한다. trigram 전문 검색은 유니코드 세 글자 미만인 부분 문자열에 매치하지 않는다.</p>
+<ul>
+<li>비교 한계: 고객 표본과 기존 시스템의 실제 구성은 미확인이다.</li>
+</ul>
+<h3>후보를 선택하거나 제외한 이유</h3>
+<ul>
+<li><strong>선택 · pypdf</strong> (관련 기능: 페이지 추출): 비공개 서비스용 텍스트 추출 시험에 채택한다.</li>
+</ul>
+<p>  판단 근거: pypdf 7.3.1은 수정·재배포를 허용하며 소스·바이너리 재배포 시 고지와 면책문 보존, 무단 보증 표시 금지를 규정한다.; extract_text는 콘텐츠 스트림을 따르며 읽기 순서를 보장하지 않는다. 테스트 하나는 정상 리소스의 특정 문구를 검사한다.; 이미지뿐인 페이지는 추출문이 비거나 매우 짧을 수 있다. 전체 스트림 처리 시 비압축 약 300 MB에 RAM 10 GB가 필요했던 사례도 있다.</p>
+<ul>
+<li><strong>선택 · SQLite FTS5</strong> (관련 기능: 검색과 발췌 요약): 로컬 검색과 근거 문장 선별을 함께 시험한다.</li>
+</ul>
+<p>  판단 근거: SQLite 저자들은 코드와 문서를 퍼블릭 도메인으로 제공한다고 밝힌다.; FTS5는 BM25로 일치 행을 정렬한다. trigram 전문 검색은 유니코드 세 글자 미만인 부분 문자열에 매치하지 않는다.</p>
+<ul>
+<li><strong>제외 · PyMuPDF</strong> (관련 기능: 페이지 추출): 품질상 이점이 있을 수 있지만 무료 경로는 공급사 공개 조건과 충돌한다.</li>
+</ul>
+<p>  판단 근거: PyMuPDF는 AGPL과 상용 라이선스를 제공한다. Artifex는 서버 애플리케이션의 소스 공개 조건을 충족할 수 없으면 상용 계약이 필요하다고 안내한다.; DocLayNet 6개 문서 범주에서 10개 도구를 비교한 논문은 일반 텍스트 추출에서 PyMuPDF와 pypdfium의 강점을 보고했다.</p>
+<ul>
+<li><strong>추가 확인 · Amazon Textract Core</strong> (관련 기능: 페이지 추출): 외부 전송 승인과 여러 쪽 처리 방식이 미정이다.</li>
+</ul>
+<p>  판단 근거: Textract Core의 동기 PDF 한도는 10 MB와 1쪽이며 비동기는 500 MB와 3,000쪽이다.</p>
+<span id="tr-actions" class="report-anchor"></span>
+<h3>다음 행동 상세</h3>
+<span id="tr-action-1" class="report-anchor"></span>
+<h4>A1 · 허용</h4>
+<p>실제 빌드의 라이브러리·확장·고지와 문서 처리 권한을 점검한다. OCR·모델 추가 시 가중치와 데이터 조건도 확인한다.</p>
+<p>완료 기준: 자사 소스 공개 의무와 미확정 권리가 없고 필요한 고지를 반영한다.</p>
+<p>담당: 법무·배포 담당; 선행: 없음</p>
+<span id="tr-action-2" class="report-anchor"></span>
+<h4>A2 · 허용</h4>
+<p>허가된 서로 다른 문서로 언어·표·다단·글꼴·스캔별 정답 페이지와 필수 문장을 표시한다. 추출, 검색, 요약 단계별 누락을 구분한다.</p>
+<p>완료 기준: 제안 기준은 정답 페이지 상위 5개 적중률 95% 이상, 필수 조건 왜곡과 근거 없는 문장 0건, 단순 기준선 이상이다. 미처리 페이지를 모두 알리고 발췌 방식과 지원 범위를 제품 담당자가 승인해야 한다.</p>
+<p>담당: 제품·품질 담당; 선행: 없음</p>
+<span id="tr-action-3" class="report-anchor"></span>
+<h4>A3 · 허용</h4>
+<p>대형·암호·손상 파일과 동시 업로드, 두 테넌트의 권한 회수·삭제·재시도를 시험한다. 업로드부터 검색·요약 준비까지 p95와 월비용을 측정한다.</p>
+<p>완료 기준: 무권한 노출·삭제 후 잔존 결과·중복 색인 0건이며 격리 작업이 제한 내 종료되고 사전에 합의한 지연·비용 상한을 지킨다.</p>
+<p>담당: 서비스 운영 담당; 선행: 없음</p>
+<span id="tr-action-4" class="report-anchor"></span>
+<h4>A4 · 게이트 통과 후</h4>
+<p>검증된 범위에서 고객 대상 서비스를 개시한다.</p>
+<p>완료 기준: 세 검증을 모두 통과한다.</p>
+<p>담당: 제품 책임자; 선행: <a href="#tr-action-1">A1</a>, <a href="#tr-action-2">A2</a>, <a href="#tr-action-3">A3</a></p>
+<h3>진행 게이트 상세</h3>
+<span id="tr-gate-1" class="report-anchor"></span>
+<h4>G1</h4>
+<p>조건: 비공개 운영 권리가 확인됐는가?</p>
+<p>통과 기준: 자사 소스 공개 의무와 미확정 권리가 없고 필요한 고지를 반영한다.</p>
+<p>미충족 시: 문제 의존성을 교체하거나 상용 권리를 확보하고 재심사한다.</p>
+<p>검증 행동: <a href="#tr-action-1">A1</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 상용 SaaS에서 자사 소스를 공개하지 않는다.</p>
+<span id="tr-gate-2" class="report-anchor"></span>
+<h4>G2</h4>
+<p>조건: 요약과 검색이 대표 문서에서 유용한가?</p>
+<p>통과 기준: 제안 기준은 정답 페이지 상위 5개 적중률 95% 이상, 필수 조건 왜곡과 근거 없는 문장 0건, 단순 기준선 이상이다. 미처리 페이지를 모두 알리고 발췌 방식과 지원 범위를 제품 담당자가 승인해야 한다.</p>
+<p>미충족 시: 스캔이 필요하면 OCR을 별도 검증한다. 읽기 순서가 문제면 상용 PyMuPDF를 대조하고 생성 요약이 필요하면 모델 조건부터 재검토한다.</p>
+<p>검증 행동: <a href="#tr-action-2">A2</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 고객 업로드 PDF의 요약과 검색을 제공한다.</p>
+<span id="tr-gate-3" class="report-anchor"></span>
+<h4>G3</h4>
+<p>조건: 권한과 처리 한도를 지키는가?</p>
+<p>통과 기준: 무권한 노출·삭제 후 잔존 결과·중복 색인 0건이며 격리 작업이 제한 내 종료되고 사전에 합의한 지연·비용 상한을 지킨다.</p>
+<p>미충족 시: 출시를 보류하고 색인 분리, 동시성 제한과 기존 검색 인프라 활용을 재평가한다.</p>
+<p>검증 행동: <a href="#tr-action-3">A3</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 고객 업로드 PDF의 요약과 검색을 제공한다.</p>
+<h3>위험과 미확인 상세</h3>
+<span id="tr-issue-1" class="report-anchor"></span>
+<h4>U1 · 비공개 운영 권리가 확인됐는가?</h4>
+<p>영향: 진행을 막음; 이유: 확인 전 고객 배포를 보류한다.</p>
+<p>후속 행동: <a href="#tr-action-1">A1</a></p>
+<span id="tr-issue-2" class="report-anchor"></span>
+<h4>U2 · 요약과 검색이 대표 문서에서 유용한가?</h4>
+<p>영향: 진행을 막음; 이유: 확인 전 고객 배포를 보류한다.</p>
+<p>후속 행동: <a href="#tr-action-2">A2</a></p>
+<span id="tr-issue-3" class="report-anchor"></span>
+<h4>U3 · 권한과 처리 한도를 지키는가?</h4>
+<p>영향: 진행을 막음; 이유: 확인 전 고객 배포를 보류한다.</p>
+<p>후속 행동: <a href="#tr-action-3">A3</a></p>
+<span id="tr-revisit" class="report-anchor"></span>
+<h3>결론을 바꿀 조건</h3>
+<ul>
+<li>스캔·생성 요약·의미 검색이 필수이거나 외부 전송 또는 상용 계약이 허용되면 후보를 다시 비교한다.</li>
+</ul>
+<span id="tr-limitations" class="report-anchor"></span>
+<h3>조사·실행 범위</h3>
+<ul>
+<li>GitHub 고정 태그 코드·테스트·설정, 이슈와 수정 PR, 공급사·SQLite·AWS 문서와 논문 초록을 조사했다. 호스트 발췌를 가져왔고 코어가 원문 일치를 보증하지 않는다. PyMuPDF 문서 직접 요청은 403으로 GitHub와 Artifex 안내를 사용했다.</li>
+<li>Docker 부재로 격리 실험과 테스트를 실행하지 않았다. 고객 표본·부하·예산·기존 시스템은 미확인이다. 모델과 학습 데이터는 시범안에 포함하지 않았다. 자체 검토이며 법률 승인이나 독립 검증은 아니다.</li>
+</ul>
+<span id="tr-evidence" class="report-anchor"></span>
+<h3>핵심 근거</h3>
+<ul>
+<li>pypdf 7.3.1은 수정·재배포를 허용하며 소스·바이너리 재배포 시 고지와 면책문 보존, 무단 보증 표시 금지를 규정한다. — 적용 조건: 기본 패키지의 BSD 3개 조항</li>
+</ul>
+<p>  출처: <a href="https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/LICENSE" rel="noopener noreferrer">https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/LICENSE</a> · normalized characters 0:849 · imported_host_record</p>
+<ul>
+<li>extract_text는 콘텐츠 스트림을 따르며 읽기 순서를 보장하지 않는다. 테스트 하나는 정상 리소스의 특정 문구를 검사한다. — 적용 조건: 7.3.1의 페이지 추출</li>
+</ul>
+<p>  출처: <a href="https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/pypdf/_page.py" rel="noopener noreferrer">https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/pypdf/_page.py</a> · normalized characters 0:933 · imported_host_record</p>
+<p>  출처: <a href="https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/tests/test_page.py" rel="noopener noreferrer">https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/tests/test_page.py</a> · normalized characters 0:326 · imported_host_record</p>
+<ul>
+<li>이미지뿐인 페이지는 추출문이 비거나 매우 짧을 수 있다. 전체 스트림 처리 시 비압축 약 300 MB에 RAM 10 GB가 필요했던 사례도 있다. — 적용 조건: 7.3.1 문서의 페이지 처리 주의사항</li>
+</ul>
+<p>  출처: <a href="https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/docs/user/extract-text.md" rel="noopener noreferrer">https://raw.githubusercontent.com/py-pdf/pypdf/7.3.1/docs/user/extract-text.md</a> · normalized characters 0:698 · imported_host_record</p>
+<ul>
+<li>이슈 #4113은 특정 글꼴에서 단어가 갈라지는 현상을 보고했고 PR #4124가 해당 수정을 명시했다. — 적용 조건: Linux 기본 모드, /Encoding 없는 일부 TrueType 부분 글꼴, 보고 범위 6.16.0~6.19.0</li>
+</ul>
+<p>  출처: <a href="https://api.github.com/repos/py-pdf/pypdf/issues/4113" rel="noopener noreferrer">https://api.github.com/repos/py-pdf/pypdf/issues/4113</a> · normalized characters 0:675 · imported_host_record</p>
+<p>  출처: <a href="https://api.github.com/repos/py-pdf/pypdf/pulls/4124" rel="noopener noreferrer">https://api.github.com/repos/py-pdf/pypdf/pulls/4124</a> · normalized characters 0:1060 · imported_host_record</p>
+<ul>
+<li>PyMuPDF는 AGPL과 상용 라이선스를 제공한다. Artifex는 서버 애플리케이션의 소스 공개 조건을 충족할 수 없으면 상용 계약이 필요하다고 안내한다. — 적용 조건: Artifex가 안내한 서버 통합 형태</li>
+</ul>
+<p>  출처: <a href="https://raw.githubusercontent.com/pymupdf/PyMuPDF/main/README.md" rel="noopener noreferrer">https://raw.githubusercontent.com/pymupdf/PyMuPDF/main/README.md</a> · normalized characters 0:532 · imported_host_record</p>
+<p>  출처: <a href="https://artifex.com/licensing/" rel="noopener noreferrer">https://artifex.com/licensing/</a> · normalized characters 0:345 · imported_host_record</p>
+<ul>
+<li>DocLayNet 6개 문서 범주에서 10개 도구를 비교한 논문은 일반 텍스트 추출에서 PyMuPDF와 pypdfium의 강점을 보고했다. — 적용 조건: arXiv 2410.09871 초록의 비교</li>
+</ul>
+<p>  출처: <a href="https://arxiv.org/abs/2410.09871" rel="noopener noreferrer">https://arxiv.org/abs/2410.09871</a> · normalized characters 0:841 · imported_host_record</p>
+<ul>
+<li>Textract Core의 동기 PDF 한도는 10 MB와 1쪽이며 비동기는 500 MB와 3,000쪽이다. — 적용 조건: AWS 공개 처리 한도</li>
+</ul>
+<p>  출처: <a href="https://docs.aws.amazon.com/textract/latest/dg/limits-document.html" rel="noopener noreferrer">https://docs.aws.amazon.com/textract/latest/dg/limits-document.html</a> · normalized characters 0:332 · imported_host_record</p>
+<ul>
+<li>SQLite 저자들은 코드와 문서를 퍼블릭 도메인으로 제공한다고 밝힌다. — 적용 조건: SQLite 자체</li>
+</ul>
+<p>  출처: <a href="https://sqlite.org/copyright.html" rel="noopener noreferrer">https://sqlite.org/copyright.html</a> · normalized characters 0:281 · imported_host_record</p>
+<ul>
+<li>FTS5는 BM25로 일치 행을 정렬한다. trigram 전문 검색은 유니코드 세 글자 미만인 부분 문자열에 매치하지 않는다. — 적용 조건: FTS5 trigram MATCH 사용 시</li>
+</ul>
+<p>  출처: <a href="https://www.sqlite.org/fts5.html" rel="noopener noreferrer">https://www.sqlite.org/fts5.html</a> · normalized characters 0:365 · imported_host_record</p>
+<p>  출처: <a href="https://www.sqlite.org/fts5.html" rel="noopener noreferrer">https://www.sqlite.org/fts5.html</a> · normalized characters 0:1661 · imported_host_record</p>
+<h3>요구조건 평가</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">요구</th><th scope="col">대상</th><th scope="col">결과</th><th scope="col">판단 근거</th></tr></thead><tbody>
+<tr><td>상용 SaaS에서 자사 소스를 공개하지 않는다.</td><td>pypdf</td><td>pass</td><td>기본 라이브러리의 명시 조건에서 자사 소스 공개 요구를 찾지 못했다.</td></tr>
+<tr><td>상용 SaaS에서 자사 소스를 공개하지 않는다.</td><td>SQLite FTS5</td><td>pass</td><td>SQLite 자체의 공개 선언은 비공개 사용과 양립할 근거가 된다.</td></tr>
+<tr><td>상용 SaaS에서 자사 소스를 공개하지 않는다.</td><td>PyMuPDF</td><td>fail</td><td>공급사의 AGPL 서버 안내와 자사 비공개 조건이 충돌한다.</td></tr>
+<tr><td>고객 업로드 PDF의 요약과 검색을 제공한다.</td><td>pypdf</td><td>unknown</td><td>추출 품질과 이미지 페이지 처리가 검증되지 않았다.</td></tr>
+<tr><td>고객 업로드 PDF의 요약과 검색을 제공한다.</td><td>SQLite FTS5</td><td>unknown</td><td>검색 순위 기능만으로 발췌 품질과 짧은 질의의 성공을 보장할 수 없다.</td></tr>
+<tr><td>상용 SaaS에서 자사 소스를 공개하지 않는다.</td><td>pypdf 7.3.1 + SQLite FTS5로 페이지 검색과 발췌 요약 검증</td><td>unknown</td><td>기본 구성은 유망하지만 실제 배포 의존성과 고지 검토가 남았다.</td></tr>
+<tr><td>고객 업로드 PDF의 요약과 검색을 제공한다.</td><td>pypdf 7.3.1 + SQLite FTS5로 페이지 검색과 발췌 요약 검증</td><td>unknown</td><td>문장 순서, 짧은 질의, 스캔 누락, 권한 격리 및 전체 지연을 실측해야 한다.</td></tr>
+</tbody></table></div>
+<h3>실험 관측</h3>
+<p>이번 판단 자료에 실제 실험 실행 기록 없음.</p>
+<h3>검토 기록</h3>
+<ul>
+<li>semantic: accept · host_self_review · BSD 원문</li>
+<li>semantic: accept · host_self_review · 7.3.1 함수와 정상 경로 테스트</li>
+<li>semantic: accept · host_self_review · 이미지와 메모리</li>
+<li>semantic: accept · host_self_review · 이슈와 후속 PR</li>
+<li>semantic: accept · host_self_review · PyMuPDF 조건</li>
+<li>semantic: accept · host_self_review · 논문 적용성</li>
+<li>semantic: accept · host_self_review · 관리형 한도</li>
+<li>semantic: accept · host_self_review · SQLite의 공개 선언</li>
+<li>semantic: accept · host_self_review · FTS5 동작</li>
+<li>semantic: accept · host_self_review · pypdf 공개 의무</li>
+<li>semantic: accept · host_self_review · SQLite 권리</li>
+<li>semantic: accept · host_self_review · 추출 적합성</li>
+<li>semantic: accept · host_self_review · 검색과 요약 적합성</li>
+<li>semantic: accept · host_self_review · 조합의 상용 조건</li>
+<li>semantic: accept · host_self_review · 조합의 기능</li>
+<li>decision: accept · host_self_review · 두 필수 조건과 허용 범위</li>
+<li>counterevidence: accept · host_self_review · 대안과 반례, 전체 경로</li>
+<li>semantic: accept · host_self_review · PyMuPDF 무료 서버 통합의 적합성</li>
+</ul>
+<p>고정된 판단·근거·검토 상태에서 생성한 보고서입니다. 형식 검사는 사실의 정확성이나 독립 검증 완료를 의미하지 않습니다.</p>
+</section></main></body></html>

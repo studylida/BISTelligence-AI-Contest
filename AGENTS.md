@@ -40,6 +40,8 @@ and calculation boundaries, not a service dependency.
 
 - Public raw sources, actual case databases, generated reports, access tokens
   and internal user material do not belong in the source repository.
+  Exception: curated demo outputs may live under `examples/` when they hold no
+  raw source data, local paths, account names or internal material.
 - Tests and development fixtures must identify synthetic data explicitly.
 - Preserve exact source/version/range and the necessary surrounding conditions.
 - Treat schema/contract validation as integrity checking, not factual approval.

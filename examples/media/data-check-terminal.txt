@@ -1,0 +1,21 @@
+> tech-review data-check --csv secom.csv --target fail --time timestamp --claim "센서 데이터로 불량을 92% 정확도로 예측할 수 있고, 상관이 가장 높은 센서가 불량 원인이다"
+
+[missingness] TRIGGERED s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).
+[missingness] TRIGGERED s073의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).
+[missingness] TRIGGERED s112의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).
+[missingness] TRIGGERED s247의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).
+[missingness] TRIGGERED s345의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).
+[missingness] TRIGGERED s346의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).
+[missingness] TRIGGERED s385의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).
+[missingness] TRIGGERED s519의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).
+[class_imbalance] TRIGGERED 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.
+[leakage] ok 단일 변수 중 최대 AUC는 s059의 0.6920입니다.
+[multiple_comparisons] TRIGGERED 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.
+[time_drift] TRIGGERED 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).
+[rank_stability] TRIGGERED 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위이며, 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다.
+[time_drift] TRIGGERED 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.
+[small_sample] ok 전체 표본은 1567건이고 30건 미만인 그룹은 0개, 양성률 신뢰구간의 최대 폭은 0.0247입니다.
+[causal_leap] TRIGGERED 주장에 인과 표현('원인')이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.
+[overclaim] TRIGGERED 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.
+
+실행 시간 3.0초, 모델 토큰 0
