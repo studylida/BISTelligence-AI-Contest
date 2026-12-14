@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
@@ -224,6 +225,35 @@ def _drift(add, features, labels, times):
         "미래 데이터에서 모델 성능이 달라질 수 있습니다.", mitigation)
 
 
+_CAUSAL_CUES = ("원인", "때문", "영향을 준", "영향을 미", "유발", "일으키", "결정한다",
+                "cause", "because", "leads to", "drives", "results in")
+_ACCURACY = re.compile(r"(?:정확도|accuracy)\D{0,12}?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:의\s*)?(?:정확도|accuracy)",
+                       re.IGNORECASE)
+
+
+def _claim_checks(add, claim, labels):
+    """Compare the strength of the claim's wording with what an observational table can show."""
+    lowered = claim.lower()
+    cues = [cue for cue in _CAUSAL_CUES if cue in lowered]
+    add("causal_leap", bool(cues), "high", dict(causal_cues=cues, supported_level="association"),
+        (f"주장에 인과 표현({', '.join(repr(c) for c in cues)})이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다."
+         if cues else "주장에 인과 표현이 없어 관찰 데이터로 다룰 수 있는 연관 수준입니다."),
+        "상관이 높은 변수를 원인으로 보고 조치하면 효과가 없거나 진짜 원인을 놓칠 수 있습니다.",
+        "원인이라고 말하려면 통제 실험이나 조건을 바꾼 전후 비교 같은 개입 근거를 확보하고, 그 전에는 '관련이 있다'로 표현하세요.")
+    match = _ACCURACY.search(claim)
+    if match and labels:
+        claimed = float(match.group(1) or match.group(2)) / 100
+        known = [v for v in labels if v is not None]
+        baseline = max(known.count(0), known.count(1)) / len(known)
+        add("overclaim", claimed <= baseline, "high",
+            dict(claimed_accuracy=claimed, majority_baseline_accuracy=baseline),
+            (f"주장한 정확도 {claimed:.2%}는 항상 다수 클래스로 예측하는 기준선 {baseline:.2%} 이하입니다."
+             if claimed <= baseline else
+             f"주장한 정확도 {claimed:.2%}는 다수 클래스 기준선 {baseline:.2%}보다 높습니다."),
+            "정확도 수치만으로는 모델이 아무것도 학습하지 못했는지 구별할 수 없습니다.",
+            "기준선과 함께 소수 클래스의 재현율·정밀도를 보고하고, 시간순으로 분리한 검증 데이터에서 측정하세요.")
+
+
 def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str | None = None,
                group: str | None = None) -> dict:
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -315,6 +345,7 @@ def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str 
         dict(n=n, small_groups=small, max_ci_width=width),
         f"전체 표본은 {n}건이고 30건 미만인 그룹은 {len(small)}개{detail}입니다.",
         "표본이 적으면 추정치의 불확실성이 커집니다.", "표본을 추가하고 신뢰구간을 함께 보고하세요.")
+    _claim_checks(add, claim, labels)
 
     return {
         "tool": "tech-review data-check", "version": __version__, "claim": claim,

@@ -131,6 +131,24 @@ def test_clean_data_has_one_summary_per_check(tmp_path):
         assert sum(line.startswith(f"[{check}] ok ") for line in result["report_lines"]) == 1
 
 
+def test_causal_wording_and_accuracy_below_baseline(tmp_path):
+    rng = random.Random(10)
+    path = write_csv(tmp_path, ["target", "x"], [(int(i % 10 == 0), rng.random()) for i in range(200)])
+    claim = "x로 불량을 85% 정확도로 예측할 수 있고, x가 불량 원인이다."
+    result = run_checks(path, claim, target="target")
+    assert detected(result, "causal_leap")["statistics"]["causal_cues"] == ["원인"]
+    stats = detected(result, "overclaim")["statistics"]
+    assert (stats["claimed_accuracy"], stats["majority_baseline_accuracy"]) == (0.85, 0.9)
+
+
+def test_associational_wording_is_not_a_leap(tmp_path):
+    rng = random.Random(11)
+    path = write_csv(tmp_path, ["target", "x"], [(i % 2, rng.random()) for i in range(200)])
+    for claim in ("센서 x와 불량 여부의 관계를 탐색한다.", "x is correlated with the target at 95% accuracy."):
+        result = run_checks(path, claim, target="target")
+        assert not [f for f in result["findings"] if f["check"] in ("causal_leap", "overclaim") and f["triggered"]]
+
+
 def test_unknown_column(tmp_path):
     path = write_csv(tmp_path, ["target"], [(0,), (1,)])
     with pytest.raises(ValueError, match="unknown"):
