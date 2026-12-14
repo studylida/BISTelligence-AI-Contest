@@ -44,7 +44,7 @@ Generalize customer names, internal project labels and unnecessary confidential 
 
 Record source content through `tr_source_acquire` and read exact ranges with `tr_source_read`. Imported host records remain imported records. Do not label a snippet, metadata result, inaccessible page, proposed experiment or generated example as an inspected source or executed result.
 
-Bind each material claim to exact source anchors or actual experiment runs and state its applicable conditions. Preserve the relevant heading, version and experimental conditions alongside the quoted result. Check counterevidence, incompatible versions and duplicated source lineages. Record unsupported interpretations as unresolved, not as confirmed facts.
+Bind each material claim to exact source anchors or actual experiment runs and state its applicable conditions. Preserve the relevant heading, version and experimental conditions alongside the quoted result. For a number from a paper or benchmark, the claim's conditions must be that experiment's own (dataset and split, metric, setting, hardware or version), followed by how they differ from the user's case; do not fill them with an unrelated source's metadata. Flag numbers that disagree between, or within, sources. Check counterevidence, incompatible versions and duplicated source lineages. Record unsupported interpretations as unresolved, not as confirmed facts.
 
 ## Hunt for traps
 
