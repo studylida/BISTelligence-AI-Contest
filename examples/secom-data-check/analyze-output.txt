@@ -1,0 +1,31 @@
+# analyze_secom.py data/secom.csv (2026-12-14)
+# python 3.12.13 numpy 2.5.5 pandas 3.1.2 scipy 1.18.1 scikit-learn 1.10.0
+
+== (a) multiple comparisons and rank instability
+tested=474 top=s059 r=0.156 n=1560 p=6.16e-10 q_BH=2.92e-07
+full top10: ['s059', 's103', 's510', 's348', 's158', 's431', 's293', 's111', 's434', 's430']
+raw p<0.05: 88 BH q<0.05: 37
+first half: s059 rank=1 r=0.167 top1=s059 r=0.167
+second half: s059 rank=66 r=0.061 top1=s293 r=0.182
+first-half top10 kept in second-half top10: 0 []
+first top10: ['s059', 's021', 's431', 's064', 's434', 's430', 's435', 's436', 's022', 's065']
+second top10: ['s293', 's103', 's348', 's510', 's158', 's100', 's124', 's406', 's075', 's121']
+bootstrap B=200: s059 is #1 in 39, in top10 in 162; distinct #1 sensors=26; most common=[('s059', 39), ('s085', 24), ('s103', 21), ('s510', 19), ('s158', 17)]
+== (b) time-order leakage
+shuffled 5-fold seed=0: AUC=0.685 BA=0.594 acc=0.825
+shuffled 5-fold seed=1: AUC=0.684 BA=0.608 acc=0.826
+shuffled 5-fold seed=2: AUC=0.686 BA=0.606 acc=0.823
+shuffled 5-fold seed=3: AUC=0.671 BA=0.596 acc=0.829
+shuffled 5-fold seed=4: AUC=0.693 BA=0.611 acc=0.825
+time split train first 60% (fails 76/940) test rest (fails 28/627): AUC=0.526 BA=0.463 acc=0.885
+time split train first 70% (fails 78/1096) test rest (fails 26/471): AUC=0.615 BA=0.489 acc=0.924
+time split train first 80% (fails 87/1253) test rest (fails 17/314): AUC=0.796 BA=0.566 acc=0.914
+== (b2) feature selection before CV (top-20 by F-test)
+seed=0: select-then-CV AUC=0.731  select-inside-CV AUC=0.709
+seed=1: select-then-CV AUC=0.712  select-inside-CV AUC=0.665
+seed=2: select-then-CV AUC=0.742  select-inside-CV AUC=0.690
+seed=3: select-then-CV AUC=0.724  select-inside-CV AUC=0.678
+seed=4: select-then-CV AUC=0.732  select-inside-CV AUC=0.712
+random labels rep=0: select-then-CV AUC=0.642  select-inside-CV AUC=0.498
+random labels rep=1: select-then-CV AUC=0.588  select-inside-CV AUC=0.478
+random labels rep=2: select-then-CV AUC=0.630  select-inside-CV AUC=0.545
