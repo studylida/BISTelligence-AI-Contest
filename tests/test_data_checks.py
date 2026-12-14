@@ -39,6 +39,8 @@ def test_informative_missingness(tmp_path):
     path = write_csv(tmp_path, ["target", "lab"], rows)
     stats = detected(run_checks(path, CLAIM, target="target"), "missingness")["statistics"]
     assert (stats["column"], stats["rate_pos"], stats["rate_neg"]) == ("lab", 0.4, 0.05)
+    # p-values keep significant figures instead of collapsing to 0.0.
+    assert 0 < stats["p"] < 1e-5
 
 
 def test_class_imbalance(tmp_path):

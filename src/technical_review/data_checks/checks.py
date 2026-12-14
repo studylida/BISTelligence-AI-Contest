@@ -94,12 +94,15 @@ def _timestamp(value):
             return None
 
 
-def _rounded(value):
+def _rounded(value, key=None):
     if isinstance(value, dict):
-        return {k: _rounded(v) for k, v in value.items()}
+        return {k: _rounded(v, k) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [_rounded(v) for v in value]
-    return round(value, 4) if isinstance(value, float) else value
+    if not isinstance(value, float):
+        return value
+    # Keep tiny p-values visible: four significant figures instead of four decimals.
+    return float(f"{value:.4g}") if key == "p" else round(value, 4)
 
 
 def _compare(features, first, second, minimum):
