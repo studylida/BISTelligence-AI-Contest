@@ -106,6 +106,18 @@ def _trap_snapshot(excerpt):
     return data
 
 
+@pytest.mark.parametrize(("scope", "location"), [
+    ("v2 https://example.com/license §13", "<https://example.com/license>"),
+    ("v2 LICENSE §13", r"imported\_host\_record · v2 LICENSE §13"),
+])
+def test_trap_summary_locates_imported_evidence_without_receipt_urls(scope, location):
+    data = _trap_snapshot("Internal use only.")
+    receipt = next(row["payload"] for row in data["entities"] if row["kind"] == "SourceReceipt")
+    receipt.update(final_url=None, provenance="imported_host_record", version_scope=scope)
+    summary = markdown(data).split("## 함정 목록")[1].split("## 기술 부록")[0]
+    assert location in summary
+
+
 def test_summary_precedes_traps_and_traps_precede_the_appendix_in_severity_order():
     result = markdown(_trap_snapshot("\nInternal use only.\nMore terms."))
     assert result.index("## 의사결정 요약") < result.index("## 함정 목록") < result.index("## 기술 부록")

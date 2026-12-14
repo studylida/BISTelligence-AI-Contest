@@ -81,6 +81,7 @@ def export(engine, args):
             data = {"schema_version": "1.0", "snapshot_id": snapshot_id, "created_at": created_at,
                     "case": {k: tx.case[k] for k in ["case_id", "idea", "goal", "input_revision", "event_seq", "research_mode"]},
                     "decision": decision, "entities": rows, "current_entity_refs": [ref(row["payload"]) for row in current_rows],
+                    "host_search_queries": [event["query"] for event in tx.event_data("host_search_query")],
                     "renderer_version": RENDERER_VERSION}
             manifests, format_artifacts = [], {}
             for format_name in args["formats"]:

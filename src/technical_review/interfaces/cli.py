@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Annotated
 
@@ -196,6 +197,46 @@ def uninstall(host: str, workspace: Workspace = Path(".")):
     except (InstallError, OSError, ValueError) as exc:
         _json({"status": "error", "message": str(exc)})
         raise typer.Exit(1) from None
+
+
+@app.command("policy-check")
+def policy_check(
+    query: Annotated[str, typer.Option("--query", help="Public search text the agent intends to send.")],
+    workspace: Workspace = Path("."),
+    case_id: Annotated[str | None, typer.Option("--case-id", help="Apply this case's names and protected terms, and record the allowed query.")] = None,
+) -> None:
+    """Apply the public-query policy before a host-native web search.
+
+    Prints the query that may be sent, or a block naming the reason. Exit code 3 means blocked.
+    """
+    from technical_review.application.common import policy_value
+    from technical_review.domain import ReviewError
+    from technical_review.policy import QueryPolicy
+    from technical_review.research import ResearchError
+
+    engine = None
+    try:
+        if case_id is not None:
+            engine = _engine(workspace)
+        with engine.store.transaction(case_id) if engine else nullcontext() as tx:
+            policy = policy_value(tx.case["policy"] if tx else {})
+            try:
+                checker = QueryPolicy(policy["query_mappings"], tuple(policy["sensitive_terms"]))
+            except ValueError as exc:
+                raise ReviewError("invalid_policy", str(exc)) from None
+            result = checker.minimize(query)
+            if tx:
+                tx.append_event("host_search_query", {"query": result.query, "changed": result.changed})
+        _json({"status": "allowed", "query": result.query, "changed": result.changed, "recorded": bool(engine)})
+    except ResearchError as exc:
+        _json({"status": "blocked", "code": exc.code, "message": exc.message})
+        raise typer.Exit(3) from None
+    except ReviewError as exc:
+        _json({"status": "error", "code": exc.code, "message": exc.message})
+        raise typer.Exit(2) from None
+    finally:
+        if engine is not None:
+            engine.close()
 
 
 @app.command("data-check")

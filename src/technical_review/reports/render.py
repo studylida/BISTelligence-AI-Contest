@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.6"
+RENDERER_VERSION = "1.7"
 TRAP_CATEGORIES = {
     "license": "라이선스·이용 조건",
     "operational_failure": "실제 장애·운영 문제",
@@ -197,15 +197,21 @@ def _trap_evidence(claim, entities):
     if claim.get("source_anchors"):
         anchor, first = _trap_quote(claim)
         receipt = resolve(entities, anchor["receipt_ref"])
-        url = safe_url(receipt.get("final_url") or receipt.get("request_url"))
+        scope = receipt.get("version_scope") or ""
+        url = safe_url(receipt.get("final_url")) or safe_url(receipt.get("request_url"))
+        if not url:
+            # Imported host records may identify the source only in the version scope.
+            url = next((part for part in scope.split() if safe_url(part)), None)
         if len(first) > 160:
             first = first[:160] + "…"
         evidence = md(f"“{first}”" if first else anchor["locator"])
-        return f"{evidence} <{url}>" if url else evidence
+        if url:
+            return f"{evidence} <{url}>"
+        return f"{evidence} · {md(receipt['provenance'])} · {md(scope or receipt['id'])}"
     if claim.get("experiment_run_refs"):
         run = resolve(entities, claim["experiment_run_refs"][0])
         return md(f"실험 실행 {run['id']}: {run['execution_status']}")
-    return ""
+    return "근거 미기록"
 
 
 TRAP_TABLE = ["| 함정 | 근거 | 우리 조건에서의 영향 | 심각도 | 대응 |", "|---|---|---|---|---|"]
@@ -447,6 +453,12 @@ def markdown(data):
         lines += ["현재 판단에 기록된 미해결 항목 없음. 모든 위험의 부재를 보증하지 않음.", ""]
     lines += [_anchor("revisit"), "### 결론을 바꿀 조건", ""] + [f"- {md(x)}" for x in decision["revisit_triggers"]]
     lines += ["", _anchor("limitations"), "### 조사·실행 범위", ""] + [f"- {md(x)}" for x in decision["search_and_execution_limitations"]]
+    queries = data.get("host_search_queries", [])
+    if queries:
+        lines += ["", "호스트 검색에 허용된 검색어 (실제 전송 여부는 미확인)", ""]
+        lines += [f"- {md(query)}" for query in queries]
+    else:
+        lines += ["- 기록된 호스트 검색어 없음"]
     lines += ["", *paper_lines(papers), _anchor("evidence"), "### 핵심 근거", ""]
     for evidence_ref in decision["evidence_claim_refs"]:
         claim = resolve(entities, evidence_ref)

@@ -16,6 +16,12 @@ captured bytes as UTF-8. If using a PowerShell text pipeline, configure that
 pipeline's console decoder for UTF-8 as described in the installation guide;
 the child cannot choose an arbitrary parent process's decoder.
 
+## Safe CLI input
+
+Never pass code or JSON payloads to an interpreter through a string, pipe, stdin, `python -c` or a `powershell -Command` one-liner. Endpoint protection can identify pasted-code one-liners as a ClickFix attack and block them. Save each payload as a UTF-8 `.json` file and run `tech-review call <tool> --input <file>`. Save any helper as a `.py` file and run it by path.
+
+Do not install candidate packages on the host with npm, pip or other package managers to inspect them. Read their published metadata, source and documentation instead.
+
 ## Request and response rules
 
 - Read `tech-review schema TOOL_NAME` for exact current fields. These schemas describe mutation inputs, not writable copies of read results.

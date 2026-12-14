@@ -18,7 +18,7 @@ Continue with the CLI in this session when MCP tools are unavailable; both use t
 1. Call `tr_runtime` through MCP or its CLI equivalent after the first-use check. Treat host-native search, source access and isolated experiments as separate capabilities. Do not infer that the core can call the host model or native search tools.
 2. For an existing case, call `tr_case_resume` before changing it. Use current conditions and exact entity revisions; do not reconstruct state from a previous chat summary alone.
 3. For a new case, record the idea and intended decision with `tr_case_create`. Separate confirmed requirements from assumptions and missing values. Persist each material host assumption as an `Assumption` with `status: proposed`; a caveat only in chat will not survive resumption. Preserve an explicitly mandatory condition as hard; do not silently relax it to obtain a recommendation.
-4. Read [tool-use.md](references/tool-use.md) when forming tool requests or using the CLI instead of MCP. Read operation schemas before inventing a payload. Let the core allocate identifiers and projection state where supported.
+4. Read [tool-use.md](references/tool-use.md) when forming tool requests or using the CLI instead of MCP. Follow [Safe CLI input](references/tool-use.md#safe-cli-input) for file-based requests, helper scripts and candidate inspection. Read operation schemas before inventing a payload. Let the core allocate identifiers and projection state where supported.
 
 Use four user-facing concepts: start a review, read the result, change conditions, continue the review. Do not ask the user to fill in domain objects or internal status codes.
 
@@ -40,7 +40,7 @@ Follow [evidence-review.md](references/evidence-review.md). Use sources accordin
 - **Research:** use papers when they can resolve technical uncertainty. Check the tested setting and implementation. Citation counts and publication dates do not establish applicability. For each paper you rely on, anchor one claim to the paper and say in its statement why the paper was needed, the citation count with its source and date (or "인용 수 확인 못 함"), and the official implementation; anchor that claim to the implementation's repository too, or write "공식 구현 확인 못 함". The report's paper section is built from these claims.
 - **Commercial alternatives:** include current products and actual plan limits when they are plausible alternatives. Do not assume that building is necessary because one repository search found nothing.
 
-Generalize customer names, internal project labels and unnecessary confidential detail before *public* queries. Cloud reasoning input is permitted under the user's settings; public-search minimization is a separate boundary. Apply this rule to host-native searches too: the local core cannot intercept all host tools.
+Generalize customer names, internal project labels and unnecessary confidential detail before *public* queries. Cloud reasoning input is permitted under the user's settings; public-search minimization is a separate boundary. The local core cannot intercept host tools, so before *every* host-native web search, run the query through `tech-review policy-check --workspace <workspace> --case-id <case> --query "<query>"`. Send only the query it returns. If it reports `blocked`, do not search with that text. With `--case-id`, the report appendix lists each allowed query after minimization, whether or not the host sent it.
 
 Record source content through `tr_source_acquire` and read exact ranges with `tr_source_read`. Imported host records remain imported records. Do not label a snippet, metadata result, inaccessible page, proposed experiment or generated example as an inspected source or executed result.
 
@@ -66,7 +66,21 @@ Import the generated `.txt` file with `tr_source_acquire` (`mode: file`) and rec
 
 Submit requirements, capabilities, candidates, claims, assessments and solution combinations through the corresponding core operations. Keep assessments as pass, fail, unknown or not applicable with a reason. Do not average away a hard failure with a high aggregate score.
 
-For each capability choose `existing`, `adopt`, `adapt`, `build` or `no_change`. State what is reused, changed, connected and verified. Record why decision-relevant candidates were selected, rejected or deferred, including alternatives found outside the core search. Before proposing `build`, investigate existing ways to fill that specific gap. Keep the build boundary provisional when that comparison is incomplete. Follow [decision-continuity.md](references/decision-continuity.md) for the small structured records that preserve these distinctions. Select one overall recommendation: `proceed`, `proceed_with_conditions`, `validate_first`, `revise_requirements`, `defer` or `stop`.
+For each capability choose `existing`, `adopt`, `adapt`, `build` or `no_change`, using these meanings:
+
+- `adopt`: use the candidate as published; only configuration and integration work is ours.
+- `adapt`: change, fork or wrap the candidate's own behavior.
+- `existing`: an asset or platform feature the user already owns.
+- `build`: no candidate covers the capability after a recorded search.
+
+Integration glue around a published package is still `adopt`. State what is reused, changed, connected and verified. Record why decision-relevant candidates were selected, rejected or deferred, including alternatives found outside the core search. Before proposing `build`, investigate existing ways to fill that specific gap. Keep the build boundary provisional when that comparison is incomplete. Follow [decision-continuity.md](references/decision-continuity.md) for the small structured records that preserve these distinctions. Select one overall recommendation:
+
+- `proceed`: a selected mature candidate meets every hard requirement, no high-severity trap is unresolved, and what remains are routine adoption steps.
+- `proceed_with_conditions`: the choice is viable, but a named and cheap condition must hold, such as a contract, a configuration or a version pin.
+- `validate_first`: only when a specific uncertainty that could change the choice needs an experiment or measurement. Name that experiment and its pass criterion.
+- `revise_requirements`, `defer` or `stop`: no candidate can meet the hard requirements as stated.
+
+Routine adoption checks, such as pinning a version, running a smoke test or reading the changelog before an upgrade, are adoption actions. They are never by themselves a reason for `validate_first`. A selected candidate with a failed hard requirement is rejected by the core. That holds unless you record a passing assessment of the same candidate whose `applies_when` names the changed condition, such as a purchased commercial license.
 
 Use experiments only for uncertainty that can change the decision. Specify the target claim, fixed inputs, comparison, measurement and pass criteria before execution. Use `tr_experiment_prepare` and `tr_experiment_start`; if the isolated runner or required resource is unavailable, report that fact and give the next validation action. Do not run downloaded candidate code through an unrestricted shell to make a missing runner look available.
 
