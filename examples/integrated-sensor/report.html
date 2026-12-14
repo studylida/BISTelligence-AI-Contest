@@ -3,234 +3,208 @@
 <section id="tr-summary" class="decision-summary" aria-labelledby="tr-summary-heading">
 <h2 id="tr-summary-heading">의사결정 요약</h2>
 <p><strong>권고: 검증 우선</strong></p>
-<p>적용 범위: 고객에게는 현장 데이터로 조기 경보 가능성을 검증하는 과제만 제안한다. 온프레미스·유료 API 없음·개발자 2명은 필수다. 읽기 전용 배치와 자동 제어 제외는 검토 가정이다.</p>
-<p><strong>승인 요청 범위</strong>: 지금 할 일 3건을 승인하고, 3건은 진행 조건을 통과할 때까지 보류합니다. <a href="#tr-summary-actions">할 일 목록</a></p>
-<p><strong>예상 기간·인력</strong>: 미확인. 이 검토는 기간과 비용을 산정하지 않았습니다. 맡을 역할: 개발자 2명과 고객 운영자, 공정 담당자와 개발자, 공정 전문가.</p>
+<p>적용 범위: 온프레미스·유료 API 없음·개발자 2명 조건에서 기존 검사와 병행하는 경보 검증만 제안한다.</p>
+<p><strong>승인 요청 범위</strong>: 지금 할 일 3건을 승인하고, 1건은 진행 조건을 통과할 때까지 보류합니다. <a href="#tr-summary-actions">할 일 목록</a></p>
+<p><strong>예상 기간·인력</strong>: 미확인. 이 검토는 기간과 비용을 산정하지 않았습니다. 맡을 역할: 개발자 2명, 공정 담당자와 데이터 담당 개발자, 모델 담당 개발자와 품질 담당자.</p>
 <p><strong>통과 기준</strong>: 진행 조건 3개를 모두 통과해야 보류한 일을 시작합니다. <a href="#tr-summary-gates">진행 조건</a></p>
 <p><strong>논문 근거</strong>: 없음 (<a href="#tr-papers">이유</a>)</p>
-<p>함정 20건이 기록되었습니다. 근거와 대응은 <a href="#tr-traps">함정 목록</a>에 있습니다.</p>
-<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T04:40:45.374113Z</p>
+<p>함정 12건이 기록되었습니다. 근거와 대응은 <a href="#tr-traps">함정 목록</a>에 있습니다.</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T05:11:38.282521Z</p>
 <p>각 항목의 &#x27;상세&#x27; 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.</p>
 <h3>조건과 가정</h3>
 <ul>
-<li>요구: 반도체 공정 불량 사전 예측</li>
-<li>요구: 온프레미스</li>
-<li>요구: 유료 API 없음</li>
+<li>요구: 공정 불량 사전 예측</li>
+<li>요구: 온프레미스 운영</li>
+<li>요구: 유료 API 미사용</li>
 <li>요구: 개발자 2명</li>
-<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다.</li>
+<li><strong>확인 전 가정</strong>: 첫 검증은 기존 검사와 병행해 내부 파일을 읽고 경보만 기록할 수 있다고 가정한다. 확인 방법: 고객에게 반출 없는 파일 접근과 조치 시간, 오경보 한도를 확인한다.</li>
 </ul>
 <h3>기능별 선택</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">기능</th><th scope="col">방안</th><th scope="col">후보</th><th scope="col">상세</th></tr></thead><tbody>
-<tr><td>시점별 센서·검사 정합</td><td>기존 자산 활용</td><td>SECOM 첨부 CSV</td><td><a href="#tr-choice-1">상세</a></td></tr>
-<tr><td>불량 위험 점수와 경보 검증</td><td>수정하여 활용</td><td>scikit-learn</td><td><a href="#tr-choice-2">상세</a></td></tr>
+<tr><td>시점별 입력 확정</td><td>수정하여 활용</td><td>검사 전 입력 대조</td><td><a href="#tr-choice-1">상세</a></td></tr>
+<tr><td>위험도 평가와 경보 기록</td><td>수정하여 활용</td><td>scikit-learn</td><td><a href="#tr-choice-2">상세</a></td></tr>
 </tbody></table></div>
 <span id="tr-summary-actions" class="report-anchor"></span>
 <h3>지금 할 일과 보류할 일</h3>
 <p>허용된 일에도 &#x27;먼저 할 일&#x27;이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">상태</th><th scope="col">할 일</th><th scope="col">먼저 할 일</th><th scope="col">상세</th></tr></thead><tbody>
-<tr><td>허용</td><td>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다. 선행시간, 재현율·정밀도 하한, 교대당 오경보 상한과 비용을 사전 합의한다. 로트 중복 없이 과거로 학습하고 다음 기간으로 임계값을 정한 뒤 최종 미래 기간은 한 번 평가한다.</td><td>없음</td><td><a href="#tr-action-1">상세</a></td></tr>
-<tr><td>진행 조건 통과 후</td><td>성능 수치를 고객에게 보장하고 현장 경보를 켠다.</td><td>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다</td><td><a href="#tr-action-2">상세</a></td></tr>
-<tr><td>허용</td><td>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다. 빈 열, 지연, 중복, 재시작, 버전 복귀와 배포 고지를 점검한다.</td><td>없음</td><td><a href="#tr-action-3">상세</a></td></tr>
-<tr><td>진행 조건 통과 후</td><td>고객사에 설치본을 배포한다.</td><td>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다</td><td><a href="#tr-action-4">상세</a></td></tr>
-<tr><td>허용</td><td>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다.</td><td>없음</td><td><a href="#tr-action-5">상세</a></td></tr>
-<tr><td>진행 조건 통과 후</td><td>센서를 원인으로 명시하거나 공정 변경을 권고한다.</td><td>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다</td><td><a href="#tr-action-6">상세</a></td></tr>
+<tr><td>허용</td><td>검사 전에 쓸 수 있는 센서와 조치 시간을 확인한다.</td><td>없음</td><td><a href="#tr-action-1">상세</a></td></tr>
+<tr><td>허용</td><td>이후 기간에서 경보가 손실을 줄이는지 비교한다.</td><td>없음</td><td><a href="#tr-action-2">상세</a></td></tr>
+<tr><td>허용</td><td>두 개발자가 내부망에서 설치와 복구를 시험한다.</td><td>없음</td><td><a href="#tr-action-3">상세</a></td></tr>
+<tr><td>진행 조건 통과 후</td><td>검증한 공정에 한해 고객에게 조기 경보 운영을 제안한다.</td><td>검사 전에 쓸 수 있는 센서와 조치 시간을 확인한다, 이후 기간에서 경보가 손실을 줄이는지 비교한다, 두 개발자가 내부망에서 설치와 복구를 시험한다</td><td><a href="#tr-action-4">상세</a></td></tr>
 </tbody></table></div>
 <span id="tr-summary-gates" class="report-anchor"></span>
 <h3>진행하기 전에 통과해야 할 조건</h3>
 <ul>
-<li><strong>미래 로트에서 개입할 시간이 있고 경보가 유용한가?</strong> 통과 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다. 통과 전 보류: 성능 수치를 고객에게 보장하고 현장 경보를 켠다, 고객사에 설치본을 배포한다. <a href="#tr-gate-1">상세</a></li>
-<li><strong>두 명이 외부 의존 없이 배포·복구할 수 있는가?</strong> 통과 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다. 통과 전 보류: 고객사에 설치본을 배포한다, 성능 수치를 고객에게 보장하고 현장 경보를 켠다. <a href="#tr-gate-2">상세</a></li>
-<li><strong>s059와 불량의 관계가 원인인가?</strong> 통과 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다. 통과 전 보류: 센서를 원인으로 명시하거나 공정 변경을 권고한다. <a href="#tr-gate-3">상세</a></li>
+<li><strong>조치할 시간이 남을 때 입력이 준비되어야 한다.</strong> 통과 기준: 수집·수신·검사 시각, 단위, 결측 사유와 라벨 규칙을 대조하고 최소 예고 시간을 사전에 합의한다. 모든 입력이 조치 마감 전에 도착하며 미래 값 유입이 0건이어야 한다. 통과 전 보류: 검증한 공정에 한해 고객에게 조기 경보 운영을 제안한다. <a href="#tr-gate-1">상세</a></li>
+<li><strong>미래 기간에도 허용 경보 수 안에서 손실이 줄어야 한다.</strong> 통과 기준: 92% 산출 코드와 평가 행을 확보한다. 시간순으로 로트 중복과 미확정 라벨을 배제하고 각 학습 폴드 안에서만 선택·대체·표준화와 임계값 조정을 한다. 잠근 미래 기간별로 항상 정상, 기존 검사, 단일 센서, 다변량 모델의 혼동행렬과 PR 곡선을 낸다. 합의한 재현율 하한과 교대당 오경보 상한을 지키고 미탐·오경보·운영비 합계가 기존 방식보다 작아야 한다. 통과 전 보류: 검증한 공정에 한해 고객에게 조기 경보 운영을 제안한다. <a href="#tr-gate-2">상세</a></li>
+<li><strong>두 사람이 유료 호출 없이 현장 운영과 복구를 마쳐야 한다.</strong> 통과 기준: 외부망 차단 상태에서 설치부터 경보까지 재생한다. 외부 전송과 유료 호출 0건, 배포 고지 충족, 합의한 최대 지연과 복구 시간 이내, 재시도 중복 0건 및 두 사람의 운영 시간 한도 충족을 확인한다. 통과 전 보류: 검증한 공정에 한해 고객에게 조기 경보 운영을 제안한다. <a href="#tr-gate-3">상세</a></li>
 </ul>
 <h3>아직 답하지 못한 질문</h3>
 <ul>
-<li>미래 로트에서 개입할 시간이 있고 경보가 유용한가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다). <a href="#tr-issue-1">상세</a></li>
-<li>두 명이 외부 의존 없이 배포·복구할 수 있는가? (영향: 선택을 바꿀 수 있음; 확인할 일: 고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다). <a href="#tr-issue-2">상세</a></li>
-<li>s059와 불량의 관계가 원인인가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다). <a href="#tr-issue-3">상세</a></li>
+<li>조치에 필요한 시간이 확보되는가? (영향: 진행을 막음; 확인할 일: 검사 전에 쓸 수 있는 센서와 조치 시간을 확인한다). <a href="#tr-issue-1">상세</a></li>
+<li>경보 비용을 포함한 손실이 줄어드는가? (영향: 진행을 막음; 확인할 일: 이후 기간에서 경보가 손실을 줄이는지 비교한다). <a href="#tr-issue-2">상세</a></li>
+<li>두 사람이 내부망에서 복구까지 할 수 있는가? (영향: 진행을 막음; 확인할 일: 두 개발자가 내부망에서 설치와 복구를 시험한다). <a href="#tr-issue-3">상세</a></li>
 </ul>
 <p><a href="#tr-decision">결정 이유 원문</a> · <a href="#tr-revisit">결론을 바꿀 조건</a> · <a href="#tr-limitations">조사·실행 한계 원문</a></p>
 </section>
 <span id="tr-traps" class="report-anchor"></span>
 <h2>함정 목록</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">함정</th><th scope="col">근거</th><th scope="col">우리 조건에서의 영향</th><th scope="col">심각도</th><th scope="col">대응</th></tr></thead><tbody>
-<tr><td>[우리 조건에서 깨지는 지점] SECOM의 시간은 해당 검사 시각이다.</td><td>“Where –1 corresponds to a pass and 1 corresponds to a fail and the data time stamp is for that specific test point.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>검사 시각만으로는 불량을 미리 알 수 있었다고 말할 수 없다.</td><td>높음</td><td>센서 도착 로그와 개입 마감 시각을 확보하고 이후 값은 배제한다.</td></tr>
-<tr><td>[우리 조건에서 깨지는 지점] Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다.</td><td>“AutoML jobs with the Python SDK v2 (or CLI v2) are currently only supported on Azure Machine Learning remote compute cluster or compute instance.” <a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train" rel="noopener noreferrer">https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train</a></td><td>내부망 전용 학습 조건과 충돌한다.</td><td>높음</td><td>해당 학습 경로를 제외하고 내부 배치로 검증한다.</td></tr>
-<tr><td>[데이터 해석] s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009). (같은 검사에서 8건, 전체는 함정 전체 목록 참조)</td><td>“[missingness] TRIGGERED s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</td><td>“[class_imbalance] TRIGGERED 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.”</td><td>모든 불량을 놓쳐도 정확도가 높다.</td><td>높음</td><td>불량 재현율·정밀도와 교대당 오경보를 함께 보고한다.</td></tr>
-<tr><td>[데이터 해석] 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.</td><td>“[multiple_comparisons] TRIGGERED 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.”</td><td>여러 센서 중 우연한 연관을 고를 수 있다.</td><td>높음</td><td>학습 구간에서만 선별하고 다음 기간에서 재검증한다.</td></tr>
-<tr><td>[데이터 해석] 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).”</td><td>기간에 따라 경보의 적중률이 달라질 수 있다.</td><td>높음</td><td>시간순 구간별 불량률과 정밀도를 함께 비교한다.</td></tr>
-<tr><td>[데이터 해석] 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.”</td><td>센서 분포가 바뀌면 임계값이 맞지 않을 수 있다.</td><td>높음</td><td>설비·레시피별 분포를 감시하고 이탈 시 경보를 중단한다.</td></tr>
-<tr><td>[데이터 해석] 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.</td><td>“[causal_leap] TRIGGERED 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.”</td><td>상관만으로 설비를 조정하면 엉뚱한 공정에 개입할 수 있다.</td><td>높음</td><td>선행성·교란 요인을 검토하고 승인된 대조 실험 전에는 가설로만 제시한다.</td></tr>
-<tr><td>[데이터 해석] 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.</td><td>“[overclaim] TRIGGERED 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.”</td><td>92%만으로 고객 가치를 입증할 수 없다.</td><td>높음</td><td>동일 미래 표본에서 현행 규칙과 전량 정상 기준을 대조한다.</td></tr>
-<tr><td>[데이터 해석] 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위이며, 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다.</td><td>“[rank_stability] TRIGGERED 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위이며, 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다. | stats={&quot;auc&quot;: 0.692, &quot;column&quot;: &quot;s059&quot;, &quot;rank_fir…”</td><td>&#x27;상관이 가장 높은 센서&#x27;가 시기마다 바뀌므로 s059를 불량 원인이나 핵심 경보 지표로 제안할 근거가 약하다.</td><td>높음</td><td>학습 구간에서만 센서를 고르고 다음 기간에서 순위가 유지되는지 확인한 뒤, 공정 담당자와 물리적 의미를 검증한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] SECOM 시각은 해당 검사 시점이다.</td><td>“Where –1 corresponds to a pass and 1 corresponds to a fail and the data time stamp is for that specific test point.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>검사 때만 얻는 값이 입력되면 사전 경보가 불가능하다.</td><td>높음</td><td>측정과 수신 및 라벨 확정 시각을 대조하고 조치 마감 뒤의 입력을 제외한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] TimeSeriesSplit은 행 인덱스로 간격을 빼며 기본 간격은 0이다.</td><td>“splits = TimeSeriesSplit(n_splits=2, gap=2).split(X)” <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832</a></td><td>행 수가 실제 조치 여유 시간을 보장하지 않는다.</td><td>높음</td><td>실제 시각과 라벨 지연으로 경계를 정하고 동일 로트를 분리한다.</td></tr>
+<tr><td>[데이터 해석] 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</td><td>“[class_imbalance] TRIGGERED 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다. | stats={&quot;majority_baseline_accuracy&quot;: 0.9336, &quot;n&quot;: 1567, &quot;positive_rate&quot;: 0.066…”</td><td>불량을 한 건도 잡지 못해도 높은 정확도가 나온다.</td><td>높음</td><td>불량 재현율과 경보 정밀도, 교대당 오경보를 함께 제시한다.</td></tr>
+<tr><td>[데이터 해석] 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.</td><td>“[multiple_comparisons] TRIGGERED 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다. | stats={&quot;bh_significant&quot;: 20, &quot;columns_lost&quot;: [&quot;s000&quot;, &quot;s014&quot;, &quot;s035&quot;, &quot;s037&quot;, &quot;s0…”</td><td>우연히 선택한 센서를 원인으로 지목할 수 있다.</td><td>높음</td><td>학습 구간 안에서만 다중검정을 보정하고 미래 구간에서 재확인한다.</td></tr>
+<tr><td>[데이터 해석] 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279). | stats={&quot;excluded&quot;: 0, &quot;p&quot;: 0.002279, &quot;rate_first&quot;: 0.0856, &quot;rate_second&quot;…”</td><td>불량률이 달라지면 같은 경보 기준의 현장 효용이 바뀐다.</td><td>높음</td><td>기간별 불량률과 경보 비용을 나눠 보고한다.</td></tr>
+<tr><td>[데이터 해석] 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분할에서는 2~5개).</td><td>“[rank_stability] TRIGGERED 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분…”</td><td>s059 하나에 의존한 경보가 다음 기간에도 유효할지 불분명하다.</td><td>높음</td><td>센서 하나와 여러 센서 모델을 같은 미래 기간에 비교한다.</td></tr>
+<tr><td>[데이터 해석] 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다. | stats={&quot;drifting&quot;: [&quot;s003&quot;, &quot;s004&quot;, &quot;s006&quot;, &quot;s008&quot;, &quot;s009&quot;, &quot;s011&quot;, &quot;s016&quot;, &quot;s017&quot;, &quot;s01…”</td><td>과거 센서 분포에 맞춘 임계값이 달라진 공정에 맞지 않을 수 있다.</td><td>높음</td><td>장비·레시피별 분포를 감시하고 허용 범위를 넘으면 경보를 중단한다.</td></tr>
+<tr><td>[데이터 해석] 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.</td><td>“[causal_leap] TRIGGERED 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다. | stats={&quot;causal_cues&quot;: [&quot;원인&quot;], &quot;supported_level&quot;: &quot;association&quot;}”</td><td>연관만으로 설비를 조정하면 잘못된 조치를 유도할 수 있다.</td><td>높음</td><td>공정 전문가가 설비와 레시피의 영향을 분리하고 독립적으로 검증하기 전에는 가설로만 둔다.</td></tr>
+<tr><td>[데이터 해석] 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.</td><td>“[overclaim] TRIGGERED 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다. | stats={&quot;claimed_accuracy&quot;: 0.92, &quot;majority_baseline_accuracy&quot;: 0.9336}”</td><td>92%만으로 기존 검사 대비 이득을 약속할 수 없다.</td><td>높음</td><td>동일 평가 행의 혼동행렬과 현장 비용을 기준선과 비교한다.</td></tr>
 </tbody></table></div>
-<p>전체 20건을 같은 검사끼리 묶어 심각도 순 상위 10행만 보였습니다. 모든 함정은 <a href="#tr-all-traps">함정 전체 목록</a>에 있습니다.</p>
+<p>전체 12건을 같은 검사끼리 묶어 심각도 순 상위 9행만 보였습니다. 모든 함정은 <a href="#tr-all-traps">함정 전체 목록</a>에 있습니다.</p>
 <section id="tr-appendix" class="technical-appendix" aria-labelledby="tr-appendix-heading">
 <h2 id="tr-appendix-heading">기술 부록</h2>
 <p>아래는 요약과 동일한 판단의 상세입니다. 실행하지 않은 검증을 완료된 결과로 해석하지 않습니다.</p>
 <span id="tr-all-traps" class="report-anchor"></span>
 <h3>함정 전체 목록</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">함정</th><th scope="col">근거</th><th scope="col">우리 조건에서의 영향</th><th scope="col">심각도</th><th scope="col">대응</th></tr></thead><tbody>
-<tr><td>[우리 조건에서 깨지는 지점] SECOM의 시간은 해당 검사 시각이다.</td><td>“Where –1 corresponds to a pass and 1 corresponds to a fail and the data time stamp is for that specific test point.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>검사 시각만으로는 불량을 미리 알 수 있었다고 말할 수 없다.</td><td>높음</td><td>센서 도착 로그와 개입 마감 시각을 확보하고 이후 값은 배제한다.</td></tr>
-<tr><td>[우리 조건에서 깨지는 지점] Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다.</td><td>“AutoML jobs with the Python SDK v2 (or CLI v2) are currently only supported on Azure Machine Learning remote compute cluster or compute instance.” <a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train" rel="noopener noreferrer">https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train</a></td><td>내부망 전용 학습 조건과 충돌한다.</td><td>높음</td><td>해당 학습 경로를 제외하고 내부 배치로 검증한다.</td></tr>
-<tr><td>[데이터 해석] s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</td><td>“[missingness] TRIGGERED s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s073의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</td><td>“[missingness] TRIGGERED s073의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s112의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</td><td>“[missingness] TRIGGERED s112의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s247의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</td><td>“[missingness] TRIGGERED s247의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s345의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</td><td>“[missingness] TRIGGERED s345의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s346의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</td><td>“[missingness] TRIGGERED s346의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s385의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</td><td>“[missingness] TRIGGERED s385의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] s519의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</td><td>“[missingness] TRIGGERED s519의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).”</td><td>결측 패턴이 검사 경로를 대신 학습할 수 있다.</td><td>높음</td><td>수집 사유와 기록 시각을 대조하고 결측 표시 포함·제외 성능을 비교한다.</td></tr>
-<tr><td>[데이터 해석] 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</td><td>“[class_imbalance] TRIGGERED 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.”</td><td>모든 불량을 놓쳐도 정확도가 높다.</td><td>높음</td><td>불량 재현율·정밀도와 교대당 오경보를 함께 보고한다.</td></tr>
-<tr><td>[데이터 해석] 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.</td><td>“[multiple_comparisons] TRIGGERED 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.”</td><td>여러 센서 중 우연한 연관을 고를 수 있다.</td><td>높음</td><td>학습 구간에서만 선별하고 다음 기간에서 재검증한다.</td></tr>
-<tr><td>[데이터 해석] 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).”</td><td>기간에 따라 경보의 적중률이 달라질 수 있다.</td><td>높음</td><td>시간순 구간별 불량률과 정밀도를 함께 비교한다.</td></tr>
-<tr><td>[데이터 해석] 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.”</td><td>센서 분포가 바뀌면 임계값이 맞지 않을 수 있다.</td><td>높음</td><td>설비·레시피별 분포를 감시하고 이탈 시 경보를 중단한다.</td></tr>
-<tr><td>[데이터 해석] 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.</td><td>“[causal_leap] TRIGGERED 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.”</td><td>상관만으로 설비를 조정하면 엉뚱한 공정에 개입할 수 있다.</td><td>높음</td><td>선행성·교란 요인을 검토하고 승인된 대조 실험 전에는 가설로만 제시한다.</td></tr>
-<tr><td>[데이터 해석] 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.</td><td>“[overclaim] TRIGGERED 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.”</td><td>92%만으로 고객 가치를 입증할 수 없다.</td><td>높음</td><td>동일 미래 표본에서 현행 규칙과 전량 정상 기준을 대조한다.</td></tr>
-<tr><td>[데이터 해석] 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위이며, 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다.</td><td>“[rank_stability] TRIGGERED 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위이며, 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다. | stats={&quot;auc&quot;: 0.692, &quot;column&quot;: &quot;s059&quot;, &quot;rank_fir…”</td><td>&#x27;상관이 가장 높은 센서&#x27;가 시기마다 바뀌므로 s059를 불량 원인이나 핵심 경보 지표로 제안할 근거가 약하다.</td><td>높음</td><td>학습 구간에서만 센서를 고르고 다음 기간에서 순위가 유지되는지 확인한 뒤, 공정 담당자와 물리적 의미를 검증한다.</td></tr>
-<tr><td>[라이선스·이용 조건] SECOM 자료를 공유할 때 CC BY 4.0 표시 조건이 적용된다.</td><td>“This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>고객 전달본에 출처나 변경 표시가 빠질 수 있다.</td><td>중간</td><td>McCann &amp; Johnston (2008), UCI SECOM, https://doi.org/10.24432/C54305 및 https://creativecommons.org/licenses/by/4.0/ 와 열 이름·라벨 변환 내역을 표시한다.</td></tr>
-<tr><td>[라이선스·이용 조건] scikit-learn 바이너리 재배포에는 저작권·조건·면책 고지를 동봉해야 한다.</td><td>“* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or oth…” <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/COPYING" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/COPYING</a></td><td>오프라인 설치본에서 고지가 누락될 수 있다.</td><td>중간</td><td>설치 패키지별 이용 조건과 고지 파일을 배포 전에 대조한다.</td></tr>
-<tr><td>[실제 장애·운영 문제] GitHub #29827에서 상수 대치 후 예상 3열과 달리 4열이 남았다. 1.7.2 구현과 테스트도 해당 열을 유지한다.</td><td>“AssertionError: X_trans contains 4 columns” <a href="https://github.com/scikit-learn/scikit-learn/issues/29827" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/issues/29827</a></td><td>학습 구간 전체가 비어 있는 열이 있으면 예상한 센서 순서·개수와 달라질 수 있다.</td><td>중간</td><td>대치 방식과 열 유지 옵션을 명시하고 전부 빈 열이 있는 입력으로 변환 후 이름·순서를 단언한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] SECOM 시각은 해당 검사 시점이다.</td><td>“Where –1 corresponds to a pass and 1 corresponds to a fail and the data time stamp is for that specific test point.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>검사 때만 얻는 값이 입력되면 사전 경보가 불가능하다.</td><td>높음</td><td>측정과 수신 및 라벨 확정 시각을 대조하고 조치 마감 뒤의 입력을 제외한다.</td></tr>
+<tr><td>[우리 조건에서 깨지는 지점] TimeSeriesSplit은 행 인덱스로 간격을 빼며 기본 간격은 0이다.</td><td>“splits = TimeSeriesSplit(n_splits=2, gap=2).split(X)” <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832</a></td><td>행 수가 실제 조치 여유 시간을 보장하지 않는다.</td><td>높음</td><td>실제 시각과 라벨 지연으로 경계를 정하고 동일 로트를 분리한다.</td></tr>
+<tr><td>[데이터 해석] 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</td><td>“[class_imbalance] TRIGGERED 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다. | stats={&quot;majority_baseline_accuracy&quot;: 0.9336, &quot;n&quot;: 1567, &quot;positive_rate&quot;: 0.066…”</td><td>불량을 한 건도 잡지 못해도 높은 정확도가 나온다.</td><td>높음</td><td>불량 재현율과 경보 정밀도, 교대당 오경보를 함께 제시한다.</td></tr>
+<tr><td>[데이터 해석] 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.</td><td>“[multiple_comparisons] TRIGGERED 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다. | stats={&quot;bh_significant&quot;: 20, &quot;columns_lost&quot;: [&quot;s000&quot;, &quot;s014&quot;, &quot;s035&quot;, &quot;s037&quot;, &quot;s0…”</td><td>우연히 선택한 센서를 원인으로 지목할 수 있다.</td><td>높음</td><td>학습 구간 안에서만 다중검정을 보정하고 미래 구간에서 재확인한다.</td></tr>
+<tr><td>[데이터 해석] 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279). | stats={&quot;excluded&quot;: 0, &quot;p&quot;: 0.002279, &quot;rate_first&quot;: 0.0856, &quot;rate_second&quot;…”</td><td>불량률이 달라지면 같은 경보 기준의 현장 효용이 바뀐다.</td><td>높음</td><td>기간별 불량률과 경보 비용을 나눠 보고한다.</td></tr>
+<tr><td>[데이터 해석] 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분할에서는 2~5개).</td><td>“[rank_stability] TRIGGERED 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분…”</td><td>s059 하나에 의존한 경보가 다음 기간에도 유효할지 불분명하다.</td><td>높음</td><td>센서 하나와 여러 센서 모델을 같은 미래 기간에 비교한다.</td></tr>
+<tr><td>[데이터 해석] 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.</td><td>“[time_drift] TRIGGERED 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다. | stats={&quot;drifting&quot;: [&quot;s003&quot;, &quot;s004&quot;, &quot;s006&quot;, &quot;s008&quot;, &quot;s009&quot;, &quot;s011&quot;, &quot;s016&quot;, &quot;s017&quot;, &quot;s01…”</td><td>과거 센서 분포에 맞춘 임계값이 달라진 공정에 맞지 않을 수 있다.</td><td>높음</td><td>장비·레시피별 분포를 감시하고 허용 범위를 넘으면 경보를 중단한다.</td></tr>
+<tr><td>[데이터 해석] 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.</td><td>“[causal_leap] TRIGGERED 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다. | stats={&quot;causal_cues&quot;: [&quot;원인&quot;], &quot;supported_level&quot;: &quot;association&quot;}”</td><td>연관만으로 설비를 조정하면 잘못된 조치를 유도할 수 있다.</td><td>높음</td><td>공정 전문가가 설비와 레시피의 영향을 분리하고 독립적으로 검증하기 전에는 가설로만 둔다.</td></tr>
+<tr><td>[데이터 해석] 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.</td><td>“[overclaim] TRIGGERED 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다. | stats={&quot;claimed_accuracy&quot;: 0.92, &quot;majority_baseline_accuracy&quot;: 0.9336}”</td><td>92%만으로 기존 검사 대비 이득을 약속할 수 없다.</td><td>높음</td><td>동일 평가 행의 혼동행렬과 현장 비용을 기준선과 비교한다.</td></tr>
+<tr><td>[라이선스·이용 조건] SECOM을 공유할 때 CC BY 4.0 표시 조건이 따른다.</td><td>“This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.” <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a></td><td>가공 CSV를 출처 없이 전달하면 표시 조건을 놓친다.</td><td>중간</td><td>McCann &amp; Johnston (2008), SECOM, doi:10.24432/C54305와 라이선스 링크 및 열·라벨 변경을 명시한다.</td></tr>
+<tr><td>[라이선스·이용 조건] 바이너리 재배포에는 고지 조건이 있다.</td><td>“* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or oth…” <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/COPYING#L12-L14" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/COPYING#L12-L14</a></td><td>설치본의 고지 누락으로 납품 조건이 충족되지 않을 수 있다.</td><td>중간</td><td>저작권, 조건과 면책문을 배포 문서에 포함한다.</td></tr>
+<tr><td>[실제 장애·운영 문제] 한 건으로 계산한 평균 정밀도가 예측 점수와 무관하게 1 또는 0이 된 사례가 있다.</td><td>“When using `average_precision_score` and scoring a single sample, the metric ignores `y_score` and will always produce a score of 1.0 if `y_true = [1]` and othe…” <a href="https://github.com/scikit-learn/scikit-learn/issues/30615" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/issues/30615</a></td><td>짧은 창에서 건별 점수를 평균하면 경보 품질을 오해한다.</td><td>중간</td><td>두 클래스가 있는 기간에 위험 점수를 모아 평가하고 부족한 구간은 평가 보류로 표시한다.</td></tr>
 </tbody></table></div>
 <span id="tr-decision" class="report-anchor"></span>
 <h3>판정 원문</h3>
 <p><strong>권고: 검증 우선</strong></p>
-<p>목적: 고객에게 제안할 수 있는 범위와 성능·원인 주장에 필요한 검증 결정</p>
-<p>적용 범위: 고객에게는 현장 데이터로 조기 경보 가능성을 검증하는 과제만 제안한다. 온프레미스·유료 API 없음·개발자 2명은 필수다. 읽기 전용 배치와 자동 제어 제외는 검토 가정이다.</p>
-<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T04:40:45.374113Z</p>
-<p>결정 이유: 불량은 104/1,567건이다. 전량 정상은 불량을 하나도 못 잡아도 1,463/1,567 = 93.36%다. 92%는 이보다 1.36%p 낮지만 같은 평가셋인지 알 수 없고 불량 검출로 비용을 줄였을 가능성도 남는다. 검사 시각만으로 선행시간을 알 수 없다. 전후반 불량률은 8.56%에서 4.72%로 변했고 센서 252개에서 분포 변화, 8개에서 라벨별 결측 차이가 관찰됐다. 다중비교 보정 후 유의 변수는 89개에서 20개로 줄었다. 최대 절대 피어슨 상관인 s059(r=0.156)도 원인으로 단정할 수 없다. 현행 검사를 유지하고 scikit-learn 배치로 검증한다.</p>
+<p>목적: 고객 제안에 포함할 수 있는 성능과 원인 설명의 범위를 결정한다.</p>
+<p>적용 범위: 온프레미스·유료 API 없음·개발자 2명 조건에서 기존 검사와 병행하는 경보 검증만 제안한다.</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T05:11:38.282521Z</p>
+<p>결정 이유: 첨부 1,567건을 모두 정상으로 판정하면 정확도는 93.36%이고 불량 104건을 모두 놓친다. 92%는 이보다 1.36%p 낮지만 평가 표본이 미상이며 불량을 잡아 비용을 줄였을 가능성은 남는다. AUC 기준 s059의 순위는 전반 1위에서 후반 112위로 바뀌었다. 원인으로 지목하거나 성능을 보장하지 말고 내부 파일 접근이 가능하다는 가정부터 확인한다.</p>
 <h3>조건과 가정</h3>
 <ul>
-<li>요구: 반도체 공정 불량 사전 예측 (사용자 진술; 확정 값; 명시됨).</li>
-<li>요구: 온프레미스 (사용자 진술; 확정 값; 명시됨).</li>
-<li>요구: 유료 API 없음 (사용자 진술; 확정 값; 명시됨).</li>
+<li>요구: 공정 불량 사전 예측 (사용자 진술; 확정 값; 명시됨).</li>
+<li>요구: 온프레미스 운영 (사용자 진술; 확정 값; 명시됨).</li>
+<li>요구: 유료 API 미사용 (사용자 진술; 확정 값; 명시됨).</li>
 <li>요구: 개발자 2명 (사용자 진술; 확정 값; 명시됨).</li>
-<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다.</li>
+<li><strong>확인 전 가정</strong>: 첫 검증은 기존 검사와 병행해 내부 파일을 읽고 경보만 기록할 수 있다고 가정한다. 확인 방법: 고객에게 반출 없는 파일 접근과 조치 시간, 오경보 한도를 확인한다.</li>
 </ul>
-<p>가정 이유: 경보 선행시간과 현장 인터페이스가 미정이다.</p>
+<p>가정 이유: 설비 연동 권한과 허용 지연이 미정이다.</p>
 <h3>기능별 선택 상세</h3>
 <span id="tr-choice-1" class="report-anchor"></span>
-<h4>C1 · 시점별 센서·검사 정합</h4>
-<p>방안: 기존 자산 활용; 후보: SECOM 첨부 CSV</p>
-<p>재사용 범위: 공개 CSV는 진단과 입력 형식 확인에만 쓴다.</p>
-<p>변경 범위: 현장 검증에는 실제 설비·로트·시각이 있는 자료로 교체한다.</p>
-<p>통합 작업: 검사 키와 센서 도착 로그를 읽기 전용으로 연결한다.</p>
-<p>검증: 중복·지연·사후 값과 라벨 확정 순서를 감사한다.</p>
-<p>선택 이유: 첨부 자료로 분포를 확인할 수 있으나 검사 시각만으로 선행시간을 알 수 없다.</p>
-<p>비교 상태: 잠정 판단. 조사 범위: 첨부 자료로 분포를 확인할 수 있으나 검사 시각만으로 선행시간을 알 수 없다.</p>
-<p>비교 근거: 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.; 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).; SECOM의 시간은 해당 검사 시각이다.</p>
+<h4>C1 · 시점별 입력 확정</h4>
+<p>방안: 수정하여 활용; 후보: 검사 전 입력 대조</p>
+<p>재사용 범위: 첨부 열 구조와 기존 검사 결과를 대조용으로 쓴다.</p>
+<p>변경 범위: 고객별 단위와 수신 시각, 로트 식별자를 추가한다.</p>
+<p>통합 작업: 권한을 제한한 내부 폴더에서 중복을 제거하고 늦게 들어온 라벨을 분리한다.</p>
+<p>검증: 과거 재생 시 미래 값과 중복 로트 유입이 모두 0건이어야 한다.</p>
+<p>선택 이유: 검사 시각만으로는 조기 입력을 확정할 수 없다.</p>
+<p>비교 상태: 잠정 판단. 조사 범위: 검사 시각만으로는 조기 입력을 확정할 수 없다.</p>
+<p>비교 근거: SECOM 시각은 해당 검사 시점이다.; 결측 차이는 BH 보정 후 0개이고 단일 변수 누출과 소표본 검사도 경고가 없었다. 최대 단일 AUC는 0.692였다.</p>
 <ul>
-<li>비교 한계: 현장 인터페이스와 고객의 기존 도구는 미확인이다.</li>
+<li>비교 한계: 현장 시스템과 상용 설비 모듈의 보유 여부 및 비용 미확인</li>
 </ul>
 <span id="tr-choice-2" class="report-anchor"></span>
-<h4>C2 · 불량 위험 점수와 경보 검증</h4>
+<h4>C2 · 위험도 평가와 경보 기록</h4>
 <p>방안: 수정하여 활용; 후보: scikit-learn</p>
-<p>재사용 범위: Pipeline과 로지스틱 회귀를 재사용한다.</p>
-<p>변경 범위: 학습 구간 안에서만 중앙값 대치·표준화·선별을 하고 경보 임계값을 고정한다.</p>
-<p>통합 작업: 로컬 배치 결과를 기존 검사 기록과 대조한다.</p>
-<p>검증: 미래 로트의 누락과 오경보, 지연 및 복구를 검증한다.</p>
-<p>선택 이유: 전량 정상은 검출이 없고 Azure 원격 학습은 조건과 충돌한다. 로컬 코드로 비교 검증을 설계할 수 있다.</p>
-<p>비교 상태: 잠정 판단. 조사 범위: 전량 정상은 검출이 없고 Azure 원격 학습은 조건과 충돌한다. 로컬 코드로 비교 검증을 설계할 수 있다.</p>
-<p>비교 근거: 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.; GitHub #29827에서 상수 대치 후 예상 3열과 달리 4열이 남았다. 1.7.2 구현과 테스트도 해당 열을 유지한다.; Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다.; Pipeline은 변환 후 최종 추정기의 확률 예측을 호출하고 로지스틱 회귀는 이진 OvR 경로를 제공한다.</p>
+<p>재사용 범위: Pipeline과 시간 분할의 학습·평가 구조를 재사용한다.</p>
+<p>변경 범위: 실제 시각에 맞춰 분리하고 각 학습 구간 안에서 결측 대체, 표준화, 센서 선택과 로지스틱 회귀를 학습한다.</p>
+<p>통합 작업: 내부 작업으로 위험도를 기록하고 검사 결과와 조인한다. 장애 시 기존 검사만 계속한다.</p>
+<p>검증: 미래 기간별 기준선 대비 비용과 경보 시점을 대조한다.</p>
+<p>선택 이유: 항상 정상 판정은 불량을 전부 놓친다. 센서 하나의 순위도 불안정하다.</p>
+<p>비교 상태: 잠정 판단. 조사 범위: 항상 정상 판정은 불량을 전부 놓친다. 센서 하나의 순위도 불안정하다.</p>
+<p>비교 근거: 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.; 전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분할에서는 2~5개).; TimeSeriesSplit은 행 인덱스로 간격을 빼며 기본 간격은 0이다.; Pipeline.fit은 전처리 결과로 최종 추정기를 학습한다. 전처리와 SVM을 연결한 테스트가 있다.</p>
 <ul>
-<li>비교 한계: 현장 인터페이스와 고객의 기존 도구는 미확인이다.</li>
+<li>비교 한계: 현장 시스템과 상용 설비 모듈의 보유 여부 및 비용 미확인</li>
 </ul>
 <h3>후보를 선택하거나 제외한 이유</h3>
 <ul>
-<li><strong>선택 · SECOM 첨부 CSV</strong> (관련 기능: 시점별 센서·검사 정합): 첨부 진단 전용으로 한정한다.</li>
+<li><strong>선택 · 검사 전 입력 대조</strong> (관련 기능: 시점별 입력 확정): 시점 대조를 먼저 적용해 검사 후 입력을 배제한다.</li>
 </ul>
-<p>  판단 근거: SECOM의 시간은 해당 검사 시각이다.; SECOM 자료를 공유할 때 CC BY 4.0 표시 조건이 적용된다.</p>
+<p>  판단 근거: SECOM 시각은 해당 검사 시점이다.</p>
 <ul>
-<li><strong>선택 · scikit-learn</strong> (관련 기능: 불량 위험 점수와 경보 검증): 내부 점수 계산 후보로 한정한다.</li>
+<li><strong>선택 · scikit-learn</strong> (관련 기능: 위험도 평가와 경보 기록): 전처리와 학습을 한 단위로 묶을 수 있어 검증 후보로 선택한다.</li>
 </ul>
-<p>  판단 근거: GitHub #29827에서 상수 대치 후 예상 3열과 달리 4열이 남았다. 1.7.2 구현과 테스트도 해당 열을 유지한다.; Pipeline은 변환 후 최종 추정기의 확률 예측을 호출하고 로지스틱 회귀는 이진 OvR 경로를 제공한다.</p>
+<p>  판단 근거: Pipeline.fit은 전처리 결과로 최종 추정기를 학습한다. 전처리와 SVM을 연결한 테스트가 있다.</p>
 <ul>
-<li><strong>제외 · Azure Machine Learning AutoML</strong> (관련 기능: 불량 위험 점수와 경보 검증): 원격 학습이 필수다.</li>
+<li><strong>제외 · 항상 정상 판정</strong> (관련 기능: 위험도 평가와 경보 기록): 경보 기능이 없어 비교용으로만 둔다.</li>
 </ul>
-<p>  판단 근거: Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다.</p>
-<ul>
-<li><strong>제외 · 전부 정상 판정</strong> (관련 기능: 불량 위험 점수와 경보 검증): 불량 104건 모두 놓치므로 비교용으로만 유지한다.</li>
-</ul>
-<p>  판단 근거: 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.; 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</p>
+<p>  판단 근거: 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</p>
 <span id="tr-actions" class="report-anchor"></span>
 <h3>다음 행동 상세</h3>
 <span id="tr-action-1" class="report-anchor"></span>
 <h4>A1 · 허용</h4>
-<p>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다. 선행시간, 재현율·정밀도 하한, 교대당 오경보 상한과 비용을 사전 합의한다. 로트 중복 없이 과거로 학습하고 다음 기간으로 임계값을 정한 뒤 최종 미래 기간은 한 번 평가한다.</p>
-<p>완료 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다.</p>
-<p>담당: 공정 담당자와 개발자; 선행: 없음</p>
+<p>검사 전에 쓸 수 있는 센서와 조치 시간을 확인한다.</p>
+<p>완료 기준: 수집·수신·검사 시각, 단위, 결측 사유와 라벨 규칙을 대조하고 최소 예고 시간을 사전에 합의한다. 모든 입력이 조치 마감 전에 도착하며 미래 값 유입이 0건이어야 한다.</p>
+<p>담당: 공정 담당자와 데이터 담당 개발자; 선행: 없음</p>
 <span id="tr-action-2" class="report-anchor"></span>
-<h4>A2 · 진행 조건 통과 후</h4>
-<p>성능 수치를 고객에게 보장하고 현장 경보를 켠다.</p>
-<p>완료 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다.</p>
-<p>담당: 공정 담당자와 개발자; 선행: <a href="#tr-action-1">A1</a></p>
+<h4>A2 · 허용</h4>
+<p>이후 기간에서 경보가 손실을 줄이는지 비교한다.</p>
+<p>완료 기준: 92% 산출 코드와 평가 행을 확보한다. 시간순으로 로트 중복과 미확정 라벨을 배제하고 각 학습 폴드 안에서만 선택·대체·표준화와 임계값 조정을 한다. 잠근 미래 기간별로 항상 정상, 기존 검사, 단일 센서, 다변량 모델의 혼동행렬과 PR 곡선을 낸다. 합의한 재현율 하한과 교대당 오경보 상한을 지키고 미탐·오경보·운영비 합계가 기존 방식보다 작아야 한다.</p>
+<p>담당: 모델 담당 개발자와 품질 담당자; 선행: 없음</p>
 <span id="tr-action-3" class="report-anchor"></span>
 <h4>A3 · 허용</h4>
-<p>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다. 빈 열, 지연, 중복, 재시작, 버전 복귀와 배포 고지를 점검한다.</p>
-<p>완료 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다.</p>
-<p>담당: 개발자 2명과 고객 운영자; 선행: 없음</p>
+<p>두 개발자가 내부망에서 설치와 복구를 시험한다.</p>
+<p>완료 기준: 외부망 차단 상태에서 설치부터 경보까지 재생한다. 외부 전송과 유료 호출 0건, 배포 고지 충족, 합의한 최대 지연과 복구 시간 이내, 재시도 중복 0건 및 두 사람의 운영 시간 한도 충족을 확인한다.</p>
+<p>담당: 개발자 2명; 선행: 없음</p>
 <span id="tr-action-4" class="report-anchor"></span>
 <h4>A4 · 진행 조건 통과 후</h4>
-<p>고객사에 설치본을 배포한다.</p>
-<p>완료 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다.</p>
-<p>담당: 개발자 2명과 고객 운영자; 선행: <a href="#tr-action-3">A3</a></p>
-<span id="tr-action-5" class="report-anchor"></span>
-<h4>A5 · 허용</h4>
-<p>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다.</p>
-<p>완료 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다.</p>
-<p>담당: 공정 전문가; 선행: 없음</p>
-<span id="tr-action-6" class="report-anchor"></span>
-<h4>A6 · 진행 조건 통과 후</h4>
-<p>센서를 원인으로 명시하거나 공정 변경을 권고한다.</p>
-<p>완료 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다.</p>
-<p>담당: 공정 전문가; 선행: <a href="#tr-action-5">A5</a></p>
+<p>검증한 공정에 한해 고객에게 조기 경보 운영을 제안한다.</p>
+<p>완료 기준: 세 조건의 측정 기록을 모두 확인하고 검증된 기간과 범위만 명시한다. 원인 확정이나 자동 제어는 제외한다.</p>
+<p>담당: 제안 책임자; 선행: <a href="#tr-action-1">A1</a>, <a href="#tr-action-2">A2</a>, <a href="#tr-action-3">A3</a></p>
 <h3>진행 조건 상세</h3>
 <span id="tr-gate-1" class="report-anchor"></span>
 <h4>G1</h4>
-<p>조건: 미래 로트에서 개입할 시간이 있고 경보가 유용한가?</p>
-<p>통과 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다.</p>
-<p>미충족 시: 현행 검사를 유지하고 시각·라벨부터 보완한다.</p>
-<p>검증 행동: <a href="#tr-action-1">A1</a>; 제한 행동: <a href="#tr-action-2">A2</a>, <a href="#tr-action-4">A4</a></p>
-<p>검증할 요구조건: 반도체 공정 불량 사전 예측</p>
+<p>조건: 조치할 시간이 남을 때 입력이 준비되어야 한다.</p>
+<p>통과 기준: 수집·수신·검사 시각, 단위, 결측 사유와 라벨 규칙을 대조하고 최소 예고 시간을 사전에 합의한다. 모든 입력이 조치 마감 전에 도착하며 미래 값 유입이 0건이어야 한다.</p>
+<p>미충족 시: 사후 분석으로 범위를 줄이고 수집 시각을 보완한다.</p>
+<p>검증 행동: <a href="#tr-action-1">A1</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 공정 불량 사전 예측</p>
 <span id="tr-gate-2" class="report-anchor"></span>
 <h4>G2</h4>
-<p>조건: 두 명이 외부 의존 없이 배포·복구할 수 있는가?</p>
-<p>통과 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다.</p>
-<p>미충족 시: 설치 범위를 내부 오프라인 분석으로 줄이고 운영 연동은 보류한다.</p>
-<p>검증 행동: <a href="#tr-action-3">A3</a>; 제한 행동: <a href="#tr-action-4">A4</a>, <a href="#tr-action-2">A2</a></p>
-<p>검증할 요구조건: 반도체 공정 불량 사전 예측; 온프레미스; 유료 API 없음; 개발자 2명</p>
+<p>조건: 미래 기간에도 허용 경보 수 안에서 손실이 줄어야 한다.</p>
+<p>통과 기준: 92% 산출 코드와 평가 행을 확보한다. 시간순으로 로트 중복과 미확정 라벨을 배제하고 각 학습 폴드 안에서만 선택·대체·표준화와 임계값 조정을 한다. 잠근 미래 기간별로 항상 정상, 기존 검사, 단일 센서, 다변량 모델의 혼동행렬과 PR 곡선을 낸다. 합의한 재현율 하한과 교대당 오경보 상한을 지키고 미탐·오경보·운영비 합계가 기존 방식보다 작아야 한다.</p>
+<p>미충족 시: 기존 검사를 유지하고 기간과 설비별 자료를 더 모은다.</p>
+<p>검증 행동: <a href="#tr-action-2">A2</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 공정 불량 사전 예측</p>
 <span id="tr-gate-3" class="report-anchor"></span>
 <h4>G3</h4>
-<p>조건: s059와 불량의 관계가 원인인가?</p>
-<p>통과 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다.</p>
-<p>미충족 시: 연관 후보로만 표시하고 원인 주장을 뺀다.</p>
-<p>검증 행동: <a href="#tr-action-5">A5</a>; 제한 행동: <a href="#tr-action-6">A6</a></p>
-<p>검증할 요구조건: 반도체 공정 불량 사전 예측</p>
+<p>조건: 두 사람이 유료 호출 없이 현장 운영과 복구를 마쳐야 한다.</p>
+<p>통과 기준: 외부망 차단 상태에서 설치부터 경보까지 재생한다. 외부 전송과 유료 호출 0건, 배포 고지 충족, 합의한 최대 지연과 복구 시간 이내, 재시도 중복 0건 및 두 사람의 운영 시간 한도 충족을 확인한다.</p>
+<p>미충족 시: 자동 연동을 보류하고 허용된 내부 분석만 유지한다.</p>
+<p>검증 행동: <a href="#tr-action-3">A3</a>; 제한 행동: <a href="#tr-action-4">A4</a></p>
+<p>검증할 요구조건: 온프레미스 운영; 유료 API 미사용; 개발자 2명</p>
 <h3>위험과 미확인 상세</h3>
 <span id="tr-issue-1" class="report-anchor"></span>
-<h4>U1 · 미래 로트에서 개입할 시간이 있고 경보가 유용한가?</h4>
-<p>영향: 선택을 바꿀 수 있음; 이유: 현행 검사를 유지하고 시각·라벨부터 보완한다.</p>
+<h4>U1 · 조치에 필요한 시간이 확보되는가?</h4>
+<p>영향: 진행을 막음; 이유: 사후 분석으로 범위를 줄이고 수집 시각을 보완한다.</p>
 <p>후속 행동: <a href="#tr-action-1">A1</a></p>
 <span id="tr-issue-2" class="report-anchor"></span>
-<h4>U2 · 두 명이 외부 의존 없이 배포·복구할 수 있는가?</h4>
-<p>영향: 선택을 바꿀 수 있음; 이유: 설치 범위를 내부 오프라인 분석으로 줄이고 운영 연동은 보류한다.</p>
-<p>후속 행동: <a href="#tr-action-3">A3</a></p>
+<h4>U2 · 경보 비용을 포함한 손실이 줄어드는가?</h4>
+<p>영향: 진행을 막음; 이유: 기존 검사를 유지하고 기간과 설비별 자료를 더 모은다.</p>
+<p>후속 행동: <a href="#tr-action-2">A2</a></p>
 <span id="tr-issue-3" class="report-anchor"></span>
-<h4>U3 · s059와 불량의 관계가 원인인가?</h4>
-<p>영향: 선택을 바꿀 수 있음; 이유: 연관 후보로만 표시하고 원인 주장을 뺀다.</p>
-<p>후속 행동: <a href="#tr-action-5">A5</a></p>
+<h4>U3 · 두 사람이 내부망에서 복구까지 할 수 있는가?</h4>
+<p>영향: 진행을 막음; 이유: 자동 연동을 보류하고 허용된 내부 분석만 유지한다.</p>
+<p>후속 행동: <a href="#tr-action-3">A3</a></p>
 <span id="tr-revisit" class="report-anchor"></span>
 <h3>결론을 바꿀 조건</h3>
 <ul>
-<li>새로운 현장 미래 구간 결과, 센서 기록 시점 또는 설비·레시피 변경 시 재검토한다.</li>
+<li>고객 공정의 전향적 검증이 세 조건을 충족하거나 장비·레시피와 불량률이 바뀌면 재검토한다.</li>
 </ul>
 <span id="tr-limitations" class="report-anchor"></span>
 <h3>조사·실행 범위</h3>
 <ul>
-<li>첨부 통계만 실행했다. 단일 변수 누출과 소표본 검사는 경고가 없었지만 누출 부재나 충분한 검정력을 보장하지 않는다. 그룹 열이 없어 집단별 역전은 미검사다.</li>
-<li>Docker가 없어 격리 실험을 실행하지 못했다. 92% 재현, 현장 설치, 모델 학습 및 테스트 실행은 하지 않았다.</li>
-<li>UCI 원문 일부는 591개 특징을 언급하지만 실제 첨부는 센서 590개와 timestamp, fail이다. 첨부 열 기준으로 계산했다.</li>
-<li>GitHub 1.7.2 코드·테스트·이슈, UCI와 이용 조건, Azure 문서, 불균형 지표 논문을 호스트로 조사했다. 발췌는 호스트 가져오기이며 시장 전수 조사, 독립 검토, 법적 승인은 하지 않았다.</li>
+<li>UCI 원자료 설명에는 591개 특성이라는 표기가 있으나 이번 검사는 첨부 센서 590개만 사용했다. 변환 내역과 고객 공정 대표성은 미확인이다.</li>
+<li>GitHub 1.5.1 코드와 테스트, 이슈, BSD와 CC BY 조건, PLOS 논문을 호스트가 읽고 발췌했다. 코어가 원문 일치를 인증하지 않았다. 상용 제품과 고객 보유 모듈은 비교하지 않았다.</li>
+<li>Docker가 없어 격리 실험은 불가했다. CSV 진단만 실행했고 원래 모델, 폴드별 전처리와 시간 분할, 현장 지연은 미확인이다. 그룹 열이 없어 집단별 역전 검사는 수행하지 않았다.</li>
 </ul>
 <span id="tr-papers" class="report-anchor"></span>
 <h3>논문 근거</h3>
@@ -238,171 +212,120 @@
 <span id="tr-evidence" class="report-anchor"></span>
 <h3>핵심 근거</h3>
 <ul>
-<li>s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다. — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 0:77 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 235:428 · user_supplied</p>
 <ul>
-<li>s073의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다. — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 161:238 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 516:1240 · user_supplied</p>
 <ul>
-<li>s112의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279). — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 322:397 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 1241:1410 · user_supplied</p>
 <ul>
-<li>s247의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>전체에서 가장 강한 변수 s059는 시간순 전반부 1위, 후반부 112위입니다. 시간과 무관하게 무작위로 반씩 나눈 20번에서는 가장 낮을 때도 10위였습니다. 전반부 상위 10개 중 후반부 상위 10개에 남은 변수는 2개입니다(무작위 분할에서는 2~5개). — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 479:554 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 1411:1972 · user_supplied</p>
 <ul>
-<li>s345의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다. — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 636:713 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 1973:4120 · user_supplied</p>
 <ul>
-<li>s346의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다. — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 797:874 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 4261:4404 · user_supplied</p>
 <ul>
-<li>s385의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다. — 적용 조건: 첨부 CSV 전체, fail=1, timestamp 순서, data-check 0.2.0</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 958:1033 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 4405:4549 · user_supplied</p>
 <ul>
-<li>s519의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
+<li>결측 차이는 BH 보정 후 0개이고 단일 변수 누출과 소표본 검사도 경고가 없었다. 최대 단일 AUC는 0.692였다. — 적용 조건: 첨부 CSV 1,567행, 센서 590개</li>
 </ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 1115:1190 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 0:234 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 429:515 · user_supplied</p>
+<p>  출처: source_50e7b030-6aa5-4214-8479-8f9b74a0bef5 · normalized characters 4121:4260 · user_supplied</p>
 <ul>
-<li>1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 1272:1351 · user_supplied</p>
-<ul>
-<li>단일 변수 중 최대 AUC는 s059의 0.6920입니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 1466:1511 · user_supplied</p>
-<ul>
-<li>590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 1553:1629 · user_supplied</p>
-<ul>
-<li>시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279). — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 2278:2363 · user_supplied</p>
-<ul>
-<li>시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 2448:2517 · user_supplied</p>
-<ul>
-<li>전체 표본은 1567건이고 30건 미만인 그룹은 0개, 양성률 신뢰구간의 최대 폭은 0.0247입니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 4596:4671 · user_supplied</p>
-<ul>
-<li>주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 4736:4813 · user_supplied</p>
-<ul>
-<li>주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다. — 적용 조건: 첨부 SECOM 전체 • fail=1 • timestamp • data-check 0.2.0</li>
-</ul>
-<p>  출처: source_ceb2817a-ce81-409e-844d-0a35fec89a6f · normalized characters 4880:4951 · user_supplied</p>
-<ul>
-<li>첨부 전체 1567행에서 센서별 빈칸을 제외하고 양쪽 분산이 있는 474개 열에 대해 Pearson r = cov(sensor, fail)/(sd(sensor) × sd(fail))를 계산한 결과 최대 |r|은 s059에서 r=0.155796였다(관측 1560, 불량 104). — 적용 조건: 첨부 CSV • 변수별 유효 쌍 • 전체 기간</li>
-</ul>
-<p>  출처: source_b66340c2-9eb8-4eed-b2da-b2b45e45afcd · normalized characters 0:155 · user_supplied</p>
-<ul>
-<li>SECOM의 시간은 해당 검사 시각이다. — 적용 조건: UCI SECOM 원본에서 -1은 정상, 1은 불량이다. 첨부는 0과 1이다.</li>
+<li>SECOM 시각은 해당 검사 시점이다. — 적용 조건: UCI 원자료 설명</li>
 </ul>
 <p>  출처: <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a> · normalized characters 0:115 · imported_host_record</p>
 <ul>
-<li>SECOM 자료를 공유할 때 CC BY 4.0 표시 조건이 적용된다. — 적용 조건: 원자료 또는 가공 데이터 재배포 시</li>
+<li>SECOM을 공유할 때 CC BY 4.0 표시 조건이 따른다. — 적용 조건: 고객에게 가공 데이터를 제공할 때</li>
 </ul>
-<p>  출처: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">https://creativecommons.org/licenses/by/4.0/</a> · normalized characters 0:113 · imported_host_record</p>
+<p>  출처: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">https://creativecommons.org/licenses/by/4.0/</a> · normalized characters 0:99 · imported_host_record</p>
 <p>  출처: <a href="https://archive.ics.uci.edu/dataset/179/secom" rel="noopener noreferrer">https://archive.ics.uci.edu/dataset/179/secom</a> · normalized characters 0:100 · imported_host_record</p>
 <ul>
-<li>GitHub #29827에서 상수 대치 후 예상 3열과 달리 4열이 남았다. 1.7.2 구현과 테스트도 해당 열을 유지한다. — 적용 조건: Iris 첫 열 전부 결측, constant=1, keep_empty_features=False. 보고 당시 버전은 미상이다.</li>
+<li>바이너리 재배포에는 고지 조건이 있다. — 적용 조건: scikit-learn 1.5.1을 고객 설치본에 포함할 때</li>
 </ul>
-<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/issues/29827" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/issues/29827</a> · normalized characters 0:42 · imported_host_record</p>
-<p>  출처: <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/impute/_base.py" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/impute/_base.py</a> · normalized characters 0:121 · imported_host_record</p>
-<p>  출처: <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/impute/tests/test_impute.py" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/impute/tests/test_impute.py</a> · normalized characters 0:33 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/COPYING#L12-L14" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/COPYING#L12-L14</a> · normalized characters 0:204 · imported_host_record</p>
 <ul>
-<li>scikit-learn 바이너리 재배포에는 저작권·조건·면책 고지를 동봉해야 한다. — 적용 조건: 1.7.2 COPYING • 고객사 설치본 배포 시</li>
+<li>한 건으로 계산한 평균 정밀도가 예측 점수와 무관하게 1 또는 0이 된 사례가 있다. — 적용 조건: GitHub #30615, 1.5.1 단일 표본</li>
 </ul>
-<p>  출처: <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/COPYING" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/COPYING</a> · normalized characters 0:204 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/issues/30615" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/issues/30615</a> · normalized characters 0:191 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/metrics/_ranking.py#L227-L236" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/metrics/_ranking.py#L227-L236</a> · normalized characters 0:504 · imported_host_record</p>
 <ul>
-<li>Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다. — 적용 조건: Microsoft Learn v2 학습 작업</li>
+<li>TimeSeriesSplit은 행 인덱스로 간격을 빼며 기본 간격은 0이다. — 적용 조건: 1.5.1, gap=2 테스트는 행 위치를 비교한다.</li>
 </ul>
-<p>  출처: <a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train" rel="noopener noreferrer">https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-auto-train</a> · normalized characters 0:145 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/_split.py#L1261" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/_split.py#L1261</a> · normalized characters 0:28 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/_split.py#L1183" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/_split.py#L1183</a> · normalized characters 0:78 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/model_selection/tests/test_split.py#L1820-L1832</a> · normalized characters 0:357 · imported_host_record</p>
 <ul>
-<li>Pipeline은 변환 후 최종 추정기의 확률 예측을 호출하고 로지스틱 회귀는 이진 OvR 경로를 제공한다. — 적용 조건: 1.7.2 • 기본 라우팅과 이진 분류</li>
+<li>Pipeline.fit은 전처리 결과로 최종 추정기를 학습한다. 전처리와 SVM을 연결한 테스트가 있다. — 적용 조건: scikit-learn 1.5.1</li>
 </ul>
-<p>  출처: <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/pipeline.py" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/pipeline.py</a> · normalized characters 0:137 · imported_host_record</p>
-<p>  출처: <a href="https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/linear_model/_logistic.py" rel="noopener noreferrer">https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/linear_model/_logistic.py</a> · normalized characters 0:43 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/pipeline.py#L469-L473" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/pipeline.py#L469-L473</a> · normalized characters 0:328 · imported_host_record</p>
+<p>  출처: <a href="https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/tests/test_pipeline.py#L415-L421" rel="noopener noreferrer">https://github.com/scikit-learn/scikit-learn/blob/1.5.1/sklearn/tests/test_pipeline.py#L415-L421</a> · normalized characters 0:268 · imported_host_record</p>
 <ul>
-<li>불균형 분류에서 정밀도는 양성 예측 중 실제 양성의 비율을 보여 준다. — 적용 조건: Saito와 Rehmsmeier(2015)의 시뮬레이션·생물정보학 연구에 따른 지표 선택</li>
+<li>불량이 드물 때 경보 중 실제 불량 비율을 평가할 지표를 고르기 위해 Saito와 Rehmsmeier(2015)를 확인했다. 정밀도·재현율 곡선은 양성 예측 중 참양성 비율을 보여준다. 인용 수 확인 못 함. 공식 구현 확인 못 함. — 적용 조건: PLOS ONE, 불균형 모의자료와 MiRFinder 재분석</li>
 </ul>
-<p>  출처: <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432" rel="noopener noreferrer">https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432</a> · normalized characters 0:211 · imported_host_record</p>
+<p>  출처: <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432" rel="noopener noreferrer">https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432</a> · normalized characters 0:72 · imported_host_record</p>
 <h3>요구조건 평가</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">요구</th><th scope="col">대상</th><th scope="col">결과</th><th scope="col">판단 근거</th></tr></thead><tbody>
-<tr><td>온프레미스</td><td>Azure Machine Learning AutoML</td><td>fail</td><td>Azure 원격 학습은 온프레미스 조건을 위반한다.</td></tr>
-<tr><td>반도체 공정 불량 사전 예측</td><td>전부 정상 판정</td><td>fail</td><td>상수 0은 모든 불량을 놓친다.</td></tr>
-<tr><td>반도체 공정 불량 사전 예측</td><td>SECOM 첨부 CSV</td><td>unknown</td><td>검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</td></tr>
-<tr><td>온프레미스</td><td>SECOM 첨부 CSV</td><td>pass</td><td>이번 첨부 파일 통계 확인은 로컬에서 유료 호출 없이 수행했다.</td></tr>
-<tr><td>유료 API 없음</td><td>SECOM 첨부 CSV</td><td>pass</td><td>이번 첨부 파일 통계 확인은 로컬에서 유료 호출 없이 수행했다.</td></tr>
-<tr><td>개발자 2명</td><td>SECOM 첨부 CSV</td><td>unknown</td><td>현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</td></tr>
-<tr><td>반도체 공정 불량 사전 예측</td><td>scikit-learn</td><td>unknown</td><td>검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</td></tr>
-<tr><td>온프레미스</td><td>scikit-learn</td><td>pass</td><td>검토한 변환과 이진 점수 계산 코드 경로는 로컬 라이브러리 호출만 사용한다. 설치 전체는 별도 확인한다.</td></tr>
-<tr><td>유료 API 없음</td><td>scikit-learn</td><td>pass</td><td>검토한 변환과 이진 점수 계산 코드 경로는 로컬 라이브러리 호출만 사용한다. 설치 전체는 별도 확인한다.</td></tr>
-<tr><td>개발자 2명</td><td>scikit-learn</td><td>unknown</td><td>현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</td></tr>
-<tr><td>반도체 공정 불량 사전 예측</td><td>현장 도입 전 내부망 배치 검증</td><td>unknown</td><td>검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</td></tr>
-<tr><td>온프레미스</td><td>현장 도입 전 내부망 배치 검증</td><td>unknown</td><td>수집·저장·경보·복구 전 구간의 외부 통신과 유료 의존 여부를 폐쇄망에서 확인해야 한다.</td></tr>
-<tr><td>유료 API 없음</td><td>현장 도입 전 내부망 배치 검증</td><td>unknown</td><td>수집·저장·경보·복구 전 구간의 외부 통신과 유료 의존 여부를 폐쇄망에서 확인해야 한다.</td></tr>
-<tr><td>개발자 2명</td><td>현장 도입 전 내부망 배치 검증</td><td>unknown</td><td>현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</td></tr>
+<tr><td>공정 불량 사전 예측</td><td>검사 전 입력 대조</td><td>unknown</td><td>예고 시간과 미래 구간의 오경보·미탐 비용을 측정하지 않았다.</td></tr>
+<tr><td>온프레미스 운영</td><td>검사 전 입력 대조</td><td>unknown</td><td>내부 파일과 로컬 학습으로 설계했으나 차단망 설치와 접근권한을 확인하지 않았다.</td></tr>
+<tr><td>유료 API 미사용</td><td>검사 전 입력 대조</td><td>unknown</td><td>설계에 유료 호출은 없으나 고객 연결 도구의 계약과 배포 의존성은 미확인이다.</td></tr>
+<tr><td>개발자 2명</td><td>검사 전 입력 대조</td><td>unknown</td><td>지연 라벨과 분포 변화, 장애 복구를 두 사람이 감당할지 측정해야 한다.</td></tr>
+<tr><td>공정 불량 사전 예측</td><td>scikit-learn</td><td>unknown</td><td>예고 시간과 미래 구간의 오경보·미탐 비용을 측정하지 않았다.</td></tr>
+<tr><td>온프레미스 운영</td><td>scikit-learn</td><td>unknown</td><td>내부 파일과 로컬 학습으로 설계했으나 차단망 설치와 접근권한을 확인하지 않았다.</td></tr>
+<tr><td>유료 API 미사용</td><td>scikit-learn</td><td>unknown</td><td>설계에 유료 호출은 없으나 고객 연결 도구의 계약과 배포 의존성은 미확인이다.</td></tr>
+<tr><td>개발자 2명</td><td>scikit-learn</td><td>unknown</td><td>지연 라벨과 분포 변화, 장애 복구를 두 사람이 감당할지 측정해야 한다.</td></tr>
+<tr><td>공정 불량 사전 예측</td><td>기존 검사를 유지하는 내부 경보 검증</td><td>unknown</td><td>예고 시간과 미래 구간의 오경보·미탐 비용을 측정하지 않았다.</td></tr>
+<tr><td>온프레미스 운영</td><td>기존 검사를 유지하는 내부 경보 검증</td><td>unknown</td><td>내부 파일과 로컬 학습으로 설계했으나 차단망 설치와 접근권한을 확인하지 않았다.</td></tr>
+<tr><td>유료 API 미사용</td><td>기존 검사를 유지하는 내부 경보 검증</td><td>unknown</td><td>설계에 유료 호출은 없으나 고객 연결 도구의 계약과 배포 의존성은 미확인이다.</td></tr>
+<tr><td>개발자 2명</td><td>기존 검사를 유지하는 내부 경보 검증</td><td>unknown</td><td>지연 라벨과 분포 변화, 장애 복구를 두 사람이 감당할지 측정해야 한다.</td></tr>
 </tbody></table></div>
 <h3>실험 관측</h3>
 <p>이번 판단 자료에 실제 실험 실행 기록 없음.</p>
 <h3>검토 기록</h3>
 <ul>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 이번 첨부 파일 통계 확인은 로컬에서 유료 호출 없이 수행했다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 이번 첨부 파일 통계 확인은 로컬에서 유료 호출 없이 수행했다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 검토한 변환과 이진 점수 계산 코드 경로는 로컬 라이브러리 호출만 사용한다. 설치 전체는 별도 확인한다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 검토한 변환과 이진 점수 계산 코드 경로는 로컬 라이브러리 호출만 사용한다. 설치 전체는 별도 확인한다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 검사 전 도착이 입증된 현장 데이터와 미래 구간의 검출·오경보 자료가 없다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 수집·저장·경보·복구 전 구간의 외부 통신과 유료 의존 여부를 폐쇄망에서 확인해야 한다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 수집·저장·경보·복구 전 구간의 외부 통신과 유료 의존 여부를 폐쇄망에서 확인해야 한다.</li>
-<li>semantic: accept · host_self_review · 구성 요소와 전체 검증 수준 구분 • 현장 스키마 변경 대응, 결측 점검, 배포·복구에 필요한 시간을 측정하지 않았다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s072의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s073의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s112의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s247의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s345의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s346의 양성 결측률은 34.62%, 음성 결측률은 51.81%입니다(p=0.0007009).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s385의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • s519의 양성 결측률은 31.73%, 음성 결측률은 46.62%입니다(p=0.00323).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 1567건 중 양성은 6.64%이며 다수 클래스만 항상 예측해도 정확도가 93.36%입니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 단일 변수 중 최대 AUC는 s059의 0.6920입니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 590개 변수 중 유의한 변수는 BH 보정 전 89개, 보정 후 20개입니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 시간 오류 0건을 제외한 전반부 양성 건수는 67/783건, 후반부는 37/784건입니다(p=0.002279).</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 시간 오류 0건을 제외하고 검사한 변수 590개 중 252개에서 분포가 변했습니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 전체 표본은 1567건이고 30건 미만인 그룹은 0개, 양성률 신뢰구간의 최대 폭은 0.0247입니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 주장에 인과 표현(&#x27;원인&#x27;)이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 주장한 정확도 92.00%는 항상 다수 클래스로 예측하는 기준선 93.36% 이하입니다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 첨부 전체 1567행에서 센서별 빈칸을 제외하고 양쪽 분산이 있는 474개 열에 대해 Pearson r = cov(s</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • SECOM의 시간은 해당 검사 시각이다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • SECOM 자료를 공유할 때 CC BY 4.0 표시 조건이 적용된다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • GitHub #29827에서 상수 대치 후 예상 3열과 달리 4열이 남았다. 1.7.2 구현과 테스트도 해당 열을 유</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • scikit-learn 바이너리 재배포에는 저작권·조건·면책 고지를 동봉해야 한다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • Azure AutoML 표 형식 학습은 SDK/CLI v2에서 Azure ML 원격 컴퓨팅을 요구한다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • Pipeline은 변환 후 최종 추정기의 확률 예측을 호출하고 로지스틱 회귀는 이진 OvR 경로를 제공한다.</li>
-<li>semantic: accept · host_self_review · 원문 범위·수치·적용 조건 대조 • 불균형 분류에서 정밀도는 양성 예측 중 실제 양성의 비율을 보여 준다.</li>
-<li>decision: accept · host_self_review · 필수 조건 네 가지, 허용 범위와 실패 시 대안</li>
-<li>counterevidence: accept · host_self_review · 다수 기준선의 한계, 실제 연관 가능성, 현장 통합 미확인</li>
-<li>decision: accept · host_self_review · Decision content unchanged; re-based after adding one data-check trap from a newer data-check version.</li>
-<li>counterevidence: accept · host_self_review · Rank-stability trap strengthens the existing causal-claim gate; recommendation stays validate-first.</li>
-<li>semantic: accept · host_self_review · Rank-stability claim re-read against the stored data-check line; numbers match the line.</li>
-<li>semantic: accept · host_self_review · Rank-stability claim re-read against the stored data-check line; numbers match the line.</li>
-<li>semantic: accept · host_self_review · Rank-stability claim re-read against the stored data-check line; numbers match the line.</li>
-<li>semantic: accept · host_self_review · Correction of review_69992c35 (wrong scope text). Re-read: fail on the on-premises requirement follows from the linked Azure Learn quote that SDK/CLI v2 AutoML runs only on Azure ML remote compute.</li>
-<li>semantic: accept · host_self_review · Correction of review_9d4b3a30 (wrong scope text). Re-read: an all-pass constant predictor detects no failures, so fail on the defect-detection requirement is correct; it is the 93.36% accuracy baseline, not a candidate.</li>
+<li>semantic: accept · host_self_review · 양성률과 기준선</li>
+<li>semantic: accept · host_self_review · 다중검정</li>
+<li>semantic: accept · host_self_review · 시간별 불량률</li>
+<li>semantic: accept · host_self_review · s059의 순위 안정성</li>
+<li>semantic: accept · host_self_review · 센서 분포</li>
+<li>semantic: accept · host_self_review · 원인 해석</li>
+<li>semantic: accept · host_self_review · PoC 정확도</li>
+<li>semantic: accept · host_self_review · 미경고 항목</li>
+<li>semantic: accept · host_self_review · SECOM 시각</li>
+<li>semantic: accept · host_self_review · SECOM 공유 조건</li>
+<li>semantic: accept · host_self_review · 설치본 고지</li>
+<li>semantic: accept · host_self_review · 단건 평균 정밀도</li>
+<li>semantic: accept · host_self_review · 시간 분할 간격</li>
+<li>semantic: accept · host_self_review · 전처리 연결</li>
+<li>semantic: accept · host_self_review · 정밀도와 재현율</li>
+<li>semantic: accept · host_self_review · 입력 대조의 조기 경보 유용성</li>
+<li>semantic: accept · host_self_review · 입력 대조의 내부망 운영</li>
+<li>semantic: accept · host_self_review · 입력 대조의 유료 API 미사용</li>
+<li>semantic: accept · host_self_review · 입력 대조의 2인 운영</li>
+<li>semantic: accept · host_self_review · scikit-learn 1.5.1의 조기 경보 유용성</li>
+<li>semantic: accept · host_self_review · scikit-learn 1.5.1의 내부망 운영</li>
+<li>semantic: accept · host_self_review · scikit-learn 1.5.1의 유료 API 미사용</li>
+<li>semantic: accept · host_self_review · scikit-learn 1.5.1의 2인 운영</li>
+<li>semantic: accept · host_self_review · 전체 경보 경로의 조기 경보 유용성</li>
+<li>semantic: accept · host_self_review · 전체 경보 경로의 내부망 운영</li>
+<li>semantic: accept · host_self_review · 전체 경보 경로의 유료 API 미사용</li>
+<li>semantic: accept · host_self_review · 전체 경보 경로의 2인 운영</li>
+<li>decision: accept · host_self_review · 네 필수 조건과 세 검증 조건 및 제안 범위</li>
+<li>counterevidence: accept · host_self_review · 모델이 유용할 가능성과 도입을 막는 반대 근거</li>
 </ul>
 <p>고정된 판단·근거·검토 상태에서 생성한 보고서입니다. 형식 검사는 사실의 정확성이나 독립 검증 완료를 의미하지 않습니다.</p>
 </section></main></body></html>
