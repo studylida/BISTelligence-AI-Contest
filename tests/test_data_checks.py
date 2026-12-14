@@ -131,6 +131,36 @@ def test_clean_data_has_one_summary_per_check(tmp_path):
         assert sum(line.startswith(f"[{check}] ok ") for line in result["report_lines"]) == 1
 
 
+def _ranked_rows(signal_first, signal_second, seed):
+    # Synthetic: 25 noise features; listed features separate the classes in the given half only.
+    rng = random.Random(seed)
+    rows = []
+    for i in range(400):
+        y = i % 4 == 0
+        active = signal_first if i < 200 else signal_second
+        values = [rng.gauss(0, 1) + (2.0 - 0.1 * active.index(j) if y and j in active else 0) for j in range(25)]
+        rows.append((int(y), iso_day(i), *values))
+    return rows
+
+
+def test_rank_stability_flags_a_top_feature_that_fades(tmp_path):
+    rows = _ranked_rows(list(range(0, 10)), list(range(10, 20)), 12)
+    path = write_csv(tmp_path, ["target", "date", *[f"x{j:02d}" for j in range(25)]], rows)
+    stats = detected(run_checks(path, CLAIM, target="target", time="date"), "rank_stability")["statistics"]
+    low, high = sorted((stats["rank_first"], stats["rank_second"]))
+    assert low <= 10 < high
+    assert stats["top_overlap"] == 0
+
+
+def test_rank_stability_is_quiet_when_the_top_features_hold(tmp_path):
+    rows = _ranked_rows(list(range(10)), list(range(10)), 13)
+    path = write_csv(tmp_path, ["target", "date", *[f"x{j:02d}" for j in range(25)]], rows)
+    finding, = [f for f in run_checks(path, CLAIM, target="target", time="date")["findings"]
+                if f["check"] == "rank_stability"]
+    assert not finding["triggered"]
+    assert finding["statistics"]["rank_first"] <= 10 and finding["statistics"]["rank_second"] <= 10
+
+
 def test_causal_wording_and_accuracy_below_baseline(tmp_path):
     rng = random.Random(10)
     path = write_csv(tmp_path, ["target", "x"], [(int(i % 10 == 0), rng.random()) for i in range(200)])

@@ -194,6 +194,35 @@ def _binary_checks(add, features, labels, groups):
             f"{compared}개 변수의 전체 상관계수와 그룹별 상관계수를 비교했습니다.", impact, mitigation)
 
 
+def _ranking(features, labels, ids):
+    """Features ordered by single-feature separation, max(AUC, 1 - AUC), within the given rows."""
+    pos = [i for i in ids if labels[i] == 1]
+    neg = [i for i in ids if labels[i] == 0]
+    strength = {name: max(auc, 1 - auc) for name, count, auc, _ in _compare(features, pos, neg, 5) if count >= 10}
+    return sorted(strength, key=lambda name: (-strength[name], name)), strength
+
+
+def _rank_stability(add, features, labels, first, second, top_k=10):
+    if len(features) < 2 * top_k:
+        return
+    overall, strength = _ranking(features, labels, range(len(labels)))
+    halves = [_ranking(features, labels, ids)[0] for ids in (first, second)]
+    if not overall or any(len(order) < top_k for order in halves):
+        return
+    best = overall[0]
+    ranks = [order.index(best) + 1 if best in order else None for order in halves]
+    kept = sorted(set(halves[0][:top_k]) & set(halves[1][:top_k]))
+    triggered = len(kept) <= 3 or any(rank is None or rank > top_k for rank in ranks)
+    shown = ["제외" if rank is None else f"{rank}위" for rank in ranks]
+    add("rank_stability", triggered, "high",
+        dict(column=best, auc=strength[best], rank_first=ranks[0], rank_second=ranks[1],
+             top_first=halves[0][:top_k], top_second=halves[1][:top_k], top_overlap=len(kept)),
+        f"전체에서 가장 강한 변수 {best}는 시간순 전반부 {shown[0]}, 후반부 {shown[1]}이며, "
+        f"전반부 상위 {top_k}개 중 후반부 상위 {top_k}개에 남은 변수는 {len(kept)}개입니다.",
+        "'가장 강한 변수'가 시기마다 바뀌면 그 변수를 원인이나 핵심 지표로 볼 근거가 약합니다.",
+        "시간순으로 나눈 구간마다 상위 변수가 유지되는지 확인한 뒤 해석하고, 바뀐 변수는 공정 지식으로 따로 검증하세요.")
+
+
 def _drift(add, features, labels, times):
     pairs = sorted((t, i) for i, v in enumerate(times) if (t := _timestamp(v)) is not None)
     ordered = [i for _, i in pairs]
@@ -217,6 +246,7 @@ def _drift(add, features, labels, times):
                  rate_second=k2 / n2 if n2 else None, p=p),
             f"시간 오류 {excluded}건을 제외한 전반부 양성 건수는 {k1}/{n1}건, 후반부는 {k2}/{n2}건입니다(p={p:.4g}).",
             "시간에 따라 양성 비율이 달라지면 기존 예측 기준이 맞지 않을 수 있습니다.", mitigation)
+        _rank_stability(add, features, labels, first, second)
     tests = {name: p for name, _, _, p in _compare(features, first, second, 1)}
     drifting = [name for name, q in _adjust(tests).items() if q < 0.01]
     add("time_drift", bool(drifting), "medium",
