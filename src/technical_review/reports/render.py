@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.4"
+RENDERER_VERSION = "1.5"
 TRAP_CATEGORIES = {
     "license": "라이선스·이용 조건",
     "operational_failure": "실제 장애·운영 문제",
@@ -204,18 +204,57 @@ def _trap_evidence(claim, entities):
     return ""
 
 
+TRAP_TABLE = ["| 함정 | 근거 | 우리 조건에서의 영향 | 심각도 | 대응 |", "|---|---|---|---|---|"]
+MAIN_TRAPS = 7
+_CHECK_TAG = re.compile(r"^\[([a-z_]+)\] TRIGGERED ")
+
+
+def _sorted_traps(data):
+    traps = [claim for claim in current_entities(data, "Claim") if claim.get("trap")]
+    return sorted(traps, key=lambda claim: (tuple(SEVERITIES).index(claim["trap"]["severity"]),
+                                            tuple(TRAP_CATEGORIES).index(claim["trap"]["category"])))
+
+
+def _trap_row(claim, entities, statement=None):
+    trap = claim["trap"]
+    label = md(f"[{TRAP_CATEGORIES[trap['category']]}] {statement or claim['statement']}")
+    return (f"| {label} | {_trap_evidence(claim, entities)} | {md(trap['impact'])} | "
+            f"{SEVERITIES[trap['severity']]} | {md(trap['mitigation'])} |")
+
+
+def _trap_groups(traps):
+    """Group traps from the same data check with the same stated impact; keep others alone."""
+    groups, keys = [], {}
+    for claim in traps:
+        tag = _CHECK_TAG.match(_trap_quote(claim)[1]) if claim.get("source_anchors") else None
+        key = (claim["trap"]["category"], tag[1], claim["trap"]["impact"]) if tag else id(claim)
+        if key in keys:
+            groups[keys[key]].append(claim)
+        else:
+            keys[key] = len(groups)
+            groups.append([claim])
+    return groups
+
+
+def _shown(groups):
+    """Every high-severity group, then lower ones up to MAIN_TRAPS rows."""
+    return max(MAIN_TRAPS, sum(group[0]["trap"]["severity"] == "high" for group in groups))
+
+
 def trap_lines(data, entities):
     lines = [_anchor("traps"), "## 함정 목록", ""]
-    traps = [claim for claim in current_entities(data, "Claim") if claim.get("trap")]
-    traps.sort(key=lambda claim: (tuple(SEVERITIES).index(claim["trap"]["severity"]),
-                                  tuple(TRAP_CATEGORIES).index(claim["trap"]["category"])))
+    traps = _sorted_traps(data)
+    groups = _trap_groups(traps)
     if traps:
-        lines += ["| 함정 | 근거 | 우리 조건에서의 영향 | 심각도 | 대응 |", "|---|---|---|---|---|"]
-        for claim in traps:
-            trap = claim["trap"]
-            label = md(f"[{TRAP_CATEGORIES[trap['category']]}] {claim['statement']}")
-            lines.append(f"| {label} | {_trap_evidence(claim, entities)} | {md(trap['impact'])} | "
-                         f"{SEVERITIES[trap['severity']]} | {md(trap['mitigation'])} |")
+        lines += TRAP_TABLE
+        shown = _shown(groups)
+        for group in groups[:shown]:
+            extra = f" (같은 검사에서 {len(group)}건, 전체는 함정 전체 목록 참조)" if len(group) > 1 else ""
+            lines.append(_trap_row(group[0], entities, group[0]["statement"] + extra))
+        hidden = sum(len(group) for group in groups[shown:])
+        if hidden or any(len(group) > 1 for group in groups):
+            lines += ["", f"전체 {len(traps)}건을 같은 검사끼리 묶어 심각도 순 상위 {min(len(groups), shown)}행만 보였습니다. "
+                      f"모든 함정은 {_link('함정 전체 목록', 'all-traps')}에 있습니다."]
     else:
         lines.append("기록된 함정 없음. 함정이 없다는 보증이 아닙니다.")
     present = {claim["trap"]["category"] for claim in traps}
@@ -227,55 +266,75 @@ def trap_lines(data, entities):
     return lines + [""]
 
 
+def _short(text, limit=40):
+    """A plain label for summary cross-references: the first clause, cut at a word boundary."""
+    first = re.split(r"(?<=[.?!。])\s", text.strip(), maxsplit=1)[0]
+    if len(first) <= limit:
+        return first.rstrip(".")
+    cut = first[:limit].rsplit(" ", 1)[0]
+    return (cut or first[:limit]) + "…"
+
+
+def _plain_actions(identities, actions):
+    by_id = {action["id"]: action for action in actions}
+    return ", ".join(md(_short(by_id[identity]["description"])) if identity in by_id else md(identity)
+                     for identity in identities) or "없음"
+
+
 def markdown(data):
     decision, entities, choices = sections(data)
     allowed, gated = set(decision["allowed_next_actions"]), set(decision["gated_actions"])
     action_numbers = {action["id"]: number for number, action in enumerate(decision["next_actions"], 1)}
+    actions = decision["next_actions"]
+    traps = _sorted_traps(data)
+    groups = _trap_groups(traps)
+    abbreviated = len(groups) > _shown(groups) or len(groups) < len(traps)
     lines = ["# 기술 검토 결정", "",
              " · ".join(_link(label, target) for label, target in [
-                 ("함정 목록", "traps"), ("의사결정 요약", "summary"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
+                 ("의사결정 요약", "summary"), ("함정 목록", "traps"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
                  ("기술 근거", "evidence"), ("조사·실행 한계", "limitations")]), "",
-             *trap_lines(data, entities),
              _anchor("summary"), "## 의사결정 요약", "",
              f"**권고: {LABELS[decision['recommendation_type']]}**", "",
              f"적용 범위: {md(decision['scope'])}", "",
+             f"함정 {len(traps)}건이 기록되었습니다. 근거와 대응은 {_link('함정 목록', 'traps')}에 있습니다." if traps
+             else f"기록된 함정 없음. 탐색 범위는 {_link('함정 목록', 'traps')} 참조.", "",
              f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
-             "각 항목의 상세 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
+             "각 항목의 '상세' 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
     lines += condition_lines(data)
     lines += ["", "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
     for number, choice in enumerate(choices, 1):
         cells = [md(choice[key]) for key in ["capability", "strategy", "candidates"]]
-        lines.append("| " + " | ".join([*cells, _link(f"C{number}", f"choice-{number}")]) + " |")
+        lines.append("| " + " | ".join([*cells, _link("상세", f"choice-{number}")]) + " |")
     if not choices:
         lines += ["", "선택된 기능별 방안 없음."]
-    lines += ["", "### 다음 행동과 허용 범위", "",
-              "허용된 행동에도 아래 선행 작업이 적용됩니다. 완료 기준과 담당은 각 행동의 상세에 있습니다.", "",
-              "| 상태 | 행동 원문 | 선행 / 상세 |", "|---|---|---|"]
-    for number, action in enumerate(decision["next_actions"], 1):
-        dependencies = _action_links(action.get("depends_on", []), action_numbers)
+    lines += ["", "### 지금 할 일과 보류할 일", "",
+              "허용된 일에도 '먼저 할 일'이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.", "",
+              "| 상태 | 할 일 | 먼저 할 일 | 상세 |", "|---|---|---|---|"]
+    for number, action in enumerate(actions, 1):
         lines.append(f"| {_action_status(action, allowed, gated)} | {md(action['description'])} | "
-                     f"선행: {dependencies}; {_link(f'A{number}', f'action-{number}')} |")
-    if not decision["next_actions"]:
+                     f"{_plain_actions(action.get('depends_on', []), actions)} | {_link('상세', f'action-{number}')} |")
+    if not actions:
         lines += ["", "기록된 다음 행동 없음."]
-    lines += ["", "### 진행 게이트와 통과 기준", ""]
+    lines += ["", "### 진행하기 전에 통과해야 할 조건", ""]
     for number, gate in enumerate(decision["gate_conditions"], 1):
-        lines += [f"- {_link(f'G{number}', f'gate-{number}')} 조건: {md(gate['condition'])}; "
-                  f"통과 기준: {md(gate['pass_criteria'])}; "
-                  f"제한 행동: {_action_links(gate['blocked_action_ids'], action_numbers)}. "
-                  "검증 행동과 미충족 시 조치는 상세 참조."]
+        lines += [f"- **{md(gate['condition'])}** 통과 기준: {md(gate['pass_criteria'])} "
+                  f"통과 전 보류: {_plain_actions(gate['blocked_action_ids'], actions)}. {_link('상세', f'gate-{number}')}"]
     if not decision["gate_conditions"]:
         lines.append("기록된 진행 게이트 없음.")
-    lines += ["", "### 미해결 항목", ""]
+    lines += ["", "### 아직 답하지 못한 질문", ""]
     for number, issue in enumerate(decision["unresolved_issues"], 1):
-        lines += [f"- {_link(f'U{number}', f'issue-{number}')} {md(issue['question'])} "
-                  f"(영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; 후속: {_action_links([issue['next_action_id']], action_numbers)}). "
-                  "영향과 제한 이유는 상세 참조."]
+        lines += [f"- {md(issue['question'])} (영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; "
+                  f"확인할 일: {_plain_actions([issue['next_action_id']], actions)}). {_link('상세', f'issue-{number}')}"]
     if not decision["unresolved_issues"]:
         lines.append("현재 판단에 기록된 미해결 항목 없음. 모든 위험의 부재를 보증하지 않음.")
     lines += ["", _link("결정 이유 원문", "decision") + " · " + _link("결론을 바꿀 조건", "revisit") + " · " +
-              _link("조사·실행 한계 원문", "limitations"), "", _anchor("appendix"), "## 기술 부록", "",
-              "아래는 요약과 동일한 판단의 상세입니다. 실행하지 않은 검증을 완료된 결과로 해석하지 않습니다.", "",
-              _anchor("decision"), "### 판정 원문", "", f"**권고: {LABELS[decision['recommendation_type']]}**", "",
+              _link("조사·실행 한계 원문", "limitations"), "", *trap_lines(data, entities),
+              _anchor("appendix"), "## 기술 부록", "",
+              "아래는 요약과 동일한 판단의 상세입니다. 실행하지 않은 검증을 완료된 결과로 해석하지 않습니다.", ""]
+    if abbreviated:
+        lines += [_anchor("all-traps"), "### 함정 전체 목록", "", *TRAP_TABLE,
+                  *[_trap_row(claim, entities) for claim in traps], ""]
+    lines += [_anchor("decision"), "### 판정 원문", "", f"**권고: {LABELS[decision['recommendation_type']]}**", "",
               f"목적: {md(data['case']['goal'])}", "", f"적용 범위: {md(decision['scope'])}", "",
               f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
               "결정 이유: " + md(decision["rationale"]), ""]
@@ -427,6 +486,9 @@ def html_report(data):
         anchor = re.fullmatch(r'<a id="(tr-[a-z0-9-]+)"></a>', line)
         if anchor:
             target = anchor[1]
+            if target == "tr-traps" and in_section:
+                blocks.append("</section>")
+                in_section = False
             if target in {"tr-summary", "tr-appendix"}:
                 if in_section:
                     blocks.append("</section>")
@@ -435,7 +497,7 @@ def html_report(data):
                 in_section = True
             else:
                 blocks.append(f'<span id="{target}" class="report-anchor"></span>')
-        elif line.startswith("[함정 목록](#tr-traps)"):
+        elif line.startswith("[의사결정 요약](#tr-summary)"):
             blocks.append('<nav aria-label="보고서 탐색">' + _inline(line) + '</nav>')
         elif line.startswith("# "):
             blocks.append(f"<h1>{_inline(line[2:])}</h1>")

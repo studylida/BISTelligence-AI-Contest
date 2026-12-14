@@ -106,10 +106,11 @@ def _trap_snapshot(excerpt):
     return data
 
 
-def test_traps_precede_summary_and_show_evidence_in_severity_order():
+def test_summary_precedes_traps_and_traps_precede_the_appendix_in_severity_order():
     result = markdown(_trap_snapshot("\nInternal use only.\nMore terms."))
-    opening, _ = result.split("## 의사결정 요약", 1)
-    traps = opening.split("## 함정 목록", 1)[1]
+    assert result.index("## 의사결정 요약") < result.index("## 함정 목록") < result.index("## 기술 부록")
+    assert "함정 2건이 기록되었습니다." in result.split("## 함정 목록", 1)[0]
+    opening = traps = result.split("## 함정 목록", 1)[1].split("## 기술 부록", 1)[0]
     assert traps.index("Redistribution restricted.") < traps.index("Batch limit exceeded.")
     assert "“Internal use only.” <https://example.com/evidence> | Release blocked | 높음 | Obtain permission" in opening
     assert "line 4 <https://example.com/evidence> | Partial output | 낮음 | Split batches" in opening
@@ -132,6 +133,60 @@ def test_trap_quote_prefers_the_line_matching_the_statement():
     claim["payload"]["source_anchors"].append({"receipt_ref": _ref("card"), "locator": "line 2",
                                                "excerpt": "tags: embeddings\nlicense: cc-by-nc-4.0"})
     assert "“license: cc-by-nc-4.0” <https://example.com/terms>" in markdown(data)
+
+
+def _data_traps(data, count, check="missingness", severity="high"):
+    for number in range(count):
+        name = f"{check}{number}"
+        line = f"[{check}] TRIGGERED s{number:03d} differs between classes."
+        data["entities"].append(_row("Claim", name, statement=f"s{number:03d} differs between classes.", source_anchors=[{
+            "receipt_ref": _ref("source"), "locator": f"line {number}", "excerpt": line,
+        }], trap={"category": "data_interpretation", "severity": severity, "impact": "Bias", "mitigation": "Check"}))
+        data["current_entity_refs"].append(_ref(name))
+    return data
+
+
+def test_traps_from_the_same_check_share_one_row_and_stay_listed_in_the_appendix():
+    data = _data_traps(_trap_snapshot("Internal use only."), 8)
+    result = markdown(data)
+    main = result.split("## 함정 목록", 1)[1].split("## 기술 부록", 1)[0]
+    assert "s001" not in main and "s007" not in main
+    assert "s000 differs between classes. (같은 검사에서 8건" in main
+    assert "전체 10건을 같은 검사끼리 묶어" in main and "[함정 전체 목록](#tr-all-traps)" in main
+    appendix = result.split('<a id="tr-all-traps"></a>', 1)[1].split("### 판정 원문", 1)[0]
+    assert all(f"s{number:03d} differs" in appendix for number in range(8))
+    assert "Redistribution restricted." in appendix and "Batch limit exceeded." in appendix
+
+
+def test_main_trap_table_shows_at_most_seven_rows():
+    data = _trap_snapshot("Internal use only.")
+    for number in range(9):
+        _data_traps(data, 1, check=f"check{chr(97 + number)}", severity="medium")
+    main = markdown(data).split("## 함정 목록", 1)[1].split("## 기술 부록", 1)[0]
+    rows = [line for line in main.splitlines() if line.startswith("| \\[")]
+    assert len(rows) == 7 and "Redistribution restricted." in rows[0]
+    assert "전체 11건" in main
+
+
+def test_high_severity_traps_are_never_hidden_from_the_main_table():
+    data = _trap_snapshot("Internal use only.")
+    for number in range(9):
+        _data_traps(data, 1, check=f"check{chr(97 + number)}")
+    main = markdown(data).split("## 함정 목록", 1)[1].split("## 기술 부록", 1)[0]
+    rows = [line for line in main.splitlines() if line.startswith("| \\[")]
+    assert len(rows) == 10 and "Batch limit exceeded." not in main
+
+
+def test_no_full_trap_list_when_nothing_is_grouped_or_hidden():
+    result = markdown(_trap_snapshot("Internal use only."))
+    assert "tr-all-traps" not in result and "함정 전체 목록" not in result
+
+
+def test_html_summary_section_closes_before_the_trap_list():
+    result = html_report(_data_traps(_trap_snapshot("Internal use only."), 3))
+    summary = result.split('class="decision-summary"', 1)[1].split("</section>", 1)[0]
+    assert "함정 목록</h2>" not in summary and "함정 목록</h2>" in result
+    assert 'id="tr-all-traps"' in result
 
 
 def test_trap_categories_header_is_omitted_when_every_category_has_a_trap():
@@ -170,12 +225,13 @@ def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issu
         assert action["owner_role"] in appendix
     assert "| 허용 | Build" in summary
     assert "| 게이트 통과 후 | Operate" in summary
-    assert "선행: [A1](#tr-action-1)" in summary
+    assert "| Build the synthetic pilot without… | [상세](#tr-action-2) |" in summary
+    assert not re.search(r"\[[ACGU]\d+\]\(", summary)
     for gate in decision["gate_conditions"]:
         for key in ["condition", "pass_criteria"]:
             assert gate[key] in summary and gate[key] in appendix
         assert gate["on_failure"] in appendix
-    assert "제한 행동: [A2](#tr-action-2)" in summary
+    assert "통과 전 보류: Operate only the scope verified by the…" in summary
     assert "검증 행동: [A1](#tr-action-1)" in appendix
     for issue in decision["unresolved_issues"]:
         assert issue["question"] in summary and issue["question"] in appendix
@@ -192,7 +248,7 @@ def test_navigation_targets_exist_and_print_appendix_is_separated_without_clippi
     document = Document(result)
     assert len(document.ids) == len(set(document.ids))
     internal_links = [href[1:] for href in document.links if href.startswith("#")]
-    assert document.links[0] == "#tr-traps"
+    assert document.links[0] == "#tr-summary"
     assert internal_links and set(internal_links) <= set(document.ids)
     assert "https://example.com/evidence" in document.links
     assert any(tag == "nav" and attrs.get("aria-label") == "보고서 탐색" for tag, attrs in document.tags)
