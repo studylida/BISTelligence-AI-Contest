@@ -88,9 +88,11 @@ def test_partial_http_response_never_claims_full_acquisition():
 def test_github_discovery_uses_sanitized_query_and_keeps_metadata_distinction():
     transport = Transport(json.dumps({"items": [{"full_name": "example/repo", "html_url": "https://github.com/example/repo", "description": "reference implementation", "stargazers_count": 100}], "incomplete_results": False}))
     service = SourceService(SourcePolicy(replacements={"SecretProject": "document retrieval"}), transport)
-    result = service.search("github", "SecretProject API_KEY=secret-value", limit=2)
+    with pytest.raises(ResearchError) as blocked:
+        service.search("github", "SecretProject API_KEY=secret-value", limit=2)
+    assert blocked.value.code == "policy_blocked" and not transport.urls
+    result = service.search("github", "SecretProject parser", limit=2)
     assert "SecretProject" not in transport.urls[0]
-    assert "secret-value" not in transport.urls[0]
     assert "document+retrieval" in transport.urls[0]
     assert result.status == "found"
     assert result.items[0].metadata["stargazers_count"] == 100

@@ -17,14 +17,26 @@ def test_url_policy_rejects_credential_protocol_and_header_tricks(url):
         validate_url(url, SourcePolicy())
 
 
-def test_names_and_credentials_are_minimized_before_query_encoding():
+def test_names_are_minimized_before_query_encoding():
     policy = QueryPolicy({"Customer-Z7": "industrial customer", "Project-Quartz": "document search"})
-    result = policy.minimize("Customer-Z7 Project-Quartz API_KEY=private-secret-value regression")
-    assert result.query == "industrial customer document search [redacted] regression"
+    result = policy.minimize("Customer-Z7 Project-Quartz regression")
+    assert result.query == "industrial customer document search regression"
     assert result.changed
-    assert "private-secret-value" not in repr(result)
     assert "Customer-Z7" not in repr(result)
     assert "Project-Quartz" not in repr(policy)
+
+
+@pytest.mark.parametrize("query, kind", [
+    ("pdf parser API_KEY=private-secret-value regression", "key, token or password assignment"),
+    ("pdf parser ghp_" + "a" * 24 + " regression", "GitHub token"),
+    ("pdf parser AKIA" + "A" * 16, "AWS access key"),
+])
+def test_query_with_a_secret_is_blocked_not_redacted(query, kind):
+    with pytest.raises(ResearchError) as failure:
+        QueryPolicy().minimize(query)
+    assert failure.value.code == "policy_blocked"
+    assert kind in str(failure.value)
+    assert "private-secret-value" not in str(failure.value) and "aaaa" not in str(failure.value)
 
 
 def test_recognized_secret_only_input_is_not_sent_as_a_query():

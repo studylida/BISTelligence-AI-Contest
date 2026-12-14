@@ -10,15 +10,17 @@ from urllib.parse import unquote
 from technical_review.research.errors import ResearchError
 
 
+# Named so a blocked query can say which kind of secret it held without echoing the secret.
 _SECRET_PATTERNS = (
-    re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b"),
-    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
-    re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b"),
-    re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{8,}", re.IGNORECASE),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)"),
-    re.compile(r"\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*[^\s&]{4,}", re.IGNORECASE),
-    re.compile(r"\b(?:TR|TECH_REVIEW|SYNTHETIC)_SECRET_[A-Za-z0-9_-]+\b"),
+    ("AWS access key", re.compile(r"\bAKIA[A-Z0-9]{16}\b")),
+    ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b")),
+    ("GitHub token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b")),
+    ("API secret key", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
+    ("bearer token", re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{8,}", re.IGNORECASE)),
+    ("private key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)")),
+    ("key, token or password assignment",
+     re.compile(r"\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*[^\s&]{4,}", re.IGNORECASE)),
+    ("test secret marker", re.compile(r"\b(?:TR|TECH_REVIEW|SYNTHETIC)_SECRET_[A-Za-z0-9_-]+\b")),
 )
 
 
@@ -59,14 +61,14 @@ class QueryPolicy:
             result, count = pattern.subn(lambda match: by_name[match.group(0).casefold()], result)
             if count:
                 changes.append("configured_name")
-        for pattern in _SECRET_PATTERNS:
-            result, count = pattern.subn("[redacted]", result)
-            if count:
-                changes.append("recognized_secret")
+        for kind, pattern in _SECRET_PATTERNS:
+            if pattern.search(result):
+                raise ResearchError("policy_blocked", f"The public query contains a recognized secret ({kind}) and was not sent. "
+                                    "Remove the secret from the query and search again.")
         result = " ".join(result.split())
         if self.contains_protected(result):
             raise ResearchError("policy_blocked", "A protected term remains in the public query; configure a general technical replacement.")
-        if not re.sub(r"\[redacted\]|[\W_]", "", result, flags=re.IGNORECASE):
+        if not re.sub(r"[\W_]", "", result):
             raise ResearchError("policy_blocked", "No useful public query remains after removing sensitive input.")
         return QueryTransformation(result, result != text, tuple(dict.fromkeys(changes)))
 
@@ -76,7 +78,7 @@ class QueryPolicy:
             decoded = unquote(decoded)
         folded = decoded.casefold()
         return any(term.casefold() in folded for term in (*self.protected_terms, *self.replacements)) or any(
-            pattern.search(decoded) for pattern in _SECRET_PATTERNS
+            pattern.search(decoded) for _, pattern in _SECRET_PATTERNS
         )
 
     def check_public_url(self, url: str) -> None:
