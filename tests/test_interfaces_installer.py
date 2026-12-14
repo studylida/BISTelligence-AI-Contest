@@ -89,7 +89,10 @@ def test_unowned_namespace_and_symlink_are_not_overwritten(tmp_path, skill_sourc
     assert config.read_text() == original
     outside = tmp_path / "outside"
     outside.mkdir()
-    (project / ".agents").symlink_to(outside, target_is_directory=True)
+    try:
+        (project / ".agents").symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("This OS/account cannot create symlinks")
     with pytest.raises(InstallError, match="escapes|symbolic"):
         install_host("antigravity", project, skill_source=skill_source)
     assert list(outside.iterdir()) == []

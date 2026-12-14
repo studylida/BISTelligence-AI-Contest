@@ -326,7 +326,10 @@ def test_blob_directory_symlink_is_rejected(tmp_path):
     target.mkdir()
     root = tmp_path / "root"
     root.mkdir()
-    (root / "blobs").symlink_to(target, target_is_directory=True)
+    try:
+        (root / "blobs").symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("This OS/account cannot create symlinks")
     with pytest.raises(ReviewError) as error:
         Store(root)
     assert error.value.code == "policy_blocked"

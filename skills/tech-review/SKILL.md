@@ -46,6 +46,16 @@ Record source content through `tr_source_acquire` and read exact ranges with `tr
 
 Bind each material claim to exact source anchors or actual experiment runs and state its applicable conditions. Preserve the relevant heading, version and experimental conditions alongside the quoted result. Check counterevidence, incompatible versions and duplicated source lineages. Record unsupported interpretations as unresolved, not as confirmed facts.
 
+## Hunt for traps
+
+Before assessing, look for the traps a README will not tell the user. Search each category explicitly:
+
+- **License and use terms:** terms that block the intended commercial, internal or redistributed use, including model and data terms.
+- **Real failures:** failures reported in issues, pull requests, changelogs or discussions that match the user's version, scale or environment.
+- **Where it breaks under our conditions:** a stated limit, default or design choice that fails one of the user's own requirements.
+
+Record each trap as a `Claim` with a `trap` object (`category`, `severity`, `impact` under the user's conditions, `mitigation`) and bind it to a quoted source anchor or an actual experiment run. For a category with no trap, state "searched, none found" in the decision's search limitations together with what was searched. Do not invent a trap to fill a category.
+
 ## Assess and recommend
 
 Submit requirements, capabilities, candidates, claims, assessments and solution combinations through the corresponding core operations. Keep assessments as pass, fail, unknown or not applicable with a reason. Do not average away a hard failure with a high aggregate score.

@@ -34,6 +34,14 @@ class RecordingEngine:
         self.closed = True
 
 
+def test_cli_version_option_matches_command():
+    runner = CliRunner()
+    option = runner.invoke(cli.app, ["--version"])
+    command = runner.invoke(cli.app, ["version"])
+    assert option.exit_code == command.exit_code == 0
+    assert option.stdout == command.stdout == f"{cli.__version__}\n"
+
+
 def test_strict_boundary_and_readonly_projection():
     with pytest.raises(ValidationError):
         validate_arguments("tr_runtime", {"probe_network": "false"})

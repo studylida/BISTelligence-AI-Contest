@@ -96,6 +96,19 @@ def _invoke(name: str, arguments: dict, workspace: Path, input_roots: list[Path]
             closer()
 
 
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
+@app.callback()
+def root(
+    version: Annotated[bool, typer.Option("--version", callback=_version_callback, is_eager=True)] = False,
+) -> None:
+    pass
+
+
 @app.command()
 def version():
     """Print the installed implementation version."""
