@@ -149,7 +149,18 @@ def test_rank_stability_flags_a_top_feature_that_fades(tmp_path):
     stats = detected(run_checks(path, CLAIM, target="target", time="date"), "rank_stability")["statistics"]
     low, high = sorted((stats["rank_first"], stats["rank_second"]))
     assert low <= 10 < high
-    assert stats["top_overlap"] == 0
+    assert stats["top_overlap"] == 0 < stats["random_overlap_min"]
+    assert stats["random_splits"] == 20
+
+
+def test_rank_stability_is_quiet_on_pure_noise_without_a_time_effect(tmp_path):
+    # Synthetic: the same weak signal in both halves plus noise, so time order means nothing.
+    rows = _ranked_rows([0, 1, 2], [0, 1, 2], 21)
+    rows = [(y, d, *[v * 0.2 if j < 3 else v for j, v in enumerate(vals)]) for y, d, *vals in rows]
+    path = write_csv(tmp_path, ["target", "date", *[f"x{j:02d}" for j in range(25)]], rows)
+    finding, = [f for f in run_checks(path, CLAIM, target="target", time="date")["findings"]
+                if f["check"] == "rank_stability"]
+    assert not finding["triggered"]
 
 
 def test_rank_stability_is_quiet_when_the_top_features_hold(tmp_path):
@@ -210,3 +221,47 @@ def test_data_check_cli(tmp_path):
     assert output.is_file() and report.is_file()
     assert json.loads(output.read_text(encoding="utf-8")) == payload
     assert report.read_text(encoding="utf-8").splitlines() == payload["report_lines"]
+
+
+def test_missingness_that_does_not_survive_correction_is_only_a_candidate(tmp_path):
+    rng = random.Random(3)
+    rows = []
+    for y in (0, 1):
+        for i in range(200):
+            row = [y, None if i < (34 if y else 14) else rng.random()]
+            row += [rng.random() for _ in range(300)]
+            rows.append(row)
+    path = write_csv(tmp_path, ["target", "weak", *[f"n{k}" for k in range(300)]], rows)
+    result = run_checks(path, CLAIM, target="target")
+    weak = [f for f in result["findings"] if f["check"] == "missingness"]
+    assert len(weak) == 1 and not weak[0]["triggered"]
+    assert weak[0]["statistics"]["raw_candidates"] == ["weak"] and weak[0]["statistics"]["q_min"] >= 0.05
+
+
+def test_unreadable_time_skips_time_checks_instead_of_passing(tmp_path):
+    rows = [(i % 2, f"day {i}", i) for i in range(60)]
+    path = write_csv(tmp_path, ["target", "when", "x"], rows)
+    result = run_checks(path, CLAIM, target="target", time="when")
+    assert not [f for f in result["findings"] if f["check"] in ("time_drift", "rank_stability")]
+    assert any("0개만 해석되어" in note for note in result["notes"])
+
+
+@pytest.mark.parametrize("positive", [None, "불량"])
+def test_named_failure_label_is_the_positive_class(tmp_path, positive):
+    rows = [("불량" if i < 10 else "정상", i) for i in range(100)]
+    path = write_csv(tmp_path, ["result", "x"], rows)
+    stats = detected(run_checks(path, CLAIM, target="result", positive=positive), "class_imbalance")["statistics"]
+    assert stats["positive_rate"] == 0.1
+
+
+def test_unknown_positive_label_is_rejected(tmp_path):
+    path = write_csv(tmp_path, ["result", "x"], [("불량", 1), ("정상", 2)] * 20)
+    with pytest.raises(ValueError, match="Positive label"):
+        run_checks(path, CLAIM, target="result", positive="fail")
+
+
+@pytest.mark.parametrize("claim", ["s059는 불량의 원인이 아니다", "We do not claim x causes failures"])
+def test_denied_causation_is_not_a_leap(tmp_path, claim):
+    path = write_csv(tmp_path, ["target", "x"], [(i % 2, i) for i in range(40)])
+    leap, = [f for f in run_checks(path, claim, target="target")["findings"] if f["check"] == "causal_leap"]
+    assert not leap["triggered"]

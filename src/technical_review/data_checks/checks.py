@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import random
 import re
 import statistics
 from datetime import datetime, timezone
@@ -103,7 +104,7 @@ def _rounded(value, key=None):
     if not isinstance(value, float):
         return value
     # Keep tiny p-values visible: four significant figures instead of four decimals.
-    return float(f"{value:.4g}") if key == "p" else round(value, 4)
+    return float(f"{value:.4g}") if key in ("p", "q", "q_min") else round(value, 4)
 
 
 def _compare(features, first, second, minimum):
@@ -202,7 +203,8 @@ def _ranking(features, labels, ids):
     return sorted(strength, key=lambda name: (-strength[name], name)), strength
 
 
-def _rank_stability(add, features, labels, first, second, top_k=10):
+def _rank_stability(add, features, labels, first, second, top_k=10, null_reps=20):
+    """Compare the time-ordered halves with random halves of the same rows, so ordinary sampling noise sets the bar."""
     if len(features) < 2 * top_k:
         return
     overall, strength = _ranking(features, labels, range(len(labels)))
@@ -210,25 +212,48 @@ def _rank_stability(add, features, labels, first, second, top_k=10):
     if not overall or any(len(order) < top_k for order in halves):
         return
     best = overall[0]
-    ranks = [order.index(best) + 1 if best in order else None for order in halves]
-    kept = sorted(set(halves[0][:top_k]) & set(halves[1][:top_k]))
-    triggered = len(kept) <= 3 or any(rank is None or rank > top_k for rank in ranks)
+
+    def measure(orders):
+        ranks = [order.index(best) + 1 if best in order else None for order in orders]
+        worst = max(len(features) + 1 if rank is None else rank for rank in ranks)
+        return ranks, worst, len(set(orders[0][:top_k]) & set(orders[1][:top_k]))
+
+    ranks, worst, kept = measure(halves)
+    rng = random.Random(0)
+    rows = [*first, *second]
+    null_worst, null_kept = [], []
+    for _ in range(null_reps):
+        shuffled = rows[:]
+        rng.shuffle(shuffled)
+        orders = [_ranking(features, labels, ids)[0] for ids in (shuffled[:len(first)], shuffled[len(first):])]
+        _, w, k = measure(orders)
+        null_worst.append(w)
+        null_kept.append(k)
+    triggered = worst > max(null_worst) or kept < min(null_kept)
     shown = ["제외" if rank is None else f"{rank}위" for rank in ranks]
     add("rank_stability", triggered, "high",
         dict(column=best, auc=strength[best], rank_first=ranks[0], rank_second=ranks[1],
-             top_first=halves[0][:top_k], top_second=halves[1][:top_k], top_overlap=len(kept)),
-        f"전체에서 가장 강한 변수 {best}는 시간순 전반부 {shown[0]}, 후반부 {shown[1]}이며, "
-        f"전반부 상위 {top_k}개 중 후반부 상위 {top_k}개에 남은 변수는 {len(kept)}개입니다.",
-        "'가장 강한 변수'가 시기마다 바뀌면 그 변수를 원인이나 핵심 지표로 볼 근거가 약합니다.",
+             top_first=halves[0][:top_k], top_second=halves[1][:top_k], top_overlap=kept,
+             random_splits=null_reps, random_worst_rank_max=max(null_worst),
+             random_overlap_min=min(null_kept), random_overlap_median=sorted(null_kept)[null_reps // 2]),
+        f"전체에서 가장 강한 변수 {best}는 시간순 전반부 {shown[0]}, 후반부 {shown[1]}입니다. "
+        f"시간과 무관하게 무작위로 반씩 나눈 {null_reps}번에서는 가장 낮을 때도 {max(null_worst)}위였습니다. "
+        f"전반부 상위 {top_k}개 중 후반부 상위 {top_k}개에 남은 변수는 {kept}개입니다"
+        f"(무작위 분할에서는 {min(null_kept)}~{max(null_kept)}개).",
+        "가장 강한 변수가 무작위로 나눌 때보다 시간순으로 나눌 때 크게 바뀌면 공정이나 수집 조건이 시기에 따라 달라졌다는 "
+        "신호이며, 그 변수를 원인이나 핵심 지표로 볼 근거가 약합니다.",
         "시간순으로 나눈 구간마다 상위 변수가 유지되는지 확인한 뒤 해석하고, 바뀐 변수는 공정 지식으로 따로 검증하세요.")
 
-
-def _drift(add, features, labels, times):
+def _drift(add, notes, features, labels, times):
     pairs = sorted((t, i) for i, v in enumerate(times) if (t := _timestamp(v)) is not None)
     ordered = [i for _, i in pairs]
     mid = len(ordered) // 2
     first, second = ordered[:mid], ordered[mid:]
     excluded = len(times) - len(ordered)
+    if len(ordered) < 20 or 2 * len(ordered) < len(times):
+        notes.append(f"시간 값 {len(times)}개 중 {len(ordered)}개만 해석되어 시간 변화와 순위 안정성 검사를 생략했습니다. "
+                     "숫자(유닉스 시각)나 ISO 8601 형식(예: 2008-07-19 11:55:00)을 사용하세요.")
+        return
     mitigation = "무작위 교차 검증 대신 시간순으로 데이터를 나누고 분포 변화 후 다시 검증하세요."
     if labels:
         def counts(ids):
@@ -255,6 +280,36 @@ def _drift(add, features, labels, times):
         "미래 데이터에서 모델 성능이 달라질 수 있습니다.", mitigation)
 
 
+_POSITIVE_WORDS = {"1", "1.0", "true", "yes", "y", "fail", "failed", "failure", "defect", "defective", "positive",
+                   "abnormal", "불량", "실패", "이상", "양성", "결함"}
+# A cue followed (Korean) or preceded (English) by one of these is a denial, not a causal claim.
+_NEGATION_AFTER = ("아니", "아님", "없", "않", "모르")
+_NEGATION_BEFORE = ("not ", "no ", "n't ", "never ")
+
+
+def _same_number(value, text):
+    try:
+        return float(text) == value
+    except ValueError:
+        return False
+
+
+def _shown_value(value):
+    return f"'{int(value) if isinstance(value, float) and value.is_integer() else value}'"
+
+
+def _asserted_cues(text):
+    cues = []
+    for cue in _CAUSAL_CUES:
+        for match in re.finditer(re.escape(cue), text):
+            after = text[match.end():match.end() + 12]
+            before = text[max(0, match.start() - 20):match.start()]
+            if not any(word in after for word in _NEGATION_AFTER) and not any(word in before for word in _NEGATION_BEFORE):
+                cues.append(cue)
+                break
+    return cues
+
+
 _CAUSAL_CUES = ("원인", "때문", "영향을 준", "영향을 미", "유발", "일으키", "결정한다",
                 "cause", "because", "leads to", "drives", "results in")
 _ACCURACY = re.compile(r"(?:정확도|accuracy)\D{0,12}?(\d+(?:\.\d+)?)\s*%|(\d+(?:\.\d+)?)\s*%\s*(?:의\s*)?(?:정확도|accuracy)",
@@ -264,7 +319,7 @@ _ACCURACY = re.compile(r"(?:정확도|accuracy)\D{0,12}?(\d+(?:\.\d+)?)\s*%|(\d+
 def _claim_checks(add, claim, labels):
     """Compare the strength of the claim's wording with what an observational table can show."""
     lowered = claim.lower()
-    cues = [cue for cue in _CAUSAL_CUES if cue in lowered]
+    cues = _asserted_cues(lowered)
     add("causal_leap", bool(cues), "high", dict(causal_cues=cues, supported_level="association"),
         (f"주장에 인과 표현({', '.join(repr(c) for c in cues)})이 있지만 관찰 데이터인 이 CSV로는 연관까지만 보일 수 있습니다."
          if cues else "주장에 인과 표현이 없어 관찰 데이터로 다룰 수 있는 연관 수준입니다."),
@@ -285,7 +340,7 @@ def _claim_checks(add, claim, labels):
 
 
 def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str | None = None,
-               group: str | None = None) -> dict:
+               group: str | None = None, positive: str | None = None) -> dict:
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         names = reader.fieldnames or []
@@ -322,9 +377,18 @@ def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str 
     labels = []
     if target is not None:
         values, _ = _column(columns[target])
-        classes = sorted(set(values) - {None})
+        classes = sorted(set(values) - {None}, key=str)
         if len(classes) == 2:
-            labels = [None if v is None else int(v == classes[1]) for v in values]
+            if positive is None:
+                known = [c for c in classes if str(c).strip().lower() in _POSITIVE_WORDS]
+                chosen = known[0] if len(known) == 1 else classes[1]
+            else:
+                matches = [c for c in classes if str(c) == positive or (isinstance(c, float) and _same_number(c, positive))]
+                if not matches:
+                    raise ValueError(f"Positive label {positive!r} is not one of the target values: {', '.join(map(str, classes))}.")
+                chosen = matches[0]
+            labels = [None if v is None else int(v == chosen) for v in values]
+            notes.append(f"{target}의 양성 값은 {_shown_value(chosen)}(으)로 보았습니다. 다르면 --positive로 지정하세요.")
         else:
             notes.append(f"{target}의 결측 제외 값이 {len(classes)}종이므로 이진 클래스 검사를 생략했습니다.")
     features = {}
@@ -344,14 +408,26 @@ def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str 
     mitigation = "클래스별 수집 절차와 결측 처리 방식을 확인하세요."
     a, b = labels.count(1), labels.count(0)
     if min(a, b) >= 20:
+        tests, candidates = {}, {}
         for name, values in features.items():
             missing = [labels[i] for i, value in enumerate(values) if value is None]
             k1, k2 = missing.count(1), missing.count(0)
             triggered, p = _rates(k1, a, k2, b)
+            tests[name] = p
             if triggered:
-                add("missingness", True, "high", dict(column=name, rate_pos=k1 / a, rate_neg=k2 / b, p=p),
-                    f"{name}의 양성 결측률은 {k1 / a:.2%}, 음성 결측률은 {k2 / b:.2%}입니다(p={p:.4g}).",
+                candidates[name] = (k1, k2, p)
+        q = _adjust(tests)
+        for name, (k1, k2, p) in candidates.items():
+            if q[name] < 0.05:
+                add("missingness", True, "high", dict(column=name, rate_pos=k1 / a, rate_neg=k2 / b, p=p, q=q[name]),
+                    f"{name}의 양성 결측률은 {k1 / a:.2%}, 음성 결측률은 {k2 / b:.2%}입니다(BH 보정 q={q[name]:.4g}).",
                     impact, mitigation)
+        if candidates and not findings:
+            add("missingness", False, "medium",
+                dict(features_tested=len(tests), raw_candidates=sorted(candidates), q_min=min(q[n] for n in candidates)),
+                f"결측률이 클래스별로 다른 변수는 보정 전 {len(candidates)}개였지만 {len(tests)}개 변수에 대한 "
+                f"BH 보정 후에는 0개입니다(최소 q={min(q[n] for n in candidates):.4g}). 탐색 후보로만 보세요.",
+                impact, mitigation)
     if not findings:
         highest = max(rates, key=rates.get)
         add("missingness", False, "high", dict(column=highest, max_missing_rate=rates[highest]),
@@ -359,7 +435,7 @@ def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str 
     if labels:
         _binary_checks(add, features, labels, groups)
     if time is not None:
-        _drift(add, features, labels, columns[time])
+        _drift(add, notes, features, labels, columns[time])
 
     small = {key: len(ids) for key, ids in groups.items() if len(ids) < 30}
     widths = []
@@ -380,6 +456,6 @@ def run_checks(csv_path: Path, claim: str, target: str | None = None, time: str 
     return {
         "tool": "tech-review data-check", "version": __version__, "claim": claim,
         "dataset": {"path": str(csv_path), "sha256": digest, "rows": n, "columns": names},
-        "parameters": {"target": target, "time": time, "group": group},
+        "parameters": {"target": target, "time": time, "group": group, "positive": positive},
         "findings": findings, "traps": traps, "report_lines": lines, "notes": notes,
     }

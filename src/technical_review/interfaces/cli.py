@@ -205,13 +205,14 @@ def data_check(
     target: Annotated[str | None, typer.Option("--target")] = None,
     time: Annotated[str | None, typer.Option("--time")] = None,
     group: Annotated[str | None, typer.Option("--group")] = None,
+    positive: Annotated[str | None, typer.Option("--positive", help="Target value that marks the positive class.")] = None,
     output: Annotated[Path | None, typer.Option("--output")] = None,
 ) -> None:
     """Check a CSV for common data interpretation pitfalls."""
     from technical_review.data_checks import run_checks
 
     try:
-        result = run_checks(csv_path, claim, target, time, group)
+        result = run_checks(csv_path, claim, target, time, group, positive)
         if output is not None:
             report = output.with_suffix(".txt")
             if len({csv_path.resolve(), output.resolve(), report.resolve()}) != 3:
