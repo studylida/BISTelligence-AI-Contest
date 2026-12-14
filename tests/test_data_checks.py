@@ -1,0 +1,154 @@
+"""Synthetic test data only."""
+
+import csv
+import json
+import random
+from datetime import date, timedelta
+
+import pytest
+from typer.testing import CliRunner
+
+from technical_review.data_checks import run_checks
+from technical_review.interfaces.cli import app
+
+CLAIM = "Features predict the target."
+
+
+def write_csv(tmp_path, header, rows):
+    path = tmp_path / "synthetic.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(header)
+        writer.writerows(rows)
+    return path
+
+
+def detected(result, check):
+    finding, = [f for f in result["findings"] if f["check"] == check and f["triggered"]]
+    assert any(
+        trap["category"] == "data_interpretation" and trap["statement"] == finding["message"]
+        and trap["evidence_line"].startswith(f"[{check}] TRIGGERED ")
+        for trap in result["traps"]
+    )
+    return finding
+
+
+def test_informative_missingness(tmp_path):
+    rng = random.Random(1)
+    rows = [(y, None if i < (40 if y else 5) else rng.random()) for y in (0, 1) for i in range(100)]
+    path = write_csv(tmp_path, ["target", "lab"], rows)
+    stats = detected(run_checks(path, CLAIM, target="target"), "missingness")["statistics"]
+    assert (stats["column"], stats["rate_pos"], stats["rate_neg"]) == ("lab", 0.4, 0.05)
+
+
+def test_class_imbalance(tmp_path):
+    labels = [1] * 6 + [0] * 194
+    random.Random(2).shuffle(labels)
+    path = write_csv(tmp_path, ["target"], [(y,) for y in labels])
+    finding = detected(run_checks(path, CLAIM, target="target"), "class_imbalance")
+    assert finding["severity"] == "high"
+    assert finding["statistics"]["majority_baseline_accuracy"] == 0.97
+
+
+def test_leakage(tmp_path):
+    rng = random.Random(3)
+    rows = [(y, y * 10 + rng.random() / 10, rng.random()) for y in [0, 1] * 100]
+    path = write_csv(tmp_path, ["target", "leak", "noise"], rows)
+    result = run_checks(path, CLAIM, target="target")
+    stats = detected(result, "leakage")["statistics"]
+    assert stats["column"] == "leak"
+    assert stats["auc"] >= 0.98
+    assert sum(f["check"] == "leakage" for f in result["findings"]) == 1
+
+
+def test_multiple_comparisons(tmp_path):
+    rng = random.Random(42)
+    features = [f"noise{i}" for i in range(40)]
+    rows = [[i % 2, *(rng.random() for _ in features)] for i in range(60)]
+    path = write_csv(tmp_path, ["target", *features], rows)
+    stats = detected(run_checks(path, CLAIM, target="target"), "multiple_comparisons")["statistics"]
+    assert stats["features_tested"] == 40
+    assert stats["raw_significant"] > 0
+    assert stats["bh_significant"] < stats["raw_significant"]
+
+
+def test_simpson(tmp_path):
+    rng = random.Random(4)
+    rows = []
+    for group, offset, positives in [("A", 0, 90), ("B", 10, 10)]:
+        for i in range(100):
+            y = int(i < positives)
+            rows.append((y, group, offset + y + rng.random(), i))
+    path = write_csv(tmp_path, ["target", "group", "score", "index"], rows)
+    result = run_checks(path, CLAIM, target="target", group="group")
+    stats = detected(result, "simpson")["statistics"]
+    assert stats["column"] == "score"
+    assert stats["overall_r"] <= -0.10
+    assert all(stats["group_r"][g] > 0 for g in ("A", "B"))
+    assert sum(f["check"] == "simpson" for f in result["findings"]) == 1
+
+
+def iso_day(i):
+    return (date(2024, 1, 1) + timedelta(days=i)).isoformat()
+
+
+def test_time_drift(tmp_path):
+    rows = [(int(i % 100 < (20 if i < 100 else 60)), iso_day(i)) for i in range(200)]
+    random.Random(5).shuffle(rows)
+    path = write_csv(tmp_path, ["target", "date"], rows)
+    stats = detected(run_checks(path, CLAIM, target="target", time="date"), "time_drift")["statistics"]
+    assert (stats["rate_first"], stats["rate_second"]) == (0.2, 0.6)
+
+
+def test_small_sample(tmp_path):
+    rng = random.Random(6)
+    path = write_csv(tmp_path, ["target", "x"], [(i % 2, rng.random()) for i in range(12)])
+    assert detected(run_checks(path, CLAIM, target="target"), "small_sample")["statistics"]["n"] == 12
+
+
+def test_clean_data_has_one_summary_per_check(tmp_path):
+    rng = random.Random(7)
+    rows = [(i % 2, i // 100, iso_day(i), rng.random(), rng.random(), rng.random()) for i in range(300)]
+    path = write_csv(tmp_path, ["target", "group", "date", "x", "y", "z"], rows)
+    result = run_checks(path, CLAIM, target="target", group="group", time="date")
+    assert result["traps"] == []
+    leakage, simpson = [f for f in result["findings"] if f["check"] in ("leakage", "simpson")]
+    assert leakage["statistics"]["column"] in ("x", "y", "z")
+    assert simpson["statistics"]["features_compared"] == 3
+    for summary in (leakage, simpson):
+        check = summary["check"]
+        assert not summary["triggered"]
+        assert sum(line.startswith(f"[{check}] ok ") for line in result["report_lines"]) == 1
+
+
+def test_unknown_column(tmp_path):
+    path = write_csv(tmp_path, ["target"], [(0,), (1,)])
+    with pytest.raises(ValueError, match="unknown"):
+        run_checks(path, CLAIM, target="unknown")
+
+
+def test_single_row(tmp_path):
+    path = write_csv(tmp_path, ["target"], [(1,)])
+    with pytest.raises(ValueError, match="at least 2"):
+        run_checks(path, CLAIM, target="target")
+
+
+def test_determinism(tmp_path):
+    rng = random.Random(8)
+    path = write_csv(tmp_path, ["target", "x"], [(i % 2, rng.random()) for i in range(200)])
+    assert run_checks(path, CLAIM, target="target") == run_checks(path, CLAIM, target="target")
+
+
+def test_data_check_cli(tmp_path):
+    rng = random.Random(9)
+    path = write_csv(tmp_path, ["target", "x"], [(i % 2, rng.random()) for i in range(200)])
+    output = tmp_path / "report.json"
+    result = CliRunner().invoke(app, [
+        "data-check", "--csv", str(path), "--claim", CLAIM, "--target", "target", "--output", str(output),
+    ])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    report = output.with_suffix(".txt")
+    assert output.is_file() and report.is_file()
+    assert json.loads(output.read_text(encoding="utf-8")) == payload
+    assert report.read_text(encoding="utf-8").splitlines() == payload["report_lines"]

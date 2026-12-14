@@ -198,6 +198,33 @@ def uninstall(host: str, workspace: Workspace = Path(".")):
         raise typer.Exit(1) from None
 
 
+@app.command("data-check")
+def data_check(
+    csv_path: Annotated[Path, typer.Option("--csv")],
+    claim: Annotated[str, typer.Option("--claim")],
+    target: Annotated[str | None, typer.Option("--target")] = None,
+    time: Annotated[str | None, typer.Option("--time")] = None,
+    group: Annotated[str | None, typer.Option("--group")] = None,
+    output: Annotated[Path | None, typer.Option("--output")] = None,
+) -> None:
+    """Check a CSV for common data interpretation pitfalls."""
+    from technical_review.data_checks import run_checks
+
+    try:
+        result = run_checks(csv_path, claim, target, time, group)
+        if output is not None:
+            report = output.with_suffix(".txt")
+            if len({csv_path.resolve(), output.resolve(), report.resolve()}) != 3:
+                raise ValueError("CSV, JSON output and text report must have distinct paths.")
+            payload = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
+            output.write_text(payload, encoding="utf-8", newline="\n")
+            report.write_text("\n".join(result["report_lines"]), encoding="utf-8", newline="\n")
+        _json(result)
+    except (ValueError, OSError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from None
+
+
 def main() -> None:
     app()
 

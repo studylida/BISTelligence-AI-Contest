@@ -56,6 +56,12 @@ Before assessing, look for the traps a README will not tell the user. Search eac
 
 Record each trap as a `Claim` with a `trap` object (`category`, `severity`, `impact` under the user's conditions, `mitigation`) and bind it to a quoted source anchor or an actual experiment run. For a category with no trap, state "searched, none found" in the decision's search limitations together with what was searched. Do not invent a trap to fill a category.
 
+## When the user gives data and an interpretation
+
+When the user supplies a CSV with a conclusion drawn from it ("feature X predicts failures", "group A performs better"), check the interpretation before accepting it. Run `tech-review data-check --csv <file> --claim "<the user's interpretation>" [--target <col>] [--time <col>] [--group <col>] --output <dir>/<name>.json` with the output inside an allowed input root. It computes reproducible statistics for informative missingness, class imbalance and base-rate accuracy, single-feature leakage, multiple comparisons (Benjamini-Hochberg), Simpson-type reversals across groups, time drift and small samples.
+
+Import the generated `.txt` file with `tr_source_acquire` (`mode: file`) and record each triggered finding as a `Claim` with a `data_interpretation` trap anchored to its exact line. Report checks that ran without triggering as checked, not as proof that the interpretation holds. The checker does not see how the data was collected; ask about collection and labeling when a finding depends on it.
+
 ## Assess and recommend
 
 Submit requirements, capabilities, candidates, claims, assessments and solution combinations through the corresponding core operations. Keep assessments as pass, fail, unknown or not applicable with a reason. Do not average away a hard failure with a high aggregate score.
