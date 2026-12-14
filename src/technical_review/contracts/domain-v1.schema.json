@@ -1105,6 +1105,47 @@
           },
           "minItems": 0
         },
+        "trap": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "license",
+                "operational_failure",
+                "condition_break",
+                "data_interpretation"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "impact": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000,
+              "description": "What goes wrong under the user's own conditions."
+            },
+            "mitigation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "category",
+            "severity",
+            "impact",
+            "mitigation"
+          ],
+          "additionalProperties": false,
+          "description": "Optional pitfall marker. Evidence stays in source_anchors or experiment_run_refs."
+        },
         "interpretation_review": {
           "type": "string",
           "enum": [

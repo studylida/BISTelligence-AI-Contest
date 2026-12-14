@@ -186,10 +186,11 @@ def _validate_local_invariants(kind: str, data: dict) -> None:
     if kind == "Claim":
         for anchor in data["source_anchors"]:
             _validate_local_invariants("SourceAnchor", anchor)
-        if data["evidence_status"] in {"supported", "contradicted"} and not (
-            data["source_anchors"] or data["experiment_run_refs"]
-        ):
-            raise ReviewError("invalid_input", "A supported or contradicted claim needs source or experiment evidence.")
+        if not (data["source_anchors"] or data["experiment_run_refs"]):
+            if data.get("trap") is not None:
+                raise ReviewError("invalid_input", "A trap needs source or experiment evidence.", ["trap"])
+            if data["evidence_status"] in {"supported", "contradicted"}:
+                raise ReviewError("invalid_input", "A supported or contradicted claim needs source or experiment evidence.")
     if kind == "Decision":
         actions = data["next_actions"]
         action_ids = [action["id"] for action in actions]

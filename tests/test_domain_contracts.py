@@ -85,6 +85,46 @@ def test_anchor_requires_ordered_nonempty_range():
     assert error.value.code == "invalid_anchor"
 
 
+def claim_with_trap():
+    value = sample("Claim")
+    value["source_anchors"] = [{"receipt_ref": {"id": generate_id("source"), "entity_revision": 1},
+                                "kind": "text", "locator": "characters", "start": 0, "end": 4, "excerpt": "text"}]
+    value["experiment_run_refs"] = []
+    value["trap"] = {
+        "category": "operational_failure",
+        "severity": "high",
+        "impact": "Offline jobs fail when the license server is unreachable.",
+        "mitigation": "Activate an offline license before starting the job.",
+    }
+    return value
+
+
+def test_claim_with_source_backed_trap():
+    validate("Claim", claim_with_trap())
+
+
+def test_claim_rejects_unknown_trap_category():
+    value = claim_with_trap()
+    value["trap"]["category"] = "unknown"
+    with pytest.raises(ReviewError) as error:
+        validate("Claim", value)
+    assert error.value.code == "invalid_input"
+
+
+def test_claim_trap_requires_evidence():
+    value = claim_with_trap()
+    value.update(source_anchors=[], evidence_status="unresolved")
+    with pytest.raises(ReviewError, match=r"A trap needs source or experiment evidence\.") as error:
+        validate("Claim", value)
+    assert error.value.code == "invalid_input"
+
+
+def test_claim_without_trap_still_validates():
+    value = sample("Claim")
+    value.update(source_anchors=[], experiment_run_refs=[], evidence_status="unresolved")
+    validate("Claim", value)
+
+
 def test_host_assumption_cannot_claim_explicit_user_confirmation():
     value = sample("Requirement")
     value.update(origin="host_assumption", confirmation="explicit")
