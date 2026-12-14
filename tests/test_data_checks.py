@@ -102,6 +102,14 @@ def test_time_drift(tmp_path):
     assert (stats["rate_first"], stats["rate_second"]) == (0.2, 0.6)
 
 
+def test_time_drift_of_rare_outcome(tmp_path):
+    # Synthetic: the positive rate halves (8% -> 4%), a 4-point change.
+    rows = [(int(i % 100 < (8 if i < 1000 else 4)), iso_day(i)) for i in range(2000)]
+    path = write_csv(tmp_path, ["target", "date"], rows)
+    stats = detected(run_checks(path, CLAIM, target="target", time="date"), "time_drift")["statistics"]
+    assert (stats["rate_first"], stats["rate_second"]) == (0.08, 0.04)
+
+
 def test_small_sample(tmp_path):
     rng = random.Random(6)
     path = write_csv(tmp_path, ["target", "x"], [(i % 2, rng.random()) for i in range(12)])

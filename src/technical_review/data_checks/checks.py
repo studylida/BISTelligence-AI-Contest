@@ -208,6 +208,9 @@ def _drift(add, features, labels, times):
         k1, n1 = counts(first)
         k2, n2 = counts(second)
         triggered, p = _rates(k1, n1, k2, n2)
+        # A rare outcome can halve without moving 10 points; flag a 1.5x relative change too.
+        lo, hi = sorted((k1 * n2, k2 * n1))
+        triggered = triggered or (p < 0.01 and 2 * hi >= 3 * lo)
         add("time_drift", triggered, "high",
             dict(excluded=excluded, rate_first=k1 / n1 if n1 else None,
                  rate_second=k2 / n2 if n2 else None, p=p),
