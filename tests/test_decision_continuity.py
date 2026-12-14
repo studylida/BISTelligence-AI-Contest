@@ -366,7 +366,7 @@ def test_explicit_replacement_accounts_for_previous_gate_and_preserves_original_
 def test_retirement_is_explicit_and_does_not_create_an_experiment_pass(scenario):
     scenario.build_analysis()
     first = scenario.ok("tr_decision_submit", decision=_gated_decision(scenario))["decision"]
-    payload = scenario.decision_payload(recommendation_type="validate_first", gate_resolutions=[{
+    payload = scenario.decision_payload(gate_resolutions=[{
         "previous_decision_ref": ref(first), "gate_id": first["gate_conditions"][0]["id"],
         "disposition": "retired", "current_gate_ids": [], "reason": "The declared scope no longer includes this synthetic capability.",
         "evidence_refs": [],
@@ -435,7 +435,7 @@ def test_comparison_evidence_claims_are_in_current_semantic_review_scope(scenari
     solution = _comparison_solution(scenario)
     solution["choices"][0]["comparison"]["evidence_refs"] = [ref(saved)]
     scenario.solution = scenario.ok("tr_analysis_submit", items=[{"kind": "SolutionPlan", "payload": solution}])["entities"][0]["payload"]
-    decision = scenario.ok("tr_decision_submit", decision=scenario.decision_payload(recommendation_type="validate_first"))["decision"]
+    decision = scenario.ok("tr_decision_submit", decision=_gated_decision(scenario))["decision"]
     result = scenario.ok("tr_work_next")
     assert any(item["target_ref"] == ref(saved) and item["kind"] == "semantic_review" for item in result["readiness"]["blockers"])
     assert decision["selected_solution_ref"] == ref(scenario.solution)

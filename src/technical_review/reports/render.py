@@ -347,6 +347,18 @@ def _approval_lines(decision, actions, allowed, gated, papers):
     return lines
 
 
+def _summary_actions(actions, allowed, gated, *, start_now):
+    rows = []
+    for number, action in enumerate(actions, 1):
+        if (action["id"] in allowed) != start_now:
+            continue
+        rows.append(f"| {_action_status(action, allowed, gated)} | {md(action['description'])} | "
+                    f"{_plain_actions(action.get('depends_on', []), actions)} | {_link('상세', f'action-{number}')} |")
+    if not rows:
+        return ["지금 시작할 일 없음." if start_now else "기록된 보류 항목 없음."]
+    return ["| 상태 | 할 일 | 먼저 할 일 | 상세 |", "|---|---|---|---|", *rows]
+
+
 def markdown(data):
     decision, entities, choices = sections(data)
     allowed, gated = set(decision["allowed_next_actions"]), set(decision["gated_actions"])
@@ -361,34 +373,42 @@ def markdown(data):
                  ("의사결정 요약", "summary"), ("함정 목록", "traps"), ("판정 원문", "decision"), ("행동과 진행 조건", "actions"),
                  ("기술 근거", "evidence"), ("조사·실행 한계", "limitations")]), "",
              _anchor("summary"), "## 의사결정 요약", "",
-             f"**권고: {LABELS[decision['recommendation_type']]}**", "",
+             "### 결정 범위", "", md(data["case"]["goal"] or "결정 목적 미기록."), "",
              f"적용 범위: {md(decision['scope'])}", "",
-             *_approval_lines(decision, actions, allowed, gated, papers),
-             f"함정 {len(traps)}건이 기록되었습니다. 근거와 대응은 {_link('함정 목록', 'traps')}에 있습니다." if traps
-             else f"기록된 함정 없음. 탐색 범위는 {_link('함정 목록', 'traps')} 참조.", "",
-             f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
-             "각 항목의 '상세' 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
-    lines += condition_lines(data, plain=True)
-    lines += ["", "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
+             "### 추천 경로", "", f"**권고: {LABELS[decision['recommendation_type']]}**", ""]
+    if choices:
+        lines += ["| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
     for number, choice in enumerate(choices, 1):
         cells = [md(choice[key]) for key in ["capability", "strategy", "candidates"]]
         lines.append("| " + " | ".join([*cells, _link("상세", f"choice-{number}")]) + " |")
     if not choices:
-        lines += ["", "선택된 기능별 방안 없음."]
-    lines += ["", _anchor("summary-actions"), "### 지금 할 일과 보류할 일", "",
-              "허용된 일에도 '먼저 할 일'이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.", "",
-              "| 상태 | 할 일 | 먼저 할 일 | 상세 |", "|---|---|---|---|"]
-    for number, action in enumerate(actions, 1):
-        lines.append(f"| {_action_status(action, allowed, gated)} | {md(action['description'])} | "
-                     f"{_plain_actions(action.get('depends_on', []), actions)} | {_link('상세', f'action-{number}')} |")
-    if not actions:
-        lines += ["", "기록된 다음 행동 없음."]
-    lines += ["", _anchor("summary-gates"), "### 진행하기 전에 통과해야 할 조건", ""]
+        lines.append("선택된 기능별 방안 없음.")
+    lines += ["", "### 선택 이유", "", md(decision["rationale"] or "선택 이유 미기록."), "",
+              "### 직접 만들 부분", ""]
+    work = []
+    for choice in choices:
+        parts = [value for value in (choice["change"], choice["integration"]) if value.strip()]
+        if parts:
+            work.append(f"- {md(choice['capability'])} — {md(' · '.join(parts))}")
+    lines += work or ["기록된 개발·통합 작업 없음."]
+    lines += ["", _anchor("summary-actions"), "### 지금 시작할 일", ""]
+    if allowed:
+        lines += ["허용된 일에도 '먼저 할 일'이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.", ""]
+    lines += _summary_actions(actions, allowed, gated, start_now=True)
+    lines += ["", _anchor("summary-gates"), "### 진행 조건", ""]
     for number, gate in enumerate(decision["gate_conditions"], 1):
         lines += [f"- **{md(gate['condition'])}** 통과 기준: {md(gate['pass_criteria'])} "
-                  f"통과 전 보류: {_plain_actions(gate['blocked_action_ids'], actions)}. {_link('상세', f'gate-{number}')}"]
+                  f"통과 전 보류: {_plain_actions(gate['blocked_action_ids'], actions)}. "
+                  f"실패 시: {md(gate['on_failure'])} {_link('상세', f'gate-{number}')}"]
     if not decision["gate_conditions"]:
         lines.append("기록된 진행 조건 없음.")
+    lines += ["", "### 보류할 일", "", *_summary_actions(actions, allowed, gated, start_now=False), "",
+              *_approval_lines(decision, actions, allowed, gated, papers),
+              f"함정 {len(traps)}건이 기록되었습니다. 근거와 대응은 {_link('함정 목록', 'traps')}에 있습니다." if traps
+              else f"기록된 함정 없음. 탐색 범위는 {_link('함정 목록', 'traps')} 참조.", "",
+              f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
+              "각 항목의 '상세' 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
+    lines += condition_lines(data, plain=True)
     lines += ["", "### 아직 답하지 못한 질문", ""]
     for number, issue in enumerate(decision["unresolved_issues"], 1):
         lines += [f"- {md(issue['question'])} (영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; "

@@ -207,6 +207,18 @@ def check_candidate_comparisons(tx, solution: dict) -> None:
 
 
 def check_action_graph(decision: dict) -> None:
+    if decision["recommendation_type"] == "validate_first":
+        if not decision["gate_conditions"]:
+            fail("invalid_gate", "validate_first requires at least one gate_conditions entry with a question, "
+                 "pass threshold, actions on success and an alternative on failure.", "gate_conditions")
+        for index, gate in enumerate(decision["gate_conditions"]):
+            for field, purpose in (("condition", "the key question"), ("pass_criteria", "the pass threshold"),
+                                   ("on_failure", "the alternative choice if verification fails")):
+                if not gate[field].strip():
+                    fail("invalid_gate", f"Set {field} to {purpose}.", f"gate_conditions[{index}].{field}")
+            if not gate["blocked_action_ids"]:
+                fail("invalid_gate", "Specify at least one action to take when the gate passes.",
+                     f"gate_conditions[{index}].blocked_action_ids")
     actions = {action["id"]: action for action in decision["next_actions"]}
     if len(actions) != len(decision["next_actions"]):
         fail("duplicate_action", "Action identifiers must be unique.")
@@ -263,10 +275,27 @@ def mitigated_candidate_failures(assessments: list[dict]) -> set[int]:
     The passing assessment's applies_when records the changed condition, such as a purchased
     commercial license, so the failure no longer applies to the selected use.
     """
-    passing = {(a["target_ref"]["id"], a["requirement_ref"]["id"]) for a in assessments
-               if a["target_kind"] == "candidate" and a["result"] == "pass"}
-    return {id(a) for a in assessments if a["target_kind"] == "candidate" and a["result"] == "fail"
-            and (a["target_ref"]["id"], a["requirement_ref"]["id"]) in passing}
+    passing = {}
+    for item in assessments:
+        if item["target_kind"] == "candidate" and item["result"] == "pass":
+            key = item["target_ref"]["id"], item["requirement_ref"]["id"]
+            passing.setdefault(key, {})[" ".join(item["applies_when"].split())] = item["id"]
+    mitigated = set()
+    for item in assessments:
+        if item["target_kind"] != "candidate" or item["result"] != "fail":
+            continue
+        candidate, requirement = item["target_ref"]["id"], item["requirement_ref"]["id"]
+        conditions = passing.get((candidate, requirement), {})
+        condition = " ".join(item["applies_when"].split())
+        if condition in conditions:
+            fail("contradictory_candidate_assessments",
+                 f"Candidate {candidate}, requirement {requirement}: fail {item['id']} and pass "
+                 f"{conditions[condition]} have the same applies_when. Resolve the contradiction by "
+                 "re-checking the assessments or recording the changed condition in applies_when.",
+                 "applies_when")
+        if any(conditions):  # At least one nonblank condition remains distinct from the failure.
+            mitigated.add(id(item))
+    return mitigated
 
 
 def decision_claim_refs(tx, decision: dict) -> list[dict]:
@@ -350,12 +379,11 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
             fail("unresolved_requirement", "A decision-changing requirement is not determined yet.")
         if requirement["strength"] != "hard":
             continue
-        results = [a for a in assessments if a["requirement_ref"] == ref(requirement)]
+        results = [a for a in assessments if a["requirement_ref"] == ref(requirement) and id(a) not in mitigated]
         if recommendation == "proceed":
             if requirement["value_status"] != "confirmed" or requirement["confirmation"] != "explicit":
                 fail("unconfirmed_hard_requirement", "Unconditional proceeding requires confirmed hard constraints.")
-        if recommendation in {"proceed", "proceed_with_conditions"} and any(
-                a["result"] == "fail" and id(a) not in mitigated for a in results):
+        if recommendation in {"proceed", "proceed_with_conditions"} and any(a["result"] == "fail" for a in results):
             fail("hard_requirement_failed", "The selected solution or component violates a hard requirement.")
         if recommendation == "proceed":
             # A whole-solution assessment is essential for shared/integration constraints.

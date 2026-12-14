@@ -15,7 +15,8 @@ import time
 import pytest
 
 from technical_review.application.service import ReviewEngine
-from technical_review.domain import content_payload, extract_refs, generate_id, utc_now
+from technical_review.application.checks import check_action_graph, mitigated_candidate_failures
+from technical_review.domain import ReviewError, content_payload, extract_refs, generate_id, utc_now
 from technical_review.experiments import RunOutcome
 
 
@@ -448,6 +449,69 @@ def _validate_first_payload(scenario):
                                      "verification_action_id": verification["id"], "blocked_action_ids": [blocked["id"]],
                                      "pass_criteria": verification["acceptance_criteria"], "on_failure": "Choose another candidate."}])
     return payload
+
+
+def test_validate_first_requires_a_gate_even_with_a_next_action(scenario):
+    scenario.build_analysis()
+    payload = scenario.decision_payload(recommendation_type="validate_first")
+    result = scenario.call("tr_decision_submit", decision=payload)
+    assert "gate_conditions" in result["error"]["message"]
+    payload["recommendation_type"] = "proceed"
+    scenario.ok("tr_decision_submit", decision=payload)
+
+
+@pytest.mark.parametrize(("field", "empty"), [
+    ("condition", "  "), ("pass_criteria", "  "), ("blocked_action_ids", []), ("on_failure", "  "),
+])
+def test_validate_first_identifies_incomplete_gate(scenario, field, empty):
+    scenario.build_analysis()
+    payload = _validate_first_payload(scenario)
+    payload["gate_conditions"][0][field] = empty
+    result = scenario.call("tr_decision_submit", decision=payload)
+    assert result["status"] == "error"
+    assert field in str(result["error"]["field_paths"])
+
+
+def test_validate_first_rejects_empty_blocked_actions_even_when_another_gate_covers_all_actions(scenario):
+    scenario.build_analysis()
+    payload = _validate_first_payload(scenario)
+    gates = payload["gate_conditions"]
+    gates.append({**gates[0], "id": generate_id("gate"), "blocked_action_ids": []})
+    with pytest.raises(ReviewError) as exc:
+        check_action_graph(payload)
+    assert exc.value.code == "invalid_gate"
+    assert exc.value.field_paths == ["gate_conditions[1].blocked_action_ids"]
+
+
+def test_validate_first_accepts_complete_gate(scenario):
+    scenario.build_analysis()
+    check_action_graph(_validate_first_payload(scenario))
+
+
+@pytest.mark.parametrize("condition", ["Synthetic license", "   "])
+def test_same_condition_contradiction_blocks_even_with_another_pass(scenario, condition):
+    scenario.build_analysis()
+    failed = _candidate_assessment(scenario, "fail", condition)
+    passed = _candidate_assessment(scenario, "pass", f" {condition} ")
+    changed = _candidate_assessment(scenario, "pass", "Purchased synthetic license")
+    scenario.ok("tr_analysis_submit", items=[{"kind": "RequirementAssessment", "payload": item}
+                                             for item in (failed, changed, passed)])
+    result = scenario.call("tr_decision_submit", decision=_validate_first_payload(scenario))
+    error = result["error"]
+    assert error["code"] == "contradictory_candidate_assessments"
+    for item in (scenario.candidate, scenario.req, failed, passed):
+        assert item["id"] in error["message"]
+    assert "Resolve the contradiction" in error["message"]
+
+
+def test_unrelated_or_blank_pass_cannot_mitigate_a_candidate_failure(scenario):
+    scenario.build_analysis()
+    failed = _candidate_assessment(scenario, "fail", "Synthetic baseline")
+    passed = _candidate_assessment(scenario, "pass", "Changed synthetic inputs")
+    for field in ("target_ref", "requirement_ref"):
+        unrelated = {**passed, field: {"id": "unrelated", "entity_revision": 1}}
+        assert not mitigated_candidate_failures([failed, unrelated])
+    assert not mitigated_candidate_failures([failed, {**passed, "applies_when": ""}])
 
 
 @pytest.mark.parametrize("mitigated", [False, True])

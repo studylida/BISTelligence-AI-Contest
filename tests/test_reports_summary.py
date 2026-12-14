@@ -230,7 +230,7 @@ def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issu
     assert decision["scope"] in summary and decision["scope"] in appendix
     assert "권고: 조건부 진행" in summary and "권고: 조건부 진행" in appendix
     assert "수정하여 활용" in summary and "수정하여 활용" in appendix
-    assert decision["rationale"] not in summary and decision["rationale"] in appendix
+    assert decision["rationale"] in summary and decision["rationale"] in appendix
     for action in decision["next_actions"]:
         assert action["description"] in summary and action["description"] in appendix
         assert action["acceptance_criteria"] in appendix
@@ -327,7 +327,9 @@ def test_no_selected_solution_or_recorded_actions_is_explicit():
                             gated_actions=[], gate_conditions=[], unresolved_issues=[])
     summary = markdown(data).split('<a id="tr-appendix"></a>', 1)[0]
     assert "선택된 기능별 방안 없음" in summary
-    assert "기록된 다음 행동 없음" in summary
+    assert "기록된 개발·통합 작업 없음" in summary
+    assert "지금 시작할 일 없음" in summary
+    assert "기록된 보류 항목 없음" in summary
     assert "기록된 진행 조건 없음" in summary
     assert "모든 위험의 부재를 보증하지 않음" in summary
 
@@ -413,7 +415,24 @@ def test_legacy_confirmed_assumption_does_not_invent_a_confirmation_record():
     assert "확인 선언의 출처" not in report
 
 
-def test_summary_opens_with_approval_scope_effort_and_pass_criteria():
+@pytest.mark.parametrize("renderer", [markdown, html_report])
+def test_summary_orders_the_decision_before_conditions_and_traps(renderer):
+    data = snapshot()
+    decision = data["decision"]
+    choice = data["entities"][2]["payload"]["choices"][0]
+    decision["next_actions"].reverse()
+    report = renderer(data).split('id="tr-summary"', 1)[1]
+    ordered = ["결정 범위", data["case"]["goal"], decision["scope"], "추천 경로", "Synthetic component",
+               "선택 이유", decision["rationale"], "직접 만들 부분", choice["change_boundary"],
+               *choice["integration_work"], "지금 시작할 일", decision["next_actions"][1]["description"],
+               "진행 조건", decision["gate_conditions"][0]["condition"], "보류할 일",
+               decision["next_actions"][0]["description"], 'id="tr-traps"']
+    for value in ordered:
+        assert value in report
+        report = report.split(value, 1)[1]
+
+
+def test_summary_retains_approval_scope_effort_and_pass_criteria():
     summary = markdown(snapshot()).split("## 함정 목록", 1)[0]
     assert "**승인 요청 범위**: 지금 할 일 1건을 승인하고, 1건은 진행 조건을 통과할 때까지 보류합니다." in summary
     assert "**예상 기간·인력**: 미확인." in summary and "맡을 역할: Developer." in summary
