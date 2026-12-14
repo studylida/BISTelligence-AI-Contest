@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.5"
+RENDERER_VERSION = "1.6"
 TRAP_CATEGORIES = {
     "license": "라이선스·이용 조건",
     "operational_failure": "실제 장애·운영 문제",
@@ -77,11 +77,15 @@ def current_entities(data, kind):
     return list(latest.values())
 
 
-def condition_lines(data):
+def condition_lines(data, plain=False):
     lines = ["### 조건과 가정", ""]
     requirements = current_entities(data, "Requirement")
     for item in requirements:
         confirmation = "명시됨" if item["confirmation"] == "explicit" else "확인 필요"
+        if plain:
+            unsure = "" if item["confirmation"] == "explicit" and item["value_status"] == "confirmed" else " (확인 필요)"
+            lines.append(f"- 요구: {md(item['text'].rstrip('.'))}{unsure}")
+            continue
         lines.append(f"- 요구: {md(item['text'])} "
                      f"({md(ORIGINS.get(item['origin'], item['origin']))}; "
                      f"{md(VALUES.get(item['value_status'], item['value_status']))}; {confirmation}).")
@@ -90,8 +94,8 @@ def condition_lines(data):
         label = ASSUMPTIONS.get(item["status"], item["status"])
         if item["status"] == "confirmed" and not item.get("confirmation_evidence"):
             label = "확인 상태로 저장된 가정 · 확인 선언 상세 없음"
-        lines.append(f"- **{md(label)}**: {md(item['statement'])}. "
-                     f"확인 방법: {md(item['verification_method'])}.")
+        lines.append(f"- **{md(label)}**: {md(item['statement'].rstrip('.'))}. "
+                     f"확인 방법: {md(item['verification_method'].rstrip('.'))}.")
     if not requirements and not assumptions:
         lines.append("별도로 기록된 요구조건·가정 없음.")
     return lines
@@ -161,7 +165,7 @@ def _anchor(target):
 
 
 def _action_status(action, allowed, gated):
-    return "허용" if action["id"] in allowed else "게이트 통과 후" if action["id"] in gated else "계획"
+    return "허용" if action["id"] in allowed else "진행 조건 통과 후" if action["id"] in gated else "계획"
 
 
 _MARKUP = re.compile(r"^(?:[-=*_`~#>|{}\[\]():;.\s]+|```.*|\{[^}]*\}|#{1,6}\s.*|(?:def|class|async def)\s.*|[\d.]+\s.{0,40})$")
@@ -266,19 +270,75 @@ def trap_lines(data, entities):
     return lines + [""]
 
 
-def _short(text, limit=40):
-    """A plain label for summary cross-references: the first clause, cut at a word boundary."""
-    first = re.split(r"(?<=[.?!。])\s", text.strip(), maxsplit=1)[0]
-    if len(first) <= limit:
-        return first.rstrip(".")
-    cut = first[:limit].rsplit(" ", 1)[0]
-    return (cut or first[:limit]) + "…"
+
+def _first_sentence(text):
+    """The first sentence in full; summary cells wrap instead of cutting it."""
+    return re.split(r"(?<=[.?!。])\s", text.strip(), maxsplit=1)[0].rstrip(".")
 
 
 def _plain_actions(identities, actions):
     by_id = {action["id"]: action for action in actions}
-    return ", ".join(md(_short(by_id[identity]["description"])) if identity in by_id else md(identity)
+    return ", ".join(md(_first_sentence(by_id[identity]["description"])) if identity in by_id else md(identity)
                      for identity in identities) or "없음"
+
+
+_PAPER_HOSTS = ("doi.org", "arxiv.org", "api.crossref.org", "openreview.net", "aclanthology.org",
+                "proceedings.neurips.cc", "papers.nips.cc", "proceedings.mlr.press", "dl.acm.org", "ieeexplore.ieee.org")
+_CITATIONS = re.compile(r"(?:인용\s*수?|피인용|cited by|citations?|is-referenced-by-count)\D{0,12}?(\d[\d,]*)", re.IGNORECASE)
+
+
+def _host(url):
+    return (urlsplit(url).hostname or "").lower() if url else ""
+
+
+def paper_sources(data, entities):
+    """Papers the review relied on, with why, recorded citation count and an official implementation if linked."""
+    papers = {}
+    for claim in current_entities(data, "Claim"):
+        receipts = [resolve(entities, anchor["receipt_ref"]) for anchor in claim.get("source_anchors", [])]
+        urls = [receipt["final_url"] or receipt["request_url"] or "" for receipt in receipts]
+        code = [url for url in urls if _host(url) == "github.com"]
+        for url in urls:
+            host = _host(url)
+            if any(host == name or host.endswith("." + name) for name in _PAPER_HOSTS):
+                entry = papers.setdefault(url, {"reasons": [], "citations": None, "code": []})
+                entry["reasons"].append(claim["statement"])
+                found = _CITATIONS.search(claim["statement"] + " " + claim.get("applies_when", ""))
+                if found and entry["citations"] is None:
+                    entry["citations"] = found.group(1)
+                entry["code"] += [link for link in code if link not in entry["code"]]
+    return papers
+
+
+def paper_lines(papers):
+    lines = [_anchor("papers"), "### 논문 근거", ""]
+    if not papers:
+        return lines + ["이번 검토는 논문을 근거로 쓰지 않았습니다. 논문 수치에 기대는 주장이 없었거나 논문 조사를 하지 않았습니다.", ""]
+    for number, (url, entry) in enumerate(papers.items(), 1):
+        safe = safe_url(url)
+        lines += [f"- **P{number}** " + (f"<{safe}>" if safe else md(url)),
+                  f"  쓴 이유: {'; '.join(md(reason) for reason in entry['reasons'])}",
+                  f"  인용 수: {md(entry['citations']) if entry['citations'] else '기록 없음'}",
+                  "  공식 구현: " + (", ".join(f"<{safe_url(link)}>" for link in entry["code"] if safe_url(link))
+                                    or "확인 못 함")]
+    return lines + [""]
+
+
+def _approval_lines(decision, actions, allowed, gated, papers):
+    """What the reader is asked to approve, what it costs if recorded, and what unlocks the rest."""
+    now = [action for action in actions if action["id"] in allowed]
+    later = [action for action in actions if action["id"] in gated]
+    roles = sorted({action["owner_role"] for action in now if action.get("owner_role")})
+    gates = decision["gate_conditions"]
+    lines = [f"**승인 요청 범위**: 지금 할 일 {len(now)}건을 승인하고, {len(later)}건은 진행 조건을 통과할 때까지 보류합니다. "
+             f"{_link('할 일 목록', 'summary-actions')}", "",
+             "**예상 기간·인력**: 미확인. 이 검토는 기간과 비용을 산정하지 않았습니다."
+             + (f" 맡을 역할: {', '.join(md(role) for role in roles)}." if roles else ""), "",
+             (f"**통과 기준**: 진행 조건 {len(gates)}개를 모두 통과해야 보류한 일을 시작합니다. "
+              f"{_link('진행 조건', 'summary-gates')}") if gates else "**통과 기준**: 기록된 진행 조건 없음.", "",
+             f"**논문 근거**: {len(papers)}건 ({_link('논문 근거', 'papers')})" if papers
+             else f"**논문 근거**: 없음 ({_link('이유', 'papers')})", ""]
+    return lines
 
 
 def markdown(data):
@@ -289,25 +349,27 @@ def markdown(data):
     traps = _sorted_traps(data)
     groups = _trap_groups(traps)
     abbreviated = len(groups) > _shown(groups) or len(groups) < len(traps)
+    papers = paper_sources(data, entities)
     lines = ["# 기술 검토 결정", "",
              " · ".join(_link(label, target) for label, target in [
-                 ("의사결정 요약", "summary"), ("함정 목록", "traps"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
+                 ("의사결정 요약", "summary"), ("함정 목록", "traps"), ("판정 원문", "decision"), ("행동과 진행 조건", "actions"),
                  ("기술 근거", "evidence"), ("조사·실행 한계", "limitations")]), "",
              _anchor("summary"), "## 의사결정 요약", "",
              f"**권고: {LABELS[decision['recommendation_type']]}**", "",
              f"적용 범위: {md(decision['scope'])}", "",
+             *_approval_lines(decision, actions, allowed, gated, papers),
              f"함정 {len(traps)}건이 기록되었습니다. 근거와 대응은 {_link('함정 목록', 'traps')}에 있습니다." if traps
              else f"기록된 함정 없음. 탐색 범위는 {_link('함정 목록', 'traps')} 참조.", "",
              f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",
              "각 항목의 '상세' 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.", ""]
-    lines += condition_lines(data)
+    lines += condition_lines(data, plain=True)
     lines += ["", "### 기능별 선택", "", "| 기능 | 방안 | 후보 | 상세 |", "|---|---|---|---|"]
     for number, choice in enumerate(choices, 1):
         cells = [md(choice[key]) for key in ["capability", "strategy", "candidates"]]
         lines.append("| " + " | ".join([*cells, _link("상세", f"choice-{number}")]) + " |")
     if not choices:
         lines += ["", "선택된 기능별 방안 없음."]
-    lines += ["", "### 지금 할 일과 보류할 일", "",
+    lines += ["", _anchor("summary-actions"), "### 지금 할 일과 보류할 일", "",
               "허용된 일에도 '먼저 할 일'이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.", "",
               "| 상태 | 할 일 | 먼저 할 일 | 상세 |", "|---|---|---|---|"]
     for number, action in enumerate(actions, 1):
@@ -315,12 +377,12 @@ def markdown(data):
                      f"{_plain_actions(action.get('depends_on', []), actions)} | {_link('상세', f'action-{number}')} |")
     if not actions:
         lines += ["", "기록된 다음 행동 없음."]
-    lines += ["", "### 진행하기 전에 통과해야 할 조건", ""]
+    lines += ["", _anchor("summary-gates"), "### 진행하기 전에 통과해야 할 조건", ""]
     for number, gate in enumerate(decision["gate_conditions"], 1):
         lines += [f"- **{md(gate['condition'])}** 통과 기준: {md(gate['pass_criteria'])} "
                   f"통과 전 보류: {_plain_actions(gate['blocked_action_ids'], actions)}. {_link('상세', f'gate-{number}')}"]
     if not decision["gate_conditions"]:
-        lines.append("기록된 진행 게이트 없음.")
+        lines.append("기록된 진행 조건 없음.")
     lines += ["", "### 아직 답하지 못한 질문", ""]
     for number, issue in enumerate(decision["unresolved_issues"], 1):
         lines += [f"- {md(issue['question'])} (영향: {md(IMPACTS.get(issue['impact'], issue['impact']))}; "
@@ -367,7 +429,7 @@ def markdown(data):
                   md(action["description"]), "", f"완료 기준: {md(action['acceptance_criteria'])}", "",
                   f"담당: {md(action.get('owner_role', '기록 없음'))}; "
                   f"선행: {_action_links(action.get('depends_on', []), action_numbers)}", ""]
-    lines += ["### 진행 게이트 상세", ""]
+    lines += ["### 진행 조건 상세", ""]
     for number, gate in enumerate(decision["gate_conditions"], 1):
         lines += [_anchor(f"gate-{number}"), f"#### G{number}", "", f"조건: {md(gate['condition'])}", "",
                   f"통과 기준: {md(gate['pass_criteria'])}", "", f"미충족 시: {md(gate['on_failure'])}", "",
@@ -385,7 +447,7 @@ def markdown(data):
         lines += ["현재 판단에 기록된 미해결 항목 없음. 모든 위험의 부재를 보증하지 않음.", ""]
     lines += [_anchor("revisit"), "### 결론을 바꿀 조건", ""] + [f"- {md(x)}" for x in decision["revisit_triggers"]]
     lines += ["", _anchor("limitations"), "### 조사·실행 범위", ""] + [f"- {md(x)}" for x in decision["search_and_execution_limitations"]]
-    lines += ["", _anchor("evidence"), "### 핵심 근거", ""]
+    lines += ["", *paper_lines(papers), _anchor("evidence"), "### 핵심 근거", ""]
     for evidence_ref in decision["evidence_claim_refs"]:
         claim = resolve(entities, evidence_ref)
         lines += [f"- {md(claim['statement'])} — 적용 조건: {md(claim['applies_when'])}"]

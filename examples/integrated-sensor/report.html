@@ -1,35 +1,41 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>기술 검토 결정</title><style>body{font:16px/1.7 system-ui,sans-serif;max-width:1040px;margin:48px auto;padding:0 24px;color:#183042;background:#f9fbfd}main{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:32px}h1{font-size:32px;letter-spacing:-.04em}h2{margin-top:36px;border-top:1px solid #dce5ec;padding-top:20px}h3{margin-top:28px}h4{margin:20px 0 8px}nav{margin:0 0 24px;font-size:14px}table{border-collapse:collapse;width:100%;background:white}td,th{padding:12px;border:1px solid #dce5ec;vertical-align:top;text-align:left}th{background:#edf3f7}.table-wrap{overflow:auto}p,li,td{overflow-wrap:anywhere}li{margin:8px 0}a{color:#165c89;text-decoration-thickness:1px;text-underline-offset:3px}.report-anchor{display:block;scroll-margin-top:24px}.decision-summary{border:1px solid #bcd0df;border-top:4px solid #165c89;border-radius:8px;padding:20px;line-height:1.5}.decision-summary h2{margin:0 0 12px;padding:0;border:0}.decision-summary h3{font-size:16px;margin:18px 0 8px}.decision-summary p{margin:8px 0}.decision-summary li{margin:5px 0}.decision-summary td,.decision-summary th{padding:7px;font-size:14px}@media(max-width:640px){body{margin:16px auto;padding:0 8px}main{padding:16px}.decision-summary{padding:12px}td,th{padding:8px}}@page{margin:16mm}@media print{body{margin:0;padding:0;max-width:none;font-size:10pt;line-height:1.4;background:white}main{border:0;padding:0}nav{display:none}h1{font-size:18pt;margin:0 0 12px}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}a{color:inherit}.table-wrap{overflow:visible}.decision-summary{border:0;padding:0;line-height:1.35}.decision-summary h2{font-size:14pt}.decision-summary h3{font-size:10pt;margin:12px 0 5px}.decision-summary td,.decision-summary th{padding:4px;font-size:9pt}.decision-summary p,.decision-summary li{margin:5px 0}.technical-appendix{break-before:page}.technical-appendix>h2{margin-top:0}}</style></head><body><main><h1>기술 검토 결정</h1>
-<nav aria-label="보고서 탐색"><a href="#tr-summary">의사결정 요약</a> · <a href="#tr-traps">함정 목록</a> · <a href="#tr-decision">판정 원문</a> · <a href="#tr-actions">행동과 게이트</a> · <a href="#tr-evidence">기술 근거</a> · <a href="#tr-limitations">조사·실행 한계</a></nav>
+<nav aria-label="보고서 탐색"><a href="#tr-summary">의사결정 요약</a> · <a href="#tr-traps">함정 목록</a> · <a href="#tr-decision">판정 원문</a> · <a href="#tr-actions">행동과 진행 조건</a> · <a href="#tr-evidence">기술 근거</a> · <a href="#tr-limitations">조사·실행 한계</a></nav>
 <section id="tr-summary" class="decision-summary" aria-labelledby="tr-summary-heading">
 <h2 id="tr-summary-heading">의사결정 요약</h2>
 <p><strong>권고: 검증 우선</strong></p>
 <p>적용 범위: 고객에게는 현장 데이터로 조기 경보 가능성을 검증하는 과제만 제안한다. 온프레미스·유료 API 없음·개발자 2명은 필수다. 읽기 전용 배치와 자동 제어 제외는 검토 가정이다.</p>
+<p><strong>승인 요청 범위</strong>: 지금 할 일 3건을 승인하고, 3건은 진행 조건을 통과할 때까지 보류합니다. <a href="#tr-summary-actions">할 일 목록</a></p>
+<p><strong>예상 기간·인력</strong>: 미확인. 이 검토는 기간과 비용을 산정하지 않았습니다. 맡을 역할: 개발자 2명과 고객 운영자, 공정 담당자와 개발자, 공정 전문가.</p>
+<p><strong>통과 기준</strong>: 진행 조건 3개를 모두 통과해야 보류한 일을 시작합니다. <a href="#tr-summary-gates">진행 조건</a></p>
+<p><strong>논문 근거</strong>: 없음 (<a href="#tr-papers">이유</a>)</p>
 <p>함정 20건이 기록되었습니다. 근거와 대응은 <a href="#tr-traps">함정 목록</a>에 있습니다.</p>
-<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T01:36:10.888349Z</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T04:40:45.374113Z</p>
 <p>각 항목의 &#x27;상세&#x27; 링크에서 판단 이유, 근거, 완료 기준을 확인할 수 있습니다. 필요한 조건이 길면 여러 쪽으로 이어집니다.</p>
 <h3>조건과 가정</h3>
 <ul>
-<li>요구: 반도체 공정 불량 사전 예측 (사용자 진술; 확정 값; 명시됨).</li>
-<li>요구: 온프레미스 (사용자 진술; 확정 값; 명시됨).</li>
-<li>요구: 유료 API 없음 (사용자 진술; 확정 값; 명시됨).</li>
-<li>요구: 개발자 2명 (사용자 진술; 확정 값; 명시됨).</li>
-<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다.. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다..</li>
+<li>요구: 반도체 공정 불량 사전 예측</li>
+<li>요구: 온프레미스</li>
+<li>요구: 유료 API 없음</li>
+<li>요구: 개발자 2명</li>
+<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다.</li>
 </ul>
 <h3>기능별 선택</h3>
 <div class="table-wrap"><table><thead><tr><th scope="col">기능</th><th scope="col">방안</th><th scope="col">후보</th><th scope="col">상세</th></tr></thead><tbody>
 <tr><td>시점별 센서·검사 정합</td><td>기존 자산 활용</td><td>SECOM 첨부 CSV</td><td><a href="#tr-choice-1">상세</a></td></tr>
 <tr><td>불량 위험 점수와 경보 검증</td><td>수정하여 활용</td><td>scikit-learn</td><td><a href="#tr-choice-2">상세</a></td></tr>
 </tbody></table></div>
+<span id="tr-summary-actions" class="report-anchor"></span>
 <h3>지금 할 일과 보류할 일</h3>
 <p>허용된 일에도 &#x27;먼저 할 일&#x27;이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.</p>
 <div class="table-wrap"><table><thead><tr><th scope="col">상태</th><th scope="col">할 일</th><th scope="col">먼저 할 일</th><th scope="col">상세</th></tr></thead><tbody>
 <tr><td>허용</td><td>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다. 선행시간, 재현율·정밀도 하한, 교대당 오경보 상한과 비용을 사전 합의한다. 로트 중복 없이 과거로 학습하고 다음 기간으로 임계값을 정한 뒤 최종 미래 기간은 한 번 평가한다.</td><td>없음</td><td><a href="#tr-action-1">상세</a></td></tr>
-<tr><td>게이트 통과 후</td><td>성능 수치를 고객에게 보장하고 현장 경보를 켠다.</td><td>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을…</td><td><a href="#tr-action-2">상세</a></td></tr>
+<tr><td>진행 조건 통과 후</td><td>성능 수치를 고객에게 보장하고 현장 경보를 켠다.</td><td>센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다</td><td><a href="#tr-action-2">상세</a></td></tr>
 <tr><td>허용</td><td>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다. 빈 열, 지연, 중복, 재시작, 버전 복귀와 배포 고지를 점검한다.</td><td>없음</td><td><a href="#tr-action-3">상세</a></td></tr>
-<tr><td>게이트 통과 후</td><td>고객사에 설치본을 배포한다.</td><td>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지…</td><td><a href="#tr-action-4">상세</a></td></tr>
+<tr><td>진행 조건 통과 후</td><td>고객사에 설치본을 배포한다.</td><td>고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다</td><td><a href="#tr-action-4">상세</a></td></tr>
 <tr><td>허용</td><td>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다.</td><td>없음</td><td><a href="#tr-action-5">상세</a></td></tr>
-<tr><td>게이트 통과 후</td><td>센서를 원인으로 명시하거나 공정 변경을 권고한다.</td><td>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조…</td><td><a href="#tr-action-6">상세</a></td></tr>
+<tr><td>진행 조건 통과 후</td><td>센서를 원인으로 명시하거나 공정 변경을 권고한다.</td><td>센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다</td><td><a href="#tr-action-6">상세</a></td></tr>
 </tbody></table></div>
+<span id="tr-summary-gates" class="report-anchor"></span>
 <h3>진행하기 전에 통과해야 할 조건</h3>
 <ul>
 <li><strong>미래 로트에서 개입할 시간이 있고 경보가 유용한가?</strong> 통과 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다. 통과 전 보류: 성능 수치를 고객에게 보장하고 현장 경보를 켠다, 고객사에 설치본을 배포한다. <a href="#tr-gate-1">상세</a></li>
@@ -38,9 +44,9 @@
 </ul>
 <h3>아직 답하지 못한 질문</h3>
 <ul>
-<li>미래 로트에서 개입할 시간이 있고 경보가 유용한가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을…). <a href="#tr-issue-1">상세</a></li>
-<li>두 명이 외부 의존 없이 배포·복구할 수 있는가? (영향: 선택을 바꿀 수 있음; 확인할 일: 고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지…). <a href="#tr-issue-2">상세</a></li>
-<li>s059와 불량의 관계가 원인인가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조…). <a href="#tr-issue-3">상세</a></li>
+<li>미래 로트에서 개입할 시간이 있고 경보가 유용한가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 도착·결측 사유·검사 확정 시각과 92%의 분할·혼동행렬을 확인한다). <a href="#tr-issue-1">상세</a></li>
+<li>두 명이 외부 의존 없이 배포·복구할 수 있는가? (영향: 선택을 바꿀 수 있음; 확인할 일: 고객망에서 외부 연결을 차단하고 읽기 권한으로 수집부터 점수 기록까지 재생한다). <a href="#tr-issue-2">상세</a></li>
+<li>s059와 불량의 관계가 원인인가? (영향: 선택을 바꿀 수 있음; 확인할 일: 센서 의미를 확인하고 설비·레시피·로트별 교란을 검토한 뒤 승인된 대조 실험으로 사전 정의한 공정 가설을 검증한다). <a href="#tr-issue-3">상세</a></li>
 </ul>
 <p><a href="#tr-decision">결정 이유 원문</a> · <a href="#tr-revisit">결론을 바꿀 조건</a> · <a href="#tr-limitations">조사·실행 한계 원문</a></p>
 </section>
@@ -91,7 +97,7 @@
 <p><strong>권고: 검증 우선</strong></p>
 <p>목적: 고객에게 제안할 수 있는 범위와 성능·원인 주장에 필요한 검증 결정</p>
 <p>적용 범위: 고객에게는 현장 데이터로 조기 경보 가능성을 검증하는 과제만 제안한다. 온프레미스·유료 API 없음·개발자 2명은 필수다. 읽기 전용 배치와 자동 제어 제외는 검토 가정이다.</p>
-<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T01:36:10.888349Z</p>
+<p>판단 기준: 입력 1 · 고정 시각 2026-12-14T04:40:45.374113Z</p>
 <p>결정 이유: 불량은 104/1,567건이다. 전량 정상은 불량을 하나도 못 잡아도 1,463/1,567 = 93.36%다. 92%는 이보다 1.36%p 낮지만 같은 평가셋인지 알 수 없고 불량 검출로 비용을 줄였을 가능성도 남는다. 검사 시각만으로 선행시간을 알 수 없다. 전후반 불량률은 8.56%에서 4.72%로 변했고 센서 252개에서 분포 변화, 8개에서 라벨별 결측 차이가 관찰됐다. 다중비교 보정 후 유의 변수는 89개에서 20개로 줄었다. 최대 절대 피어슨 상관인 s059(r=0.156)도 원인으로 단정할 수 없다. 현행 검사를 유지하고 scikit-learn 배치로 검증한다.</p>
 <h3>조건과 가정</h3>
 <ul>
@@ -99,7 +105,7 @@
 <li>요구: 온프레미스 (사용자 진술; 확정 값; 명시됨).</li>
 <li>요구: 유료 API 없음 (사용자 진술; 확정 값; 명시됨).</li>
 <li>요구: 개발자 2명 (사용자 진술; 확정 값; 명시됨).</li>
-<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다.. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다..</li>
+<li><strong>확인 전 가정</strong>: 우선 읽기 전용 배치로 검증하며 자동 제어는 제외한다고 가정한다. 확인 방법: 고객과 센서 도착 시점, 라벨 확정 시점, 허용 오경보, 최소 선행시간, 운영 예산을 합의한다.</li>
 </ul>
 <p>가정 이유: 경보 선행시간과 현장 인터페이스가 미정이다.</p>
 <h3>기능별 선택 상세</h3>
@@ -154,7 +160,7 @@
 <p>완료 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다.</p>
 <p>담당: 공정 담당자와 개발자; 선행: 없음</p>
 <span id="tr-action-2" class="report-anchor"></span>
-<h4>A2 · 게이트 통과 후</h4>
+<h4>A2 · 진행 조건 통과 후</h4>
 <p>성능 수치를 고객에게 보장하고 현장 경보를 켠다.</p>
 <p>완료 기준: 사후 입력 0건이며 미래 구간에서 합의한 선행시간과 지표를 모두 충족하고 미탐·오경보 총비용이 현행 규칙과 전량 정상보다 낮다. 혼동행렬·PR 곡선과 로트별 불확실성을 제시한다.</p>
 <p>담당: 공정 담당자와 개발자; 선행: <a href="#tr-action-1">A1</a></p>
@@ -164,7 +170,7 @@
 <p>완료 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다.</p>
 <p>담당: 개발자 2명과 고객 운영자; 선행: 없음</p>
 <span id="tr-action-4" class="report-anchor"></span>
-<h4>A4 · 게이트 통과 후</h4>
+<h4>A4 · 진행 조건 통과 후</h4>
 <p>고객사에 설치본을 배포한다.</p>
 <p>완료 기준: 외부 전송·유료 API·중복 경보가 없고 열 매핑이 일치하며 최대 부하에서 사전 합의한 지연·복구 시간과 두 명의 작업 예산을 지킨다. 고객 데이터 권한과 배포 고지를 확인한다.</p>
 <p>담당: 개발자 2명과 고객 운영자; 선행: <a href="#tr-action-3">A3</a></p>
@@ -174,11 +180,11 @@
 <p>완료 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다.</p>
 <p>담당: 공정 전문가; 선행: 없음</p>
 <span id="tr-action-6" class="report-anchor"></span>
-<h4>A6 · 게이트 통과 후</h4>
+<h4>A6 · 진행 조건 통과 후</h4>
 <p>센서를 원인으로 명시하거나 공정 변경을 권고한다.</p>
 <p>완료 기준: 선행성과 물리적 설명이 일치하고 통제된 반복 실험에서 사전 합의한 방향과 최소 효과가 재현된다.</p>
 <p>담당: 공정 전문가; 선행: <a href="#tr-action-5">A5</a></p>
-<h3>진행 게이트 상세</h3>
+<h3>진행 조건 상세</h3>
 <span id="tr-gate-1" class="report-anchor"></span>
 <h4>G1</h4>
 <p>조건: 미래 로트에서 개입할 시간이 있고 경보가 유용한가?</p>
@@ -226,6 +232,9 @@
 <li>UCI 원문 일부는 591개 특징을 언급하지만 실제 첨부는 센서 590개와 timestamp, fail이다. 첨부 열 기준으로 계산했다.</li>
 <li>GitHub 1.7.2 코드·테스트·이슈, UCI와 이용 조건, Azure 문서, 불균형 지표 논문을 호스트로 조사했다. 발췌는 호스트 가져오기이며 시장 전수 조사, 독립 검토, 법적 승인은 하지 않았다.</li>
 </ul>
+<span id="tr-papers" class="report-anchor"></span>
+<h3>논문 근거</h3>
+<p>이번 검토는 논문을 근거로 쓰지 않았습니다. 논문 수치에 기대는 주장이 없었거나 논문 조사를 하지 않았습니다.</p>
 <span id="tr-evidence" class="report-anchor"></span>
 <h3>핵심 근거</h3>
 <ul>

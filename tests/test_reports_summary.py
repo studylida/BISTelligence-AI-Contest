@@ -224,14 +224,15 @@ def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issu
         assert action["acceptance_criteria"] in appendix
         assert action["owner_role"] in appendix
     assert "| 허용 | Build" in summary
-    assert "| 게이트 통과 후 | Operate" in summary
-    assert "| Build the synthetic pilot without… | [상세](#tr-action-2) |" in summary
+    assert "| 진행 조건 통과 후 | Operate" in summary
+    assert "| Build the synthetic pilot without sending customer data | [상세](#tr-action-2) |" in summary
+    assert "…" not in summary
     assert not re.search(r"\[[ACGU]\d+\]\(", summary)
     for gate in decision["gate_conditions"]:
         for key in ["condition", "pass_criteria"]:
             assert gate[key] in summary and gate[key] in appendix
         assert gate["on_failure"] in appendix
-    assert "통과 전 보류: Operate only the scope verified by the…" in summary
+    assert "통과 전 보류: Operate only the scope verified by the pilot" in summary
     assert "검증 행동: [A1](#tr-action-1)" in appendix
     for issue in decision["unresolved_issues"]:
         assert issue["question"] in summary and issue["question"] in appendix
@@ -239,7 +240,7 @@ def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issu
     evidence = data["entities"][3]["payload"]["statement"]
     assert evidence not in summary and evidence in appendix
     assert result.index("다음 행동 상세") < result.index(evidence)
-    assert result.index("진행 게이트 상세") < result.index(evidence)
+    assert result.index("진행 조건 상세") < result.index(evidence)
     assert result.index("위험과 미확인 상세") < result.index(evidence)
 
 
@@ -315,7 +316,7 @@ def test_no_selected_solution_or_recorded_actions_is_explicit():
     summary = markdown(data).split('<a id="tr-appendix"></a>', 1)[0]
     assert "선택된 기능별 방안 없음" in summary
     assert "기록된 다음 행동 없음" in summary
-    assert "기록된 진행 게이트 없음" in summary
+    assert "기록된 진행 조건 없음" in summary
     assert "모든 위험의 부재를 보증하지 않음" in summary
 
 
@@ -334,7 +335,7 @@ def test_current_assumption_is_visible_without_promoting_it_or_reviving_history(
     summary, appendix = report.split('<a id="tr-appendix"></a>', 1)
     assert "Synthetic XLSX is a proposed sample" in summary
     assert "확인 전 가정" in summary and "확인 전 가정" in appendix
-    assert "사용자 진술; 확정 값; 명시됨" in summary
+    assert "사용자 진술; 확정 값; 명시됨" not in summary and "사용자 진술; 확정 값; 명시됨" in appendix
     assert "Ask about actual documents" in summary
     assert "Synthetic PDF scope" not in report
     assert data == before
@@ -398,3 +399,37 @@ def test_legacy_confirmed_assumption_does_not_invent_a_confirmation_record():
     assert "확인 상태로 저장된 가정 · 확인 선언 상세 없음" in report
     assert "확인 근거가 기록된 가정" not in report
     assert "확인 선언의 출처" not in report
+
+
+def test_summary_opens_with_approval_scope_effort_and_pass_criteria():
+    summary = markdown(snapshot()).split("## 함정 목록", 1)[0]
+    assert "**승인 요청 범위**: 지금 할 일 1건을 승인하고, 1건은 진행 조건을 통과할 때까지 보류합니다." in summary
+    assert "**예상 기간·인력**: 미확인." in summary and "맡을 역할: Developer." in summary
+    assert "**통과 기준**: 진행 조건 1개를 모두 통과해야" in summary
+    assert "게이트" not in summary
+
+
+def test_papers_list_reason_citations_and_official_code_or_say_none():
+    assert "이번 검토는 논문을 근거로 쓰지 않았습니다." in markdown(snapshot())
+    data = _trap_snapshot("Internal use only.")
+    data["entities"] += [
+        _row("SourceReceipt", "paper", final_url="https://doi.org/10.1000/synthetic", request_url=None,
+             provenance="user_supplied"),
+        _row("SourceReceipt", "repo", final_url="https://github.com/example/synthetic-code", request_url=None,
+             provenance="user_supplied"),
+        _row("Claim", "method", statement="The synthetic method reports 0.9 F1 on its own split; 인용 수 42.",
+             applies_when="Only on the paper's dataset", source_anchors=[
+                 {"receipt_ref": _ref("paper"), "locator": "abstract", "excerpt": None},
+                 {"receipt_ref": _ref("repo"), "locator": "README", "excerpt": None}]),
+        _row("Claim", "other", statement="A second synthetic paper is cited without code.", source_anchors=[
+            {"receipt_ref": _ref("card2"), "locator": "abstract", "excerpt": None}]),
+        _row("SourceReceipt", "card2", final_url="https://arxiv.org/abs/0000.00000", request_url=None,
+             provenance="user_supplied"),
+    ]
+    data["current_entity_refs"] += [_ref("method"), _ref("other")]
+    report = markdown(data)
+    assert "**논문 근거**: 2건" in report.split("## 함정 목록", 1)[0]
+    papers = report.split("### 논문 근거", 1)[1].split("### 핵심 근거", 1)[0]
+    assert "<https://doi.org/10.1000/synthetic>" in papers and "인용 수: 42" in papers
+    assert "공식 구현: <https://github.com/example/synthetic-code>" in papers
+    assert "인용 수: 기록 없음" in papers and "공식 구현: 확인 못 함" in papers
