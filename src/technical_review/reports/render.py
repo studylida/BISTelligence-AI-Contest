@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.3"
+RENDERER_VERSION = "1.4"
 TRAP_CATEGORIES = {
     "license": "라이선스·이용 조건",
     "operational_failure": "실제 장애·운영 문제",
@@ -164,13 +164,36 @@ def _action_status(action, allowed, gated):
     return "허용" if action["id"] in allowed else "게이트 통과 후" if action["id"] in gated else "계획"
 
 
+_MARKUP = re.compile(r"^(?:[-=*_`~#>|{}\[\]():;.\s]+|```.*|\{[^}]*\}|#{1,6}\s.*|(?:def|class|async def)\s.*|[\d.]+\s.{0,40})$")
+
+
+def _is_prose(line):
+    """Skip separators, code fences, directives, headings and signatures when quoting a trap's source."""
+    return not _MARKUP.match(line) and len(line.split()) >= 3
+
+
+def _words(text):
+    return {word for word in re.findall(r"[a-z0-9]+", text.lower()) if len(word) > 1 or word.isdigit()}
+
+
+def _trap_quote(claim):
+    """Pick the earliest excerpt line scoring best on terms shared with the trap statement plus being prose."""
+    wanted = _words(claim["statement"])
+    candidates = [(len(_words(line) & wanted) + _is_prose(line), -order, line, anchor)
+                  for order, (anchor, line) in enumerate(
+                      (anchor, line.strip()) for anchor in claim["source_anchors"]
+                      for line in (anchor.get("excerpt") or "").splitlines() if line.strip())]
+    if not candidates:
+        return claim["source_anchors"][0], ""
+    _, _, line, anchor = max(candidates, key=lambda item: item[:2])
+    return anchor, line
+
+
 def _trap_evidence(claim, entities):
     if claim.get("source_anchors"):
-        anchor = claim["source_anchors"][0]
+        anchor, first = _trap_quote(claim)
         receipt = resolve(entities, anchor["receipt_ref"])
         url = safe_url(receipt.get("final_url") or receipt.get("request_url"))
-        excerpt = anchor.get("excerpt") or ""
-        first = next((line.strip() for line in excerpt.splitlines() if line.strip()), "")
         if len(first) > 160:
             first = first[:160] + "…"
         evidence = md(f"“{first}”" if first else anchor["locator"])
@@ -195,11 +218,12 @@ def trap_lines(data, entities):
                          f"{SEVERITIES[trap['severity']]} | {md(trap['mitigation'])} |")
     else:
         lines.append("기록된 함정 없음. 함정이 없다는 보증이 아닙니다.")
-    lines += ["", "범주별 탐색 결과:"]
     present = {claim["trap"]["category"] for claim in traps}
-    for category, label in TRAP_CATEGORIES.items():
-        if category != "data_interpretation" and category not in present:
-            lines.append(f"- {label}: 기록된 함정 없음. 탐색 범위는 {_link('조사·실행 범위', 'limitations')} 참조.")
+    missing = [f"- {label}: 기록된 함정 없음. 탐색 범위는 {_link('조사·실행 범위', 'limitations')} 참조."
+               for category, label in TRAP_CATEGORIES.items()
+               if category != "data_interpretation" and category not in present]
+    if missing:
+        lines += ["", "범주별 탐색 결과:", *missing]
     return lines + [""]
 
 

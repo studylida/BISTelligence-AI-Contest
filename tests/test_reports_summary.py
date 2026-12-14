@@ -5,6 +5,8 @@ from html.parser import HTMLParser
 import json
 import re
 
+import pytest
+
 from technical_review.reports.render import html_report, markdown, md, render
 
 
@@ -113,6 +115,32 @@ def test_traps_precede_summary_and_show_evidence_in_severity_order():
     assert "line 4 <https://example.com/evidence> | Partial output | 낮음 | Split batches" in opening
     assert "실제 장애·운영 문제: 기록된 함정 없음" in opening
     assert "데이터 해석" not in opening
+
+
+@pytest.mark.parametrize("lead", ["---", "```{note}", "def extract_text(", "5.1.1.  The bm25() function", "## Limits"])
+def test_trap_quote_skips_markup_lines(lead):
+    result = markdown(_trap_snapshot(f"{lead}\nInternal use only here.\nMore terms."))
+    assert "“Internal use only here.”" in result
+
+
+def test_trap_quote_prefers_the_line_matching_the_statement():
+    data = _trap_snapshot("---\nAbout this project.")
+    data["entities"].append(_row("SourceReceipt", "card", final_url="https://example.com/terms", request_url=None,
+                                 provenance="user_supplied"))
+    claim = next(row for row in data["entities"] if row["payload"]["id"] == "terms")
+    claim["payload"]["statement"] = "The model is licensed CC BY-NC 4.0."
+    claim["payload"]["source_anchors"].append({"receipt_ref": _ref("card"), "locator": "line 2",
+                                               "excerpt": "tags: embeddings\nlicense: cc-by-nc-4.0"})
+    assert "“license: cc-by-nc-4.0” <https://example.com/terms>" in markdown(data)
+
+
+def test_trap_categories_header_is_omitted_when_every_category_has_a_trap():
+    data = _trap_snapshot("Internal use only.")  # already has license and condition_break traps
+    data["entities"].append(_row("Claim", "ops", statement="Outage reported.", source_anchors=[{
+        "receipt_ref": _ref("source"), "locator": "line 9", "excerpt": None,
+    }], trap={"category": "operational_failure", "severity": "low", "impact": "Downtime", "mitigation": "Retry"}))
+    data["current_entity_refs"].append(_ref("ops"))
+    assert "범주별 탐색 결과" not in markdown(data)
 
 
 def test_no_traps_does_not_guarantee_absence():

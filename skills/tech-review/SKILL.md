@@ -54,7 +54,7 @@ Before assessing, look for the traps a README will not tell the user. Search eac
 - **Real failures:** failures reported in issues, pull requests, changelogs or discussions that match the user's version, scale or environment.
 - **Where it breaks under our conditions:** a stated limit, default or design choice that fails one of the user's own requirements.
 
-Record each trap as a `Claim` with a `trap` object (`category`, `severity`, `impact` under the user's conditions, `mitigation`) and bind it to a quoted source anchor or an actual experiment run. For a category with no trap, state "searched, none found" in the decision's search limitations together with what was searched. Do not invent a trap to fill a category.
+Record each trap as a `Claim` with a `trap` object (`category`, `severity`, `impact` under the user's conditions, `mitigation`) and bind it to a quoted source anchor or an actual experiment run. Narrow that anchor to the sentence that states the fact, not the surrounding heading, front matter or function signature: the report quotes a single line from it. For a category with no trap, state "searched, none found" in the decision's search limitations together with what was searched. Do not invent a trap to fill a category.
 
 ## When the user gives data and an interpretation
 
