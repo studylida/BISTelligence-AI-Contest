@@ -6,7 +6,14 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.2"
+RENDERER_VERSION = "1.3"
+TRAP_CATEGORIES = {
+    "license": "라이선스·이용 조건",
+    "operational_failure": "실제 장애·운영 문제",
+    "condition_break": "우리 조건에서 깨지는 지점",
+    "data_interpretation": "데이터 해석",
+}
+SEVERITIES = {"high": "높음", "medium": "중간", "low": "낮음"}
 LABELS = {"proceed": "진행", "proceed_with_conditions": "조건부 진행", "validate_first": "검증 우선",
           "revise_requirements": "요구조건 수정", "defer": "보류", "stop": "중단"}
 STRATEGIES = {"existing": "기존 자산 활용", "adopt": "도입", "adapt": "수정하여 활용", "build": "자체 개발", "no_change": "변경 없음"}
@@ -157,14 +164,54 @@ def _action_status(action, allowed, gated):
     return "허용" if action["id"] in allowed else "게이트 통과 후" if action["id"] in gated else "계획"
 
 
+def _trap_evidence(claim, entities):
+    if claim.get("source_anchors"):
+        anchor = claim["source_anchors"][0]
+        receipt = resolve(entities, anchor["receipt_ref"])
+        url = safe_url(receipt.get("final_url") or receipt.get("request_url"))
+        excerpt = anchor.get("excerpt") or ""
+        first = next((line.strip() for line in excerpt.splitlines() if line.strip()), "")
+        if len(first) > 160:
+            first = first[:160] + "…"
+        evidence = md(f"“{first}”" if first else anchor["locator"])
+        return f"{evidence} <{url}>" if url else evidence
+    if claim.get("experiment_run_refs"):
+        run = resolve(entities, claim["experiment_run_refs"][0])
+        return md(f"실험 실행 {run['id']}: {run['execution_status']}")
+    return ""
+
+
+def trap_lines(data, entities):
+    lines = [_anchor("traps"), "## 함정 목록", ""]
+    traps = [claim for claim in current_entities(data, "Claim") if claim.get("trap")]
+    traps.sort(key=lambda claim: (tuple(SEVERITIES).index(claim["trap"]["severity"]),
+                                  tuple(TRAP_CATEGORIES).index(claim["trap"]["category"])))
+    if traps:
+        lines += ["| 함정 | 근거 | 우리 조건에서의 영향 | 심각도 | 대응 |", "|---|---|---|---|---|"]
+        for claim in traps:
+            trap = claim["trap"]
+            label = md(f"[{TRAP_CATEGORIES[trap['category']]}] {claim['statement']}")
+            lines.append(f"| {label} | {_trap_evidence(claim, entities)} | {md(trap['impact'])} | "
+                         f"{SEVERITIES[trap['severity']]} | {md(trap['mitigation'])} |")
+    else:
+        lines.append("기록된 함정 없음. 함정이 없다는 보증이 아닙니다.")
+    lines += ["", "범주별 탐색 결과:"]
+    present = {claim["trap"]["category"] for claim in traps}
+    for category, label in TRAP_CATEGORIES.items():
+        if category != "data_interpretation" and category not in present:
+            lines.append(f"- {label}: 기록된 함정 없음. 탐색 범위는 {_link('조사·실행 범위', 'limitations')} 참조.")
+    return lines + [""]
+
+
 def markdown(data):
     decision, entities, choices = sections(data)
     allowed, gated = set(decision["allowed_next_actions"]), set(decision["gated_actions"])
     action_numbers = {action["id"]: number for number, action in enumerate(decision["next_actions"], 1)}
     lines = ["# 기술 검토 결정", "",
              " · ".join(_link(label, target) for label, target in [
-                 ("의사결정 요약", "summary"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
+                 ("함정 목록", "traps"), ("의사결정 요약", "summary"), ("판정 원문", "decision"), ("행동과 게이트", "actions"),
                  ("기술 근거", "evidence"), ("조사·실행 한계", "limitations")]), "",
+             *trap_lines(data, entities),
              _anchor("summary"), "## 의사결정 요약", "",
              f"**권고: {LABELS[decision['recommendation_type']]}**", "",
              f"적용 범위: {md(decision['scope'])}", "",
@@ -364,7 +411,7 @@ def html_report(data):
                 in_section = True
             else:
                 blocks.append(f'<span id="{target}" class="report-anchor"></span>')
-        elif line.startswith("[의사결정 요약](#tr-summary)"):
+        elif line.startswith("[함정 목록](#tr-traps)"):
             blocks.append('<nav aria-label="보고서 탐색">' + _inline(line) + '</nav>')
         elif line.startswith("# "):
             blocks.append(f"<h1>{_inline(line[2:])}</h1>")

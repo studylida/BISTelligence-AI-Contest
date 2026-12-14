@@ -88,6 +88,45 @@ class Document(HTMLParser):
         self.text.append(text)
 
 
+def _trap_snapshot(excerpt):
+    data = snapshot()
+    data["entities"] += [
+        _row("Claim", "limit", statement="Batch limit exceeded.", source_anchors=[{
+            "receipt_ref": _ref("source"), "locator": "line 4", "excerpt": None,
+        }], trap={"category": "condition_break", "severity": "low",
+                  "impact": "Partial output", "mitigation": "Split batches"}),
+        _row("Claim", "terms", statement="Redistribution restricted.", source_anchors=[{
+            "receipt_ref": _ref("source"), "locator": "lines 1–3", "excerpt": excerpt,
+        }], trap={"category": "license", "severity": "high",
+                  "impact": "Release blocked", "mitigation": "Obtain permission"}),
+    ]
+    data["current_entity_refs"] = [_ref("limit"), _ref("terms")]
+    return data
+
+
+def test_traps_precede_summary_and_show_evidence_in_severity_order():
+    result = markdown(_trap_snapshot("\nInternal use only.\nMore terms."))
+    opening, _ = result.split("## 의사결정 요약", 1)
+    traps = opening.split("## 함정 목록", 1)[1]
+    assert traps.index("Redistribution restricted.") < traps.index("Batch limit exceeded.")
+    assert "“Internal use only.” <https://example.com/evidence> | Release blocked | 높음 | Obtain permission" in opening
+    assert "line 4 <https://example.com/evidence> | Partial output | 낮음 | Split batches" in opening
+    assert "실제 장애·운영 문제: 기록된 함정 없음" in opening
+    assert "데이터 해석" not in opening
+
+
+def test_no_traps_does_not_guarantee_absence():
+    assert "기록된 함정 없음. 함정이 없다는 보증이 아닙니다." in markdown(snapshot())
+
+
+def test_trap_excerpt_is_escaped_in_markdown_and_html():
+    data = _trap_snapshot("terms | <script>")
+    assert r"“terms \| \<script\>”" in markdown(data)
+    result = html_report(data)
+    assert "<script>" not in result
+    assert "“terms | <script>”" in "".join(Document(result).text)
+
+
 def test_summary_precedes_long_evidence_and_preserves_every_action_gate_and_issue():
     data = snapshot()
     result = markdown(data)
@@ -125,6 +164,7 @@ def test_navigation_targets_exist_and_print_appendix_is_separated_without_clippi
     document = Document(result)
     assert len(document.ids) == len(set(document.ids))
     internal_links = [href[1:] for href in document.links if href.startswith("#")]
+    assert document.links[0] == "#tr-traps"
     assert internal_links and set(internal_links) <= set(document.ids)
     assert "https://example.com/evidence" in document.links
     assert any(tag == "nav" and attrs.get("aria-label") == "보고서 탐색" for tag, attrs in document.tags)
