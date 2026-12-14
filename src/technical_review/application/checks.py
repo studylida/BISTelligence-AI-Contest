@@ -257,6 +257,18 @@ def selected_assessments(tx, decision: dict) -> list[dict]:
             if ref_key(row["payload"]["target_ref"]) in targets]
 
 
+def mitigated_candidate_failures(assessments: list[dict]) -> set[int]:
+    """Candidate failures answered by a passing assessment of the same candidate and requirement.
+
+    The passing assessment's applies_when records the changed condition, such as a purchased
+    commercial license, so the failure no longer applies to the selected use.
+    """
+    passing = {(a["target_ref"]["id"], a["requirement_ref"]["id"]) for a in assessments
+               if a["target_kind"] == "candidate" and a["result"] == "pass"}
+    return {id(a) for a in assessments if a["target_kind"] == "candidate" and a["result"] == "fail"
+            and (a["target_ref"]["id"], a["requirement_ref"]["id"]) in passing}
+
+
 def decision_claim_refs(tx, decision: dict) -> list[dict]:
     """Collect current claim evidence used by the selected decision's reasoning."""
     claims = {ref_key(r): r for r in decision["evidence_claim_refs"]}
@@ -322,6 +334,15 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
         fail("incomplete_basis", "The decision basis must include assessments of the selected solution and components.")
     for assessment in assessments:
         check_assessment(tx, assessment)
+    mitigated = mitigated_candidate_failures(assessments)
+    if recommendation in {"proceed", "proceed_with_conditions", "validate_first"}:
+        hard = {r["id"] for r in requirements if r["strength"] == "hard"}
+        if any(a["target_kind"] == "candidate" and a["result"] == "fail" and a["requirement_ref"]["id"] in hard
+               and id(a) not in mitigated for a in assessments):
+            fail("selected_candidate_fails_hard_requirement",
+                 "A selected candidate fails a hard requirement. Select another candidate, or record a passing assessment "
+                 "of the same candidate whose applies_when names the mitigated condition (for example a commercial license).",
+                 "selected_solution_ref")
     for requirement in requirements:
         if recommendation == "proceed" and requirement["decision_impact"] in {"blocking", "decisive"} and (
             requirement["strength"] == "undetermined" or requirement["value_status"] == "missing"
@@ -333,7 +354,8 @@ def check_decision(tx, decision: dict, *, final: bool = False) -> None:
         if recommendation == "proceed":
             if requirement["value_status"] != "confirmed" or requirement["confirmation"] != "explicit":
                 fail("unconfirmed_hard_requirement", "Unconditional proceeding requires confirmed hard constraints.")
-        if recommendation in {"proceed", "proceed_with_conditions"} and any(a["result"] == "fail" for a in results):
+        if recommendation in {"proceed", "proceed_with_conditions"} and any(
+                a["result"] == "fail" and id(a) not in mitigated for a in results):
             fail("hard_requirement_failed", "The selected solution or component violates a hard requirement.")
         if recommendation == "proceed":
             # A whole-solution assessment is essential for shared/integration constraints.

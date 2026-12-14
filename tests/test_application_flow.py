@@ -148,6 +148,22 @@ def scenario(tmp_path):
         example.close()
 
 
+def test_host_search_queries_in_export_scope(scenario):
+    scenario.build_analysis()
+    scenario.finalize()
+    for queries in ([], ["synthetic sensors", "synthetic documentation"]):
+        with scenario.engine.store.transaction(scenario.case_id) as tx:
+            for query in queries:
+                tx.append_event("host_search_query", {"query": query, "changed": False})
+        report = scenario.ok("tr_report_export", decision_ref=ref(scenario.decision))
+        files = {file["format"]: Path(file["path"]).read_text(encoding="utf-8") for file in report["files"]}
+        assert json.loads(files["json"])["host_search_queries"] == queries
+        scope = files["markdown"].split("### 조사·실행 범위")[1].split("### 논문 근거")[0]
+        assert ("기록된 호스트 검색어 없음" in scope) == (not queries)
+        for query in queries:
+            assert f"- {query}" in scope and query in files["html"]
+
+
 def test_full_review_to_three_formats_and_immutable_historical_report(scenario):
     scenario.build_analysis()
     scenario.finalize()
@@ -414,6 +430,40 @@ def test_allowed_action_cannot_depend_on_its_own_gated_followup(scenario):
     result = scenario.call("tr_decision_submit", decision=payload)
     assert result["status"] == "error"
     assert result["error"]["code"] != "internal_error"
+
+
+def _candidate_assessment(scenario, result, applies_when):
+    return {"id": generate_id("assessment"), "requirement_ref": ref(scenario.req), "target_ref": ref(scenario.candidate),
+            "target_kind": "candidate", "result": result, "rationale": f"Synthetic candidate assessment: {result}.",
+            "claim_refs": [ref(scenario.claim)], "applies_when": applies_when}
+
+
+def _validate_first_payload(scenario):
+    payload = scenario.decision_payload(recommendation_type="validate_first")
+    blocked = payload["next_actions"][0]
+    verification = {"id": generate_id("action"), "kind": "validate", "owner_role": "developer", "depends_on": [],
+                    "description": "Measure the synthetic component offline.", "acceptance_criteria": "Search works with network disabled."}
+    payload.update(next_actions=[verification, blocked], allowed_next_actions=[verification["id"]], gated_actions=[blocked["id"]],
+                   gate_conditions=[{"id": generate_id("gate"), "condition": verification["description"],
+                                     "verification_action_id": verification["id"], "blocked_action_ids": [blocked["id"]],
+                                     "pass_criteria": verification["acceptance_criteria"], "on_failure": "Choose another candidate."}])
+    return payload
+
+
+@pytest.mark.parametrize("mitigated", [False, True])
+def test_selected_candidate_failing_a_hard_requirement_needs_a_recorded_mitigation(scenario, mitigated):
+    scenario.build_analysis()
+    items = [{"kind": "RequirementAssessment", "payload": _candidate_assessment(scenario, "fail", "Published license, competing hosted offering")}]
+    if mitigated:
+        items.append({"kind": "RequirementAssessment",
+                      "payload": _candidate_assessment(scenario, "pass", "With a purchased commercial license")})
+    scenario.ok("tr_analysis_submit", items=items)
+    result = scenario.call("tr_decision_submit", decision=_validate_first_payload(scenario))
+    if mitigated:
+        assert result["status"] == "ok", result
+    else:
+        assert result["status"] == "error"
+        assert result["error"]["code"] == "selected_candidate_fails_hard_requirement"
 
 
 @pytest.mark.parametrize("assessment", ["fail", "unknown"])
