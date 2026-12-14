@@ -4,14 +4,9 @@ Give the user an immediately usable answer in the language of their request. Kee
 
 ## Decision summary
 
-Lead with the recommended next action and its scope. Explain:
+Make the opening answer four questions in order (추천 경로 · 선택 이유 · 직접 만들 부분 · 지금 시작할 일). State today's scope, the evidence that changed the choice, what existing options cover and exactly what remains to implement, even if nothing. Give the first allowed action.
 
-1. The intended outcome and conditions that determined the choice.
-2. What to reuse, adopt, adapt, connect or build for each significant capability.
-3. The strongest supporting evidence with useful source links.
-4. Material risks, unknowns and the action they affect.
-5. What may proceed now; for each gate, its verification, pass criterion and fallback.
-6. What would change the conclusion and what was actually researched or executed.
+Then show confirmed conditions and assumptions, remaining risks and what waits for each gate. Include the check, pass criterion, choices on success and failure, and what was actually researched or executed. Link the decisive sources and explain what could change the conclusion.
 
 Use a comparison table only when it helps choose between real alternatives. Avoid arbitrary weighted totals, decorative risk colors and citations that do not support the nearby claim. Distinguish a partially completed investigation from a complete investigation recommending further validation.
 

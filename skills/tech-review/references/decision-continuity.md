@@ -68,6 +68,16 @@ that matters. State what the comparison covered, what could be reused, and why
 the remaining boundary needs custom work. If access or time prevents that
 comparison, keep the boundary provisional and make the missing check actionable.
 
+## Gate conditions
+
+For `validate_first` and `proceed_with_conditions`, declare actions in `next_actions` and connect them through `gate_conditions`. Keep action descriptions and conditions to one short sentence each for the summary.
+
+- `condition` states the deciding question. For validation, identify what result would actually switch the choice.
+- `verification_action_id` points to an action in `allowed_next_actions` (kind `validate`, `review` or `clarify`). For validation, describe the smallest decisive test and put inputs, comparison and method in its acceptance criteria.
+- `pass_criteria` gives the observable threshold. Label proposed thresholds as proposals.
+- `blocked_action_ids` points to actions in `gated_actions` that name the choice on success. Start them only after all applicable gates and prerequisites are met.
+- `on_failure` names the alternative to take if the criterion fails, including keeping the current method when appropriate. “Try again” alone leaves the decision unanswered.
+
 ## Preserve earlier validation obligations
 
 Before a revised decision, read the preceding decision and its gates. A new
