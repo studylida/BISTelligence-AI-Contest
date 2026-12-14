@@ -142,6 +142,7 @@ class WorkNextRequest(CaseRequest):
 
 
 class SearchRequest(CaseRequest):
+    expected_input_revision: Revision | None = None
     query: NonEmpty
     provider: Literal["host", "github", "crossref", "arxiv"] = "host"
     task_ref: EntityRef | None = None
@@ -150,6 +151,7 @@ class SearchRequest(CaseRequest):
 
 
 class SourceAcquireRequest(CaseRequest):
+    expected_input_revision: Revision | None = None
     mode: Literal["url", "text", "file"]
     url: str | None = None
     text: Annotated[str, Field(max_length=2_000_000)] | None = None
@@ -227,6 +229,7 @@ class ExperimentPrepareRequest(Mutation):
 
 
 class ExperimentStartRequest(CaseRequest):
+    expected_input_revision: Revision | None = None
     spec_ref: EntityRef
     idempotency_key: Annotated[str, Field(min_length=1, max_length=256)]
     retry_of: EntityId | None = None
@@ -237,6 +240,7 @@ class JobGetRequest(CaseRequest):
 
 
 class JobCancelRequest(JobGetRequest):
+    expected_input_revision: Revision | None = None
     idempotency_key: Annotated[str, Field(min_length=1, max_length=256)]
 
 
@@ -254,6 +258,7 @@ class ReviewSubmitRequest(Mutation):
 
 
 class ReportExportRequest(CaseRequest):
+    expected_input_revision: Revision | None = None
     decision_ref: EntityRef | None = None
     snapshot_id: EntityId | None = None
     formats: list[Literal["markdown", "html", "json"]] = Field(default_factory=lambda: ["markdown", "html", "json"], min_length=1)

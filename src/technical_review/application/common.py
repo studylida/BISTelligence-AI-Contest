@@ -34,7 +34,9 @@ def warning(code: str, message: str, affected_ids: list[str] | None = None) -> d
 
 
 def semantic_arguments(arguments: dict) -> dict:
-    return {k: v for k, v in arguments.items() if k not in {"request_id", "contract_version"}}
+    # Preserve existing idempotency hashes when the optional revision is absent.
+    return {k: v for k, v in arguments.items() if k not in {"request_id", "contract_version"}
+            and not (k == "expected_input_revision" and v is None)}
 
 
 def replay(saved: dict) -> Outcome:
@@ -83,8 +85,12 @@ class EngineContext:
             previous = tx.idempotency_get(operation, arguments["idempotency_key"], semantic)
             if previous is not None:
                 return replay(previous)
-            if "expected_input_revision" in arguments and tx.case["input_revision"] != arguments["expected_input_revision"]:
-                raise ReviewError("revision_conflict", "The case input changed since this request was prepared.", ["expected_input_revision"])
+            expected = arguments.get("expected_input_revision")
+            current = tx.case["input_revision"]
+            if expected is not None and current != expected:
+                raise ReviewError("revision_conflict", f"The case is at input revision {current}.",
+                                  ["expected_input_revision"],
+                                  details={"revision": {"current_input_revision": current, "expected_input_revision": expected}})
             result = handler(tx)
             if not isinstance(result, Outcome):
                 result = Outcome(result)

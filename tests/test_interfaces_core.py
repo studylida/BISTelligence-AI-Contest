@@ -78,6 +78,31 @@ def test_cli_create_import_then_new_mcp_process_reads_same_case(tmp_path):
     asyncio.run(scenario())
 
 
+def test_source_acquire_optional_input_revision(tmp_path):
+    async def scenario():
+        async with stdio_client(tmp_path) as client:
+            created = await mcp_call(client, "tr_case_create", {
+                "idea": "Synthetic source revision test", "idempotency_key": "create"})
+            current = created["input_revision"]
+            args = {"case_id": created["data"]["case"]["case_id"], "mode": "text",
+                    "text": "Synthetic source content", "provenance": "user_supplied"}
+            for key, fields in [("omitted", {}), ("null", {"expected_input_revision": None}),
+                                ("current", {"expected_input_revision": current})]:
+                await mcp_call(client, "tr_source_acquire", {**args, "idempotency_key": key, **fields})
+            updated = await mcp_call(client, "tr_case_update", {
+                "case_id": args["case_id"], "expected_input_revision": current, "idempotency_key": "update",
+                "changes": [{"op": "replace", "kind": "goal", "value": "Review the updated fixture"}]})
+            result = await client.call_tool("tr_source_acquire", {
+                **args, "idempotency_key": "stale", "expected_input_revision": current})
+            error = result.structured_content["error"]
+            assert error["code"] == "revision_conflict"
+            assert error["field_paths"] == ["expected_input_revision"]
+            assert f"input revision {updated['input_revision']}" in error["message"]
+            assert error["details"]["revision"] == {"current_input_revision": updated["input_revision"],
+                                        "expected_input_revision": current}
+    asyncio.run(scenario())
+
+
 def test_real_mcp_evidence_review_decision_export_and_old_snapshot(tmp_path):
     workspace = tmp_path / "판단과 변경 기록"
     requirement = {"text": "UTF-8 CSV output with a header", "strength": "hard", "value_status": "confirmed",

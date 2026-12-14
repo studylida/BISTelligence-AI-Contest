@@ -718,12 +718,18 @@ class CaseTransaction:
                                            (self.case_id, full["id"])).fetchone()
             expected = item.get("expected_entity_revision")
             old_revision = head["entity_revision"] if head else 0
-            if (head and expected != old_revision) or (not head and expected not in {None, 0}):
-                raise ReviewError("revision_conflict", "The entity changed since it was read.", ["expected_entity_revision"])
-            if head and (head["kind"] != kind or not head["active"]):
+            stale = (head and expected != old_revision) or (not head and expected not in {None, 0})
+            if not stale and head and (head["kind"] != kind or not head["active"]):
                 raise ReviewError("version_mismatch", "An entity cannot change kind or silently restore a removed identity.")
-            if full["entity_revision"] != old_revision + 1:
-                raise ReviewError("revision_conflict", "New content must use the next entity revision.", ["entity_revision"])
+            if stale or full["entity_revision"] != old_revision + 1:
+                raise ReviewError(
+                    "revision_conflict",
+                    f"Entity {full['id']} is at revision {old_revision}; send entity_revision {old_revision + 1} "
+                    f"(expected_entity_revision {old_revision}) for new content.",
+                    ["expected_entity_revision", "entity_revision"],
+                    details={"revision": {"entity_id": full["id"], "current_entity_revision": old_revision,
+                                          "expected_entity_revision": expected}},
+                )
             content = content_payload(kind, full)
             if kind == "SourceReceipt" and content.get("content_artifact_id") and content.get("normalized_sha256"):
                 info = self.store._blob_info(self.connection, content["content_artifact_id"])

@@ -118,6 +118,21 @@ def test_transaction_failure_preserves_input_and_history(store, case):
     assert len(store.events(case["case_id"])) == 1
 
 
+@pytest.mark.parametrize(("expected", "revision"), [(0, 2), (1, 3)])
+def test_entity_conflict_reports_current_and_next_revision(store, case, expected, revision):
+    item = requirement(case["case_id"])
+    with store.transaction(case["case_id"]) as tx:
+        tx.put_entity("Requirement", item)
+        with pytest.raises(ReviewError) as error:
+            tx.put_entity("Requirement", {**item, "entity_revision": revision}, expected)
+    assert error.value.code == "revision_conflict"
+    assert error.value.field_paths == ["expected_entity_revision", "entity_revision"]
+    assert f"Entity {item['id']} is at revision 1" in error.value.message
+    assert "send entity_revision 2" in error.value.message
+    assert error.value.details["revision"] == {"entity_id": item["id"], "current_entity_revision": 1,
+                                   "expected_entity_revision": expected}
+
+
 def test_stale_input_cannot_overwrite_new_requirement(store, case):
     with store.transaction(case["case_id"], 1) as tx:
         tx.bump_input({"goal": "An updated goal"})

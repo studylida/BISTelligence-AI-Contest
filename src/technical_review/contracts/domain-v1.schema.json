@@ -2584,6 +2584,10 @@
             },
             "readiness": {
               "type": "object"
+            },
+            "revision": {
+              "type": "object",
+              "description": "Current and expected revisions for a revision_conflict error."
             }
           },
           "additionalProperties": false

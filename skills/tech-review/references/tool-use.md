@@ -28,6 +28,13 @@ the child cannot choose an arbitrary parent process's decoder.
 - Handle `data.host_work` using existing host tools. `tr_work_next` returns a list of requests; `tr_search` with provider `host` returns a `public_search` request and `search_executed: false`. The host must actually search and import its records before claiming a search result.
 - For failed or interrupted work, distinguish no results, no access, invalid input, missing resources and uncertain execution outcomes.
 
+**Revisions**
+Every tool that changes an existing case accepts `expected_input_revision`. `Mutation` tools require it. Other tools check it only when a non-null value is supplied.
+To update an entity such as a Decision, reuse its ID and send `entity_revision = current + 1`. Conflicts report the current revision in `error.details.revision`.
+
+**Reading sources**
+Copy anchors from `data.anchor` in `tr_source_read`. The requested text is in `data.anchor.excerpt`, with `data.anchor.start`, `data.anchor.end`, `data.total_characters` and `data.next_offset`.
+
 ## Finalize a report using returned blockers
 
 1. Submit the evidenced decision and read `data.readiness`. A submitted
