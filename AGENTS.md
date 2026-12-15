@@ -2,17 +2,20 @@
 
 ## Use this repository as a Skill
 
-Start with [the standalone Skill](skills/tech-review/SKILL.md). Use the question,
-constraints and research already available. The host checks decision-changing
-claims and returns a short reusable note. No collector, installation, local
-database or file write is required for this path. For an explicit core review
+Use [Idea Grill](skills/idea-grill/SKILL.md) to clarify an idea and decide what to
+investigate. Use [Tech Review](skills/tech-review/SKILL.md) to evaluate a
+candidate or revisit a decision. Each works on its own. In a joint review,
+carry forward the same subject, relationship, object, scope and evidence.
+Only public questions go to an optional collector such as Open-Scout.
+Skip completed steps. The host returns a short note in the conversation.
+No installation, local database or file write is required. For an explicit core review
 or resuming a stored case, follow [core review](skills/tech-review/references/core-review.md).
 Keep the user's workspace separate from the tool checkout. Development rules
 below apply to changes to this project.
 
 ## Product boundary
 
-Tech Review is a portable Skill with an optional local evidence/decision core. The current
+The optional local evidence/decision core belongs to Tech Review. The current
 host performs model inference. Do not add a required provider API key, extract
 host credentials, silently weaken a hard requirement, or claim an unobserved
 source read, experiment, host connection or independent review.
