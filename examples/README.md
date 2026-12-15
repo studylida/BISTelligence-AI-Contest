@@ -1,5 +1,16 @@
 # 시연 결과물
 
+## 2026년 12월 15일 AI Skills 시연
+
+[Idea Grill의 가상 제조 사례](idea-grill.md)에서 관계와 단위를 정하는 과정을 볼 수 있습니다. [검색 결정 메모](search-decision.md)에는 가상 매뉴얼 실험과 조건이 바뀐 뒤의 판단을 담았습니다. 저장소 루트에서 아래 두 파일을 실행하세요. Python 표준 라이브러리와 FTS5 trigram을 지원하는 SQLite가 필요하며 인터넷은 필요 없습니다.
+
+```powershell
+python -B -X utf8 examples/search_demo.py
+python -B -X utf8 examples/search_limits.py
+```
+
+## 이전 코어 시연
+
 2026-12-14에 실제로 실행한 결과입니다. 검토는 Codex CLI(gpt-6.3-astra, medium)가 이 저장소의 Skill을 따라 수행했고, 보고서는 코어가 고정 스냅샷에서 생성했습니다.
 
 | 폴더 | 내용 |
