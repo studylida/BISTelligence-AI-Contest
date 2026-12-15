@@ -6,6 +6,8 @@ Give the user an immediately usable answer in the language of their request. Kee
 
 Make the opening answer four questions in order (추천 경로 · 선택 이유 · 직접 만들 부분 · 지금 시작할 일). State today's scope, the evidence that changed the choice, what existing options cover and exactly what remains to implement, even if nothing. Give the first allowed action.
 
+State the verdict for the user's objective separately from each candidate's disposition. In the rationale name the best remaining option and the evidence for advancing or ruling it out. Distinguish adoption, work that can start now, and approval for deployment. A planned task outside both action lists has no start approval. Tie each condition to only the actions it blocks.
+
 Then show confirmed conditions and assumptions, remaining risks and what waits for each gate. Include the check, pass criterion, choices on success and failure, and what was actually researched or executed. Link the decisive sources and explain what could change the conclusion.
 
 Use a comparison table only when it helps choose between real alternatives. Avoid arbitrary weighted totals, decorative risk colors and citations that do not support the nearby claim. Distinguish a partially completed investigation from a complete investigation recommending further validation.

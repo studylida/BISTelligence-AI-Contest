@@ -6,7 +6,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-RENDERER_VERSION = "1.7"
+RENDERER_VERSION = "1.8"
 TRAP_CATEGORIES = {
     "license": "라이선스·이용 조건",
     "operational_failure": "실제 장애·운영 문제",
@@ -336,26 +336,24 @@ def _approval_lines(decision, actions, allowed, gated, papers):
     later = [action for action in actions if action["id"] in gated]
     roles = sorted({action["owner_role"] for action in now if action.get("owner_role")})
     gates = decision["gate_conditions"]
-    lines = [f"**승인 요청 범위**: 지금 할 일 {len(now)}건을 승인하고, {len(later)}건은 진행 조건을 통과할 때까지 보류합니다. "
+    lines = [f"**승인 요청 범위**: 허용된 작업 {len(now)}건은 선행 작업 순서에 따라 진행합니다. 진행 조건이 있는 일은 {len(later)}건입니다. "
              f"{_link('할 일 목록', 'summary-actions')}", "",
              "**예상 기간·인력**: 미확인. 이 검토는 기간과 비용을 산정하지 않았습니다."
              + (f" 맡을 역할: {', '.join(md(role) for role in roles)}." if roles else ""), "",
-             (f"**통과 기준**: 진행 조건 {len(gates)}개를 모두 통과해야 보류한 일을 시작합니다. "
+             (f"**통과 기준**: 진행 조건 {len(gates)}개 중 각 작업에 연결된 조건을 모두 충족해야 해당 작업을 시작할 수 있습니다. "
               f"{_link('진행 조건', 'summary-gates')}") if gates else "**통과 기준**: 기록된 진행 조건 없음.", "",
              f"**논문 근거**: {len(papers)}건 ({_link('논문 근거', 'papers')})" if papers
              else f"**논문 근거**: 없음 ({_link('이유', 'papers')})", ""]
     return lines
 
 
-def _summary_actions(actions, allowed, gated, *, start_now):
+def _summary_actions(actions, allowed, gated, selected):
     rows = []
     for number, action in enumerate(actions, 1):
-        if (action["id"] in allowed) != start_now:
+        if action["id"] not in selected:
             continue
         rows.append(f"| {_action_status(action, allowed, gated)} | {md(action['description'])} | "
                     f"{_plain_actions(action.get('depends_on', []), actions)} | {_link('상세', f'action-{number}')} |")
-    if not rows:
-        return ["지금 시작할 일 없음." if start_now else "기록된 보류 항목 없음."]
     return ["| 상태 | 할 일 | 먼저 할 일 | 상세 |", "|---|---|---|---|", *rows]
 
 
@@ -394,7 +392,7 @@ def markdown(data):
     lines += ["", _anchor("summary-actions"), "### 지금 시작할 일", ""]
     if allowed:
         lines += ["허용된 일에도 '먼저 할 일'이 적용됩니다. 완료 기준과 담당은 상세에 있습니다.", ""]
-    lines += _summary_actions(actions, allowed, gated, start_now=True)
+    lines += _summary_actions(actions, allowed, gated, allowed) if allowed else ["지금 시작할 일 없음."]
     lines += ["", _anchor("summary-gates"), "### 진행 조건", ""]
     for number, gate in enumerate(decision["gate_conditions"], 1):
         lines += [f"- **{md(gate['condition'])}** 통과 기준: {md(gate['pass_criteria'])} "
@@ -402,8 +400,14 @@ def markdown(data):
                   f"실패 시: {md(gate['on_failure'])} {_link('상세', f'gate-{number}')}"]
     if not decision["gate_conditions"]:
         lines.append("기록된 진행 조건 없음.")
-    lines += ["", "### 보류할 일", "", *_summary_actions(actions, allowed, gated, start_now=False), "",
-              *_approval_lines(decision, actions, allowed, gated, papers),
+    lines += ["", "### 보류할 일", ""]
+    lines += _summary_actions(actions, allowed, gated, gated) if gated else ["기록된 보류 항목 없음."]
+    planned = set(action_numbers) - allowed - gated
+    if planned:
+        lines += ["", "### 착수 여부 미정", "", *_summary_actions(actions, allowed, gated, planned)]
+    if decision["recommendation_type"] in {"defer", "stop"} and decision["revisit_triggers"]:
+        lines += ["", "### 다시 판단할 때", "", *[f"- {md(x)}" for x in decision["revisit_triggers"]]]
+    lines += ["", *_approval_lines(decision, actions, allowed, gated, papers),
               f"함정 {len(traps)}건이 기록되었습니다. 근거와 대응은 {_link('함정 목록', 'traps')}에 있습니다." if traps
               else f"기록된 함정 없음. 탐색 범위는 {_link('함정 목록', 'traps')} 참조.", "",
               f"판단 기준: 입력 {data['case']['input_revision']} · 고정 시각 {md(data['created_at'])}", "",

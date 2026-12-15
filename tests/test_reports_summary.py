@@ -434,10 +434,25 @@ def test_summary_orders_the_decision_before_conditions_and_traps(renderer):
 
 def test_summary_retains_approval_scope_effort_and_pass_criteria():
     summary = markdown(snapshot()).split("## 함정 목록", 1)[0]
-    assert "**승인 요청 범위**: 지금 할 일 1건을 승인하고, 1건은 진행 조건을 통과할 때까지 보류합니다." in summary
+    assert "허용된 작업 1건은 선행 작업 순서에 따라 진행합니다. 진행 조건이 있는 일은 1건입니다." in summary
     assert "**예상 기간·인력**: 미확인." in summary and "맡을 역할: Developer." in summary
-    assert "**통과 기준**: 진행 조건 1개를 모두 통과해야" in summary
+    assert "각 작업에 연결된 조건을 모두 충족해야" in summary
     assert "게이트" not in summary
+
+
+@pytest.mark.parametrize("renderer", [markdown, html_report])
+def test_deferral_distinguishes_allowed_gated_and_unapproved_plans(renderer):
+    data = snapshot()
+    decision = data["decision"]
+    decision.update(recommendation_type="defer", scope="Production rollout only")
+    decision["next_actions"].append({**decision["next_actions"][0], "id": "maybe",
+                                     "description": "Optional migration without a decision"})
+    summary = renderer(data).split('id="tr-traps"', 1)[0]
+    now, waiting = summary.split('id="tr-summary-actions"', 1)[1].split('id="tr-summary-gates"', 1)
+    assert "Build the synthetic pilot" in now and "Optional migration" not in now
+    blocked, planned = waiting.split("착수 여부 미정", 1)
+    assert "Operate only the scope" in blocked and "Optional migration" not in blocked
+    assert "Optional migration" in planned and decision["revisit_triggers"][0] in planned
 
 
 def test_papers_list_reason_citations_and_official_code_or_say_none():
