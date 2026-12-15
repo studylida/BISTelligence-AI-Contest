@@ -30,6 +30,9 @@ def test_names_are_minimized_before_query_encoding():
     ("pdf parser API_KEY=private-secret-value regression", "key, token or password assignment"),
     ("pdf parser ghp_" + "a" * 24 + " regression", "GitHub token"),
     ("pdf parser AKIA" + "A" * 16, "AWS access key"),
+    ("검색sk-" + "x" * 20 + "로 확인", "API secret key"),
+    ("검색ghp_" + "a" * 24 + "으로", "GitHub token"),
+    ("키AKIA" + "A" * 16 + "가", "AWS access key"),
 ])
 def test_query_with_a_secret_is_blocked_not_redacted(query, kind):
     with pytest.raises(ResearchError) as failure:
@@ -44,6 +47,15 @@ def test_recognized_secret_only_input_is_not_sent_as_a_query():
         QueryPolicy().minimize("SYNTHETIC_SECRET_CANARY_001")
     assert failure.value.code == "policy_blocked"
     assert "CANARY_001" not in str(failure.value)
+
+
+def test_synthetic_key_is_checked_before_public_replacement_and_after_url_decoding():
+    marker = "sk-" + "q" * 18
+    with pytest.raises(ResearchError, match="secret"):
+        QueryPolicy({"q" * 18: "demo"}).minimize(f"검색{marker}로")
+    with pytest.raises(ResearchError):
+        QueryPolicy().check_public_url("https://example.com/?q=sk%252D" + "q" * 18 + "로")
+    assert QueryPolicy().minimize("한국어 task-runner 문서").query == "한국어 task-runner 문서"
 
 
 def test_unmapped_protected_term_is_blocked_without_echoing_it():

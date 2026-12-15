@@ -149,6 +149,69 @@ def scenario(tmp_path):
         example.close()
 
 
+def test_synthetic_key_never_reaches_case_search_or_report(scenario, monkeypatch):
+    marker = "sk-" + "z" * 20
+    text = f"검색{marker}로 확인"
+    monkeypatch.setattr("technical_review.application.evidence_ops.reserve",
+                        lambda *args: pytest.fail("A secret must be rejected before reserving a request"))
+    attempts = [
+        scenario.call("tr_case_create", idea=text),
+        scenario.call("tr_case_create", idea="Synthetic", requirements=[hard_requirement(text=text)]),
+        *[scenario.call("tr_search", query=text, provider=p) for p in ("host", "github", "crossref", "arxiv")],
+    ]
+    for result in attempts:
+        assert result["status"] == "error" and result["error"]["code"] == "policy_blocked"
+        assert marker not in json.dumps(result)
+    monkeypatch.undo()
+    scenario.build_analysis()
+    scenario.finalize()
+    scenario.ok("tr_report_export", decision_ref=ref(scenario.decision))
+    assert all(marker.encode() not in path.read_bytes() for path in scenario.root.rglob("*") if path.is_file())
+
+
+def test_file_import_blocks_synthetic_secret_before_blob_storage(scenario):
+    source = scenario.root / "inputs" / "synthetic.txt"
+    source.parent.mkdir(exist_ok=True)
+    marker = "sk-" + "z" * 20
+    source.write_text(f"샘플 {marker}로 확인", encoding="utf-8")
+    result = scenario.call("tr_source_acquire", mode="file", path=str(source))
+    assert result["error"]["code"] == "policy_blocked"
+    assert marker not in json.dumps(result)
+    assert all(marker.encode() not in p.read_bytes() for p in scenario.engine.root.rglob("*") if p.is_file())
+
+
+def test_legacy_secret_prevents_export_without_mutating_history(scenario):
+    scenario.build_analysis()
+    scenario.finalize()
+    with scenario.engine.store.transaction(scenario.case_id) as tx:
+        tx.append_event("host_search_query", {"query": "sk-" + "x" * 20 + "로", "changed": False})
+    before = scenario.engine.store.get_case(scenario.case_id)["event_seq"]
+    result = scenario.call("tr_report_export", decision_ref=ref(scenario.decision))
+    assert result["error"]["code"] == "policy_blocked"
+    assert scenario.engine.store.get_case(scenario.case_id)["event_seq"] == before
+    assert not list((scenario.root / "reports").glob("*"))
+
+
+def test_replay_checks_frozen_report_before_writing_files(scenario, monkeypatch):
+    scenario.build_analysis()
+    scenario.finalize()
+    request = dict(decision_ref=ref(scenario.decision), idempotency_key=generate_id("request"))
+    report = scenario.ok("tr_report_export", **request)
+    store = scenario.engine.store
+    get_snapshot = store.get_snapshot
+
+    def legacy_snapshot(*args):
+        frozen = get_snapshot(*args)
+        frozen["frozen_data"]["report"]["case"]["idea"] = "sk-" + "x" * 20 + "로"
+        return frozen
+
+    monkeypatch.setattr(store, "get_snapshot", legacy_snapshot)
+    scenario.engine.export_root = scenario.root / "replayed"
+    for args in [request, {"snapshot_id": report["snapshot"]["id"]}]:
+        assert scenario.call("tr_report_export", **args)["error"]["code"] == "policy_blocked"
+    assert not list(scenario.engine.export_root.glob("*"))
+
+
 def test_host_search_queries_in_export_scope(scenario):
     scenario.build_analysis()
     scenario.finalize()

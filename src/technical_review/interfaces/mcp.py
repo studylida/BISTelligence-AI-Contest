@@ -11,6 +11,8 @@ from pydantic import ValidationError
 
 from technical_review import __version__
 from technical_review.interfaces.models import TOOL_MODELS, domain_schema, validate_arguments
+from technical_review.policy.query import reject_secrets
+from technical_review.research.errors import ResearchError
 
 LOG = logging.getLogger(__name__)
 
@@ -43,6 +45,11 @@ def error_response(arguments: dict, code: str, message: str, fields: list[str] |
     """Keep transport errors in the same envelope as application errors."""
     from technical_review.interfaces.models import Request
 
+    # Schema errors can include caller-supplied field names as well as values.
+    try:
+        reject_secrets((arguments, message, fields))
+    except ResearchError as exc:
+        arguments, code, message, fields = {}, exc.code, exc.message, []
     try:
         request_id = Request.model_validate({"request_id": arguments.get("request_id")}).request_id
     except (ValidationError, TypeError):

@@ -85,6 +85,16 @@ def test_partial_http_response_never_claims_full_acquisition():
     assert any("partial HTTP" in item for item in source.limitations)
 
 
+@pytest.mark.parametrize("provider", ["github", "crossref", "arxiv"])
+def test_synthetic_secret_with_korean_suffix_never_reaches_transport(provider):
+    transport = Transport("{}")
+    service = SourceService(transport=transport)
+    with pytest.raises(ResearchError) as blocked:
+        service.search(provider, "docs sk-" + "x" * 20 + "로 검색")
+    assert blocked.value.code == "policy_blocked"
+    assert not transport.urls
+
+
 def test_github_discovery_uses_sanitized_query_and_keeps_metadata_distinction():
     transport = Transport(json.dumps({"items": [{"full_name": "example/repo", "html_url": "https://github.com/example/repo", "description": "reference implementation", "stargazers_count": 100}], "incomplete_results": False}))
     service = SourceService(SourcePolicy(replacements={"SecretProject": "document retrieval"}), transport)

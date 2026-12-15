@@ -9,6 +9,7 @@ from technical_review.domain import ReviewError, extract_refs, generate_id, utc_
 from technical_review.application.checks import ref, ref_key
 from technical_review.application.common import Outcome
 from technical_review.application.readiness import decision_readiness, refresh_readiness
+from technical_review.policy.query import reject_secrets
 from technical_review.reports.render import RENDERER_VERSION, render
 
 
@@ -83,6 +84,7 @@ def export(engine, args):
                     "decision": decision, "entities": rows, "current_entity_refs": [ref(row["payload"]) for row in current_rows],
                     "host_search_queries": [event["query"] for event in tx.event_data("host_search_query")],
                     "renderer_version": RENDERER_VERSION}
+            reject_secrets(data)
             manifests, format_artifacts = [], {}
             for format_name in args["formats"]:
                 artifact = tx.put_blob(render(data, format_name))
@@ -100,6 +102,8 @@ def export(engine, args):
             return {"snapshot_id": snapshot_id, "metadata": frozen["metadata"]}
         result = engine.mutate("tr_report_export", args, freeze)
         frozen = engine.store.get_snapshot(args["case_id"], result.data["snapshot_id"])
+    # An idempotent retry can return a snapshot created before the current policy.
+    reject_secrets(frozen["frozen_data"]["report"])
     files = []
     for format_name in args["formats"]:
         content = engine.store.read_blob(frozen["frozen_data"]["format_artifacts"][format_name])

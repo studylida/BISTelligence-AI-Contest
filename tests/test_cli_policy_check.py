@@ -5,6 +5,7 @@ import json
 from typer.testing import CliRunner
 
 from technical_review.interfaces.cli import app
+from technical_review.interfaces.mcp import dispatch
 from technical_review.storage.sqlite import Store
 
 
@@ -14,6 +15,13 @@ def test_synthetic_secret_is_blocked_without_echo():
     assert result.exit_code == 3
     assert secret not in result.output
     assert json.loads(result.output)["status"] == "blocked"
+
+
+def test_invalid_field_name_cannot_echo_a_synthetic_key():
+    marker = "sk-" + "z" * 20 + "로"
+    response = dispatch(None, "tr_case_create", {marker: "synthetic"})
+    assert response["error"]["code"] == "policy_blocked"
+    assert marker not in json.dumps(response, ensure_ascii=False)
 
 
 def test_case_records_only_the_allowed_minimized_query(tmp_path):
@@ -29,6 +37,10 @@ def test_case_records_only_the_allowed_minimized_query(tmp_path):
     blocked = runner.invoke(app, [*args, "PrivatePlant sensors"])
     assert blocked.exit_code == 3
     assert "PrivatePlant" not in blocked.output
+    marker = "sk-" + "q" * 18
+    blocked = runner.invoke(app, [*args, f"검색{marker}로 확인"])
+    assert blocked.exit_code == 3
+    assert marker not in blocked.output
     events = [e["data"] for e in store.events(case["case_id"]) if e["kind"] == "host_search_query"]
     assert events == [{"query": "manufacturer sensors", "changed": True}]
 

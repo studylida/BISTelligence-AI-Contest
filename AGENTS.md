@@ -53,3 +53,8 @@ and calculation boundaries, not a service dependency.
 
 The approved design is in docs/design. Operational installation and evaluation
 instructions are in docs/INSTALLATION.md and docs/EVALUATION.md.
+
+The CLI and MCP share ReviewEngine. Keep secret detection in policy/query.py
+and apply it before persisting request data or publishing a frozen report.
+Reports present the recorded decision and action boundaries without inferring
+new approvals or modifying earlier snapshots.

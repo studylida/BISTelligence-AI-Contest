@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 
 from technical_review.domain import ReviewError, generate_id, utc_now
+from technical_review.policy.query import reject_secrets
 from technical_review.research import ResearchError, SourcePolicy, SourceService
 from technical_review.research.errors import source_diagnostics
 from technical_review.application.checks import check_assessment, check_claim, check_solution, ref
@@ -58,6 +59,8 @@ def acquire(engine, args):
             acquisition = service.acquire(args["url"], version_scope=args["version_scope"])
         elif args["mode"] == "file":
             acquisition = service.import_file(args["path"], engine.input_roots, version_scope=args["version_scope"])
+            reject_secrets(acquisition.normalized_text)
+            reject_secrets(acquisition.raw_bytes.decode("utf-8", errors="replace"))
         else:
             acquisition = service.import_text(args["text"], args["url"], args["provenance"], version_scope=args["version_scope"])
     except ResearchError as exc:

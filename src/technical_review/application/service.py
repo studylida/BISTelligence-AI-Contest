@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from technical_review.domain import ReviewError, generate_id, validate
 from technical_review.interfaces.models import validate_arguments
+from technical_review.policy.query import reject_secrets
 from technical_review.research import ResearchError
 from technical_review.research.errors import source_diagnostics
 from technical_review.application.common import EngineContext
@@ -41,6 +42,7 @@ class ReviewEngine(EngineContext):
     def call(self, tool_name: str, arguments: dict) -> dict:
         request_id, case_id = generate_id("req"), None
         try:
+            reject_secrets(arguments)
             args = validate_arguments(tool_name, arguments)
             request_id = args["request_id"]
             case_id = args.get("case_id")
