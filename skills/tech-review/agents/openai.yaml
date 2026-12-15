@@ -1,4 +1,4 @@
 interface:
-  display_name: "AI 기술검토"
-  short_description: "아이디어의 도입·수정·개발 방안과 위험을 근거로 검토"
-  default_prompt: "Use $tech-review to assess this idea against my requirements and recommend what to adopt, adapt, or build."
+  display_name: "Tech Review"
+  short_description: "조사한 근거를 확인하고 재사용할 부분과 만들 부분을 정합니다"
+  default_prompt: "$tech-review 지금까지 조사한 후보가 우리 조건에 맞는지 확인하고 무엇을 만들지 정리해 줘."

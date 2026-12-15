@@ -2,18 +2,17 @@
 
 ## Use this repository as a Skill
 
-When the user asks to use this repository to review an idea, read
-`skills/tech-review/SKILL.md` and perform that review. If the core is not ready,
-follow `skills/tech-review/references/bootstrap.md` yourself, using available
-permissions and keeping the user's original review workspace. Continue through
-the CLI in the current session when MCP tools are not connected. Do not stop at
-manual installation instructions, require MCP registration, or turn a usage
-request into repository development. The development instructions below apply
-when the user actually asks to change this project.
+Start with [the standalone Skill](skills/tech-review/SKILL.md). Use the question,
+constraints and research already available. The host checks decision-changing
+claims and returns a short reusable note. No collector, installation, local
+database or file write is required for this path. For an explicit core review
+or resuming a stored case, follow [core review](skills/tech-review/references/core-review.md).
+Keep the user's workspace separate from the tool checkout. Development rules
+below apply to changes to this project.
 
 ## Product boundary
 
-Tech Review is a portable Skill with a local evidence/decision core. The current
+Tech Review is a portable Skill with an optional local evidence/decision core. The current
 host performs model inference. Do not add a required provider API key, extract
 host credentials, silently weaken a hard requirement, or claim an unobserved
 source read, experiment, host connection or independent review.

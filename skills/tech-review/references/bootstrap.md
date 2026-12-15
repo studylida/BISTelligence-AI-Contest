@@ -1,6 +1,6 @@
 # Prepare the core and continue the review
 
-Use this reference when the user supplies the repository URL or a copied Skill
+Use this reference only for a requested core review or stored case
 and the `tr_` tools are not yet available. Execute the preparation with your
 existing tools; the user should supply the idea and relevant conditions, not
 internal JSON or installation commands. Do not install a second model client or

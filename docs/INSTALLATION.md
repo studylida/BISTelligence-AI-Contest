@@ -1,4 +1,6 @@
-# 설치와 호스트 연결
+# 선택 기능인 로컬 코어 설치와 호스트 연결
+
+기본 스킬은 [한 파일로 시작](../README.md)합니다. 아래는 코어로 상세 검토를 요청했을 때만 적용됩니다.
 
 Tech Review는 기존 에이전트에서 호출하는 Skill과 로컬 보조 코어다. 모델 추론은 사용 중인 Codex·Claude Code·Antigravity가 수행한다. 별도 모델 API 키를 설정하지 않는다. 기존 호스트의 로그인·사용권·권한은 그대로 적용된다.
 
@@ -8,9 +10,9 @@ Tech Review는 기존 에이전트에서 호출하는 Skill과 로컬 보조 코
 
 처음에는 저장소 주소와 검토할 아이디어를 에이전트에게 함께 전달하면 된다.
 
-> https://github.com/studylida/BISTelligence-AI-Contest 의 Tech Review Skill로 이 아이디어를 검토해 줘. 필요한 준비는 네가 진행하고 현재 작업 폴더에 기록해 줘. 아이디어는 …
+> https://github.com/studylida/BISTelligence-AI-Contest 의 Tech Review Skill로 이 아이디어를 로컬 코어로 상세 검토해 줘. 필요한 준비는 네가 진행하고 현재 작업 폴더에 기록해 줘. 아이디어는 …
 
-에이전트가 Skill의 [첫 사용 절차](../skills/tech-review/references/bootstrap.md)를 읽고 기존 코어를 확인하거나 격리된 실행 환경을 준비한다. Skill 폴더만 복사된 경우에도 필요한 전체 코어를 가져오는 경로를 안내한다. MCP가 연결되지 않은 현재 세션에서는 CLI로 동일한 검토를 진행한다. 첫 검토에 영구 Skill·MCP 등록은 필요하지 않다.
+에이전트가 Skill의 [첫 사용 절차](../skills/tech-review/references/bootstrap.md)를 읽고 기존 코어를 확인하거나 격리된 실행 환경을 준비한다. 참고 문서가 포함된 Skill 폴더를 복사한 경우에도 필요한 전체 코어를 가져오는 경로를 안내한다. MCP가 연결되지 않은 현재 세션에서는 CLI로 동일한 검토를 진행한다. 첫 검토에 영구 Skill·MCP 등록은 필요하지 않다.
 
 이 경로에는 에이전트의 명령 실행·파일 쓰기 권한과 최초 준비에 필요한 네트워크 접근이 필요하다. 권한이나 도구가 없는 환경은 실제 막힌 항목을 안내하며, 호스트가 요구하는 승인 절차를 따른다. 아래는 직접 설정하거나 지속적으로 호스트에 등록할 때의 절차다.
 
