@@ -2,9 +2,10 @@
 
 ## Use this repository as a Skill
 
-Use [Idea Grill](skills/idea-grill/SKILL.md) to clarify an idea and decide what to
-investigate. Use [Tech Review](skills/tech-review/SKILL.md) to evaluate a
-candidate or revisit a decision. Each works on its own. In a joint review,
+Use [Idea Grill](skills/idea-grill/SKILL.md) to connect observations to the
+decision they should inform. Use [Tech Review](skills/tech-review/SKILL.md)
+to evaluate a method, solution or earlier decision. A research question may
+end with an analysis plan. Each skill works on its own. In a joint review,
 carry forward the same subject, relationship direction, object, unit, comparison
 group and evidence. Keep the deciding condition beside each choice so a later
 review can reopen just the affected question, source or decision.
