@@ -5,7 +5,9 @@
 Use [Idea Grill](skills/idea-grill/SKILL.md) to clarify an idea and decide what to
 investigate. Use [Tech Review](skills/tech-review/SKILL.md) to evaluate a
 candidate or revisit a decision. Each works on its own. In a joint review,
-carry forward the same subject, relationship, object, scope and evidence.
+carry forward the same subject, relationship direction, object, unit, comparison
+group and evidence. Keep the deciding condition beside each choice so a later
+review can reopen just the affected question, source or decision.
 Only public questions go to an optional collector such as Open-Scout.
 Skip completed steps. The host returns a short note in the conversation.
 No installation, local database or file write is required. For an explicit core review
