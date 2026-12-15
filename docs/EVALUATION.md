@@ -1,6 +1,6 @@
 # Development and release evaluation
 
-For the separate four-case comparison of the lightweight Skills, see [the December 15 summary](SKILL_COMPARISON.md). That exercise does not establish the core release criteria below.
+For the two separate comparisons of the lightweight Skills, see [the December 15 summary](SKILL_COMPARISON.md). These exercises do not establish the core release criteria below.
 
 The evaluator processes recorded runs and reviewer judgments. It does not call
 an LLM, run a competitor, manufacture a score, or verify that a purported human
