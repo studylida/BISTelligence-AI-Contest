@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Idea Flow `0.1.0-dev.2`와 개별 스킬 세 가지를 [한 ZIP에서 원하는 폴더만 골라 쓰도록](hosts/idea-flow/USAGE.md) 했습니다. `--collection`은 개발용 빌드 옵션입니다. 기본 출력은 통합본 하나입니다.
+- Idea Grill `0.1.0-dev.13`은 같은 수치가 나오는 상황들을 비교하고, Tech Review `0.3.0-dev.38`은 판단 시점과 전달 시점을 구분합니다. Open-Scout `0.4.0-dev.19`는 알려진 구현의 이름과 논문 검색어를 나눕니다. [실제 질문과 남은 한계](docs/STATUS.md)를 확인하세요. 선택 코어의 동작은 유지했습니다.
+
 - Idea Flow `0.1.0-dev.1`을 추가했습니다. Codex에서 `$idea-flow`, Claude Code에서 `/idea-flow` 한 번으로 문제 정의, 기존 방법 조사, 적용 조건 검토까지 이어집니다. [통합본 만들기와 설치](docs/SKILL_VERSIONS.md#idea-flow), [관제 사례에서 확인한 범위](docs/STATUS.md)를 참고하세요. 개별 스킬과 선택 코어는 그대로입니다.
 
 - Idea Grill `0.1.0-dev.12`는 시간대만 같은 두 합계로 결과를 추정하지 않고, 사용자가 시각을 기억하지 못할 때도 시작할 비교를 제시합니다. Tech Review `0.3.0-dev.37`은 결정이 갈리는 조건과 행동을 첫 문단에 두고, 문제에서 확정한 조건을 다시 묻지 않도록 했습니다. 선택 코어의 동작은 유지했습니다. [두 모델의 실제 답변에서 확인한 변화와 한계](docs/STATUS.md)를 참고하세요.

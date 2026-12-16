@@ -20,7 +20,7 @@ def split_skill(text: str, name: str) -> tuple[str, str]:
     return header["metadata"]["version"], body.strip()
 
 
-def bundle(scout: Path) -> bytes:
+def bundle(scout: Path, *, collection: bool = False) -> bytes:
     # Read the CLI and its instructions at the same commit. Never collect untracked local files.
     def git(*args: str) -> bytes:
         return subprocess.check_output(["git", "-C", str(scout), *args])
@@ -34,6 +34,7 @@ def bundle(scout: Path) -> bytes:
     intro = (ENTRY / "entry.md").read_text(encoding="utf-8").strip()
     split_skill(intro, "idea-flow")
     parts = [intro]
+    files = {}
     for key, title in [
         ("idea-grill", "Idea Grill"),
         ("open-scout", "Open-Scout"),
@@ -46,13 +47,20 @@ def bundle(scout: Path) -> bytes:
         )
         version, body = split_skill(text, key)
         parts.append(f"---\n\n**{title} {version}**\n\n{body}")
+        if collection:
+            files[f"{key}/SKILL.md"] = text.encode()
 
+    if collection:
+        files["README.md"] = (ENTRY / "USAGE.md").read_text(encoding="utf-8").encode()
+        files["open-scout/agents/openai.yaml"] = git("show", f"{commit}:agents/openai.yaml")
+        files.update({f"open-scout/{name}": data for name, data in inputs.items()})
     inputs["SKILL.md"] = ("\n\n".join(parts) + "\n").encode()
     inputs["agents/openai.yaml"] = (ENTRY / "agents" / "openai.yaml").read_text(encoding="utf-8").encode()
+    files.update({f"idea-flow/{name}": data for name, data in inputs.items()})
     buf = io.BytesIO()
     with ZipFile(buf, "w") as archive:
-        for name, data in sorted(inputs.items()):
-            info = ZipInfo("idea-flow/" + name)
+        for name, data in sorted(files.items()):
+            info = ZipInfo(name)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
@@ -62,13 +70,15 @@ def bundle(scout: Path) -> bytes:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--open-scout", type=Path, required=True, help="Open-Scout Git checkout (HEAD)")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist" / "idea-flow.zip")
+    parser.add_argument("--collection", action="store_true", help="Include separate skill folders and usage")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    content = bundle(args.open_scout)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("xb") as f:
+    content = bundle(args.open_scout, collection=args.collection)
+    output = args.output or ROOT / "dist" / ("ai-skills.zip" if args.collection else "idea-flow.zip")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as f:
         f.write(content)
-    print(args.output)
+    print(output)
 
 
 if __name__ == "__main__":

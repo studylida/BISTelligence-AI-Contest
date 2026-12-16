@@ -8,6 +8,8 @@ independent skill bodies at packaging time. Build with
 checkout. Keep each behavior in its source skill and only the handoff in
 the entry. The host uses one skill with no runtime router or required core.
 
+The same builder's `--collection` option adds standalone folders to the archive. Keep the [usage guide](hosts/idea-flow/USAGE.md) host-neutral. Each folder must work on its own. Include the public collector in Open-Scout and Idea Flow only. Keep development launchers and the optional core out of this archive.
+
 Use [Idea Grill](skills/idea-grill/SKILL.md) to connect observations to the
 decision they should inform. Use [Tech Review](skills/tech-review/SKILL.md)
 to evaluate a method, solution or earlier decision. A research question may

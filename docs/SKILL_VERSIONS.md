@@ -15,6 +15,8 @@ git diff 6597a88 27c40db -- skills/tech-review/SKILL.md
 
 ## Idea Flow
 
+`0.1.0-dev.2`는 Idea Grill `0.1.0-dev.13`, Open-Scout `0.4.0-dev.19`(`e146cb4`), Tech Review `0.3.0-dev.38`을 담는다. `--collection`을 주면 [두 앱 공용 안내](../hosts/idea-flow/USAGE.md)와 따로 복사할 수 있는 세 폴더도 추가한다. 다음 두 명령에 같은 Open-Scout 판본을 쓰면 두 ZIP의 `idea-flow` 폴더가 같다.
+
 `0.1.0-dev.1`은 Idea Grill `0.1.0-dev.12`와 Tech Review `0.3.0-dev.37`(`bc86a3c`), Open-Scout `0.4.0-dev.18`(`ed582fe`)을 한 스킬로 묶었다. 독립 스킬을 업데이트해도 기존 통합본은 바뀌지 않는다. 다음 구성으로 바꿀 때는 [진입 지침](../hosts/idea-flow/entry.md)의 버전을 올리고 다시 묶는다.
 
 **설치** · ZIP 안의 `idea-flow` 폴더를 통째로 [Codex 사용자 폴더](https://learn.chatgpt.com/docs/build-skills) `~/.agents/skills/` 또는 [Claude Code 사용자 폴더](https://code.claude.com/docs/en/skills) `~/.claude/skills/`에 넣는다. `idea-flow/SKILL.md`가 바로 보여야 한다. [첫 질문 예시](../README.md#한-번에-시작하려면)를 참고한다.
@@ -22,13 +24,15 @@ git diff 6597a88 27c40db -- skills/tech-review/SKILL.md
 **개발용 ZIP 생성** · 이 저장소에서 다음 명령을 실행한다. `../open-scout`에는 검토한 Open-Scout Git 작업 폴더를 지정한다. 빌더는 그 저장소의 `HEAD`에서 지침과 공개 조사용 명령, 사용법, 라이선스를 읽는다. 이 저장소에서는 현재 작업 폴더의 두 스킬과 진입 지침을 읽는다. 이미 있는 ZIP은 덮어쓰지 않는다.
 
 ```powershell
-uv run python scripts/build_idea_flow.py --open-scout ../open-scout --output dist/idea-flow-0.1.0-dev.1.zip
+uv run python scripts/build_idea_flow.py --open-scout ../open-scout --output dist/idea-flow-0.1.0-dev.2.zip
+uv run python scripts/build_idea_flow.py --open-scout ../open-scout --collection --output dist/ai-skills.zip
 ```
 
 ## Idea Grill
 
 | 개발 버전 | 커밋 또는 태그 | 달라진 점 |
 |---|---|---|
+| `0.1.0-dev.13` | `git log -S 0.1.0-dev.13 -- skills/idea-grill` | 같은 관측을 설명하는 다른 원인을 대입하고, 지금 할 비교와 독립적인 확인을 구분한다. |
 | `0.1.0-dev.12` | `idea-grill/v0.1.0-dev.12` | 같은 건을 추적했는지 확인하고, 연결할 수 없는 합계는 평소와 각각 비교한다. |
 | `0.1.0-dev.11` | `a669642` | 같은 집계와 양립하는 여러 경험을 구분하고 기억나는 불편을 평소 기록과 대조한다. |
 | `0.1.0-dev.10` | `e08a80e` | 사용자가 겪은 일에서 첫 비교를 제안하고, 낯선 계산을 예로 설명한다. |
@@ -46,6 +50,7 @@ uv run python scripts/build_idea_flow.py --open-scout ../open-scout --output dis
 
 | 개발 버전 | 커밋 또는 태그 | 달라진 점 |
 |---|---|---|
+| `0.3.0-dev.38` | `git log -S 0.3.0-dev.38 -- skills/tech-review` | 판단에 쓸 수 있는 입력과 실제 전달 시각을 나누고, 일부만 복구해도 결론이 정해지는지 살핀다. |
 | `0.3.0-dev.37` | `tech-review/v0.3.0-dev.37` | 첫 문단에서 조건별 행동을 짚고 이미 정한 사실을 다시 묻지 않는다. |
 | `0.3.0-dev.36` | `a669642` | 불완전한 기록에서 사건을 찾지 못했다면 같은 결정을 내릴 다른 근거나 남은 불확실성을 짚는다. |
 | `0.3.0-dev.35` | `e08a80e` | 지금 할 일과 이유를 먼저 쓰고, 판단이 갈리는 조건을 기록 한 건으로 설명한다. |
