@@ -17,6 +17,7 @@ On review, keep the comparison group and use only information available
 at the decision time. The host can do this in conversation without a router.
 Skip completed steps. The host returns a short note in the conversation.
 Each skill owns its answer style. Keep deciding conditions, uncertainty and sources next to the claim when editing. No second writing skill is required.
+When a decision depends on a person’s experience, check what the recorded unit can establish. Keep cross-host checks outside the runtime and record which skill was actually invoked.
 No installation, local database or file write is required. For an explicit core review
 or resuming a stored case, follow [core review](skills/tech-review/references/core-review.md).
 Keep the user's workspace separate from the tool checkout. Development rules
