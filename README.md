@@ -2,7 +2,7 @@
 
 **Three research skills for Codex and Claude Code.** Start with a rough idea. Decide what to reuse, test, or build.
 
-[Quick start](#quick-start) · [Comparison](examples/with-skills.md) · [Examples](examples/README.md) · [한국어](hosts/idea-flow/USAGE.md)
+[Quick start](#quick-start) · [Comparison](examples/with-skills.md) · [Examples](examples/README.md) · [한국어](README.ko.md)
 
 > “We have months of monitoring data. Where do we start?”
 
