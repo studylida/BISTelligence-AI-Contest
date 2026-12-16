@@ -1,5 +1,7 @@
 ---
 name: tech-review
+metadata:
+  version: "0.3.0-dev.32"
 description: 조사 결과·논문·기술 제안의 주장이 실제 근거와 우리 조건에 맞는지 반례와 대안으로 검토한다. 분석 기법을 고르거나, 기존 해법을 적용하거나, 조건이 바뀐 결정을 다시 볼 때 쓴다. Review evidence, feasibility and prior decisions.
 ---
 

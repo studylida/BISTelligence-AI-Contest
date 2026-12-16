@@ -10,6 +10,8 @@
 
 이 저장소에는 Idea Grill과 Tech Review가 있습니다. Open-Scout은 별도 프로젝트이며 공유용 ZIP에는 세 스킬이 모두 들어 있습니다. 각 스킬은 따로 쓸 수 있습니다. 해당 `SKILL.md`를 읽을 수 있는 AI에 파일을 첨부하거나 경로를 지정하세요. 기본 사용에는 Python이나 별도 서버가 필요 없습니다.
 
+[스킬별 변경 이력](docs/SKILL_VERSIONS.md)에서 Idea Grill과 Tech Review의 개발 버전을 따로 고를 수 있습니다. 각 파일 첫머리의 `metadata.version`으로 복사해 둔 스킬도 구별할 수 있습니다.
+
 ## 원하는 단계부터 시작하세요
 
 > 모니터링 화면에 보이는 값을 분석해 보고 싶어요. 무엇부터 확인하면 좋을까요?

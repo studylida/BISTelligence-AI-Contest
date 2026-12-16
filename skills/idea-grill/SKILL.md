@@ -1,5 +1,7 @@
 ---
 name: idea-grill
+metadata:
+  version: "0.1.0-dev.7"
 description: 막연한 아이디어나 ‘이 데이터로 무엇을, 어떻게 분석할까?’를 조사할 수 있는 질문으로 바꾼다. 분석 대상·목적이나 판단 기준이 모호할 때, 기법이나 기존 해결책을 고르기 전에 쓴다. Clarify a research question, missing links and assumptions.
 ---
 

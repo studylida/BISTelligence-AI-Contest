@@ -29,6 +29,7 @@ and calculation boundaries, not a service dependency.
 
 ## Change workflow
 
+- Track [skill versions](docs/SKILL_VERSIONS.md) independently. Each skill declares `metadata.version`. Tech Review's optional core uses the equivalent Python development version. Local `<skill>/v…` snapshots stay separate from the `vX.Y.Z` tags created by CI.
 - Inspect the current worktree and preserve unrelated work.
 - Use coherent feature/fix commits with a clear reason and resulting behavior.
 - Record user-visible behavior changes, known limits and verification in
