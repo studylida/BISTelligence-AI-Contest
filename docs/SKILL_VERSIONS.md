@@ -1,6 +1,6 @@
-# Idea Grill과 Tech Review의 개발 버전
+# Idea Flow와 개별 스킬의 개발 버전
 
-두 스킬은 같은 저장소에 있지만 각각의 `SKILL.md`에서 `metadata.version`을 읽는다. 필요한 스킬 한 개만 꺼내 쓸 수 있다. 이전 버전을 비교할 때는 아래 커밋의 파일을 열면 된다.
+Idea Grill과 Tech Review는 같은 저장소에 있지만 각각의 `SKILL.md`에서 `metadata.version`을 읽는다. 필요한 스킬 한 개만 꺼내 쓸 수 있다. 이전 버전을 비교할 때는 아래 커밋의 파일을 열면 된다.
 
 ```powershell
 git show 6597a88:skills/idea-grill/SKILL.md
@@ -12,6 +12,18 @@ git diff 6597a88 27c40db -- skills/tech-review/SKILL.md
 `스킬명/v버전`은 로컬에서 각 판본을 찾는 경량 태그다. 같은 커밋에 두 스킬이 들어 있어도 필요한 폴더만 꺼낸다. 예를 들어 `git archive -o idea-grill-5.zip idea-grill/v0.1.0-dev.5 skills/idea-grill`은 이전 질문 지침만 복사한다. 태그가 없는 작업 환경에서는 표의 커밋으로 같은 파일을 읽을 수 있다.
 
 기존 `vX.Y.Z`는 검증된 패키지의 태그로 보존한다. 스킬의 `0.3.0-dev.37`은 Python 패키지에서 `0.3.0.dev37`로 표시한다. 번호는 해당 시점의 구성을 식별하며 각 판본의 성능을 개별 검증했다는 뜻은 없다.
+
+## Idea Flow
+
+`0.1.0-dev.1`은 Idea Grill `0.1.0-dev.12`와 Tech Review `0.3.0-dev.37`(`bc86a3c`), Open-Scout `0.4.0-dev.18`(`ed582fe`)을 한 스킬로 묶었다. 독립 스킬을 업데이트해도 기존 통합본은 바뀌지 않는다. 다음 구성으로 바꿀 때는 [진입 지침](../hosts/idea-flow/entry.md)의 버전을 올리고 다시 묶는다.
+
+**설치** · ZIP 안의 `idea-flow` 폴더를 통째로 [Codex 사용자 폴더](https://learn.chatgpt.com/docs/build-skills) `~/.agents/skills/` 또는 [Claude Code 사용자 폴더](https://code.claude.com/docs/en/skills) `~/.claude/skills/`에 넣는다. `idea-flow/SKILL.md`가 바로 보여야 한다. [첫 질문 예시](../README.md#한-번에-시작하려면)를 참고한다.
+
+**개발용 ZIP 생성** · 이 저장소에서 다음 명령을 실행한다. `../open-scout`에는 검토한 Open-Scout Git 작업 폴더를 지정한다. 빌더는 그 저장소의 `HEAD`에서 지침과 공개 조사용 명령, 사용법, 라이선스를 읽는다. 이 저장소에서는 현재 작업 폴더의 두 스킬과 진입 지침을 읽는다. 이미 있는 ZIP은 덮어쓰지 않는다.
+
+```powershell
+uv run python scripts/build_idea_flow.py --open-scout ../open-scout --output dist/idea-flow-0.1.0-dev.1.zip
+```
 
 ## Idea Grill
 

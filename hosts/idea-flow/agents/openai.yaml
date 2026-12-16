@@ -1,0 +1,4 @@
+interface:
+  display_name: "Idea Flow"
+  short_description: "아이디어에서 시작해 기존 해결책과 반례를 살피고 다음 행동을 정합니다"
+  default_prompt: "$idea-flow 이 아이디어를 어떻게 풀면 좋을지, 이미 있는 방법과 놓치기 쉬운 조건까지 살펴보고 다음 행동을 정해 주세요."

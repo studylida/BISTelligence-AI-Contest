@@ -2,6 +2,12 @@
 
 ## Use this repository as a Skill
 
+For one invocation, [Idea Flow](hosts/idea-flow/entry.md) combines the three
+independent skill bodies at packaging time. Build with
+[build_idea_flow.py](scripts/build_idea_flow.py) and a reviewed Open-Scout
+checkout. Keep each behavior in its source skill and only the handoff in
+the entry. The host uses one skill with no runtime router or required core.
+
 Use [Idea Grill](skills/idea-grill/SKILL.md) to connect observations to the
 decision they should inform. Use [Tech Review](skills/tech-review/SKILL.md)
 to evaluate a method, solution or earlier decision. A research question may
