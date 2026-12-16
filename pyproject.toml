@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tech-review-skill"
-version = "0.3.0.dev36"
+version = "0.3.0.dev37"
 description = "Evidence-linked technical feasibility reviews for existing coding agents."
 requires-python = ">=3.12"
 readme = "README.md"
