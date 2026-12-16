@@ -10,6 +10,9 @@ carry forward the same subject, relationship direction, object, unit, comparison
 group and evidence. Keep the deciding condition beside each choice so a later
 review can reopen just the affected question, source or decision.
 Only public questions go to an optional collector such as Open-Scout.
+When the goal is unclear and exploration is wanted, use a relevant public
+example to ask what the user would do differently. Reuse the answer in the
+next search or review. The host can do this in conversation without a router.
 Skip completed steps. The host returns a short note in the conversation.
 No installation, local database or file write is required. For an explicit core review
 or resuming a stored case, follow [core review](skills/tech-review/references/core-review.md).

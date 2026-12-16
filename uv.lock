@@ -1107,7 +1107,7 @@ wheels = [
 
 [[package]]
 name = "tech-review-skill"
-version = "0.3.0.dev32"
+version = "0.3.0.dev33"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
