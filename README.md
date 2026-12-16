@@ -1,10 +1,12 @@
-# <img src="docs/assets/idea-flow.svg" alt="" width="40" height="25"> Idea Flow
+# <img src="docs/assets/idea-flow.svg" alt="" width="34" height="24"> Idea Flow
 
 **Three research skills for Codex and Claude Code.** Start with a rough idea. Decide what to reuse, test, or build.
 
 [Quick start](#quick-start) · [Comparison](examples/with-skills.md) · [Examples](examples/README.md) · [한국어](README.ko.md)
 
-> “We have months of monitoring data. Where do we start?”
+[![Idea Grill narrows a question, Open-Scout explores options, and Tech Review tests a match.](docs/assets/flow.svg)](examples/signal-lab.html)
+
+**Would a slower signal still match?** Download [Signal lab](examples/signal-lab.html) and try it offline.
 
 | Skill | What it does | Example |
 |---|---|---|

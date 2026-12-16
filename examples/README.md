@@ -3,6 +3,7 @@
 | Start here | What changes |
 |---|---|
 | [With and without skills](with-skills.md) | Compare the first question, the sources and the final recommendation. |
+| [Try the signal lab](signal-lab.html) | Download the HTML file and change which differences count when matching a signal. Runs offline. |
 | [Can random scores reach 0.969 F1?](with-skills.md#tech-review) | Check how an anomaly detector gets credit for a hit. |
 | [Try the alert rule](alert-lab.html) | Download the HTML file and change two missing values. Runs offline. |
 

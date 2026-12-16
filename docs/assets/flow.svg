@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="164" viewBox="0 0 1080 164" role="img" aria-labelledby="title desc">
+  <title id="title">Idea Flow</title>
+  <desc id="desc">Idea Grill narrows the question. Open-Scout explores alternatives. Tech Review compares two traces and keeps the matching one.</desc>
+  <style>
+    svg { color: #4054e8 }
+    .side { color: #818b9d }
+    .type { fill: #262b37 }
+    @media (max-width:600px) {
+      .type { font-size:36px }
+      .side { stroke-width:3.4 }
+      .route { stroke-width:5 }
+    }
+    @media (prefers-color-scheme:dark) {
+      svg { color: #92a6ff }
+      .side { color: #8491a8 }
+      .type { fill: #e6ebf4 }
+    }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <g class="side" stroke-width="2.2">
+      <path d="M61 26h46C146 26 141 64 180 64M61 102h46c39 0 34-38 73-38"/>
+      <circle cx="54" cy="26" r="6"/><circle cx="54" cy="102" r="6"/>
+      <path d="M396 64h135M396 64c43 0 45 38 89 38h75"/>
+      <circle cx="539" cy="64" r="6"/><circle cx="568" cy="102" r="6"/>
+      <path d="M733 64h60c27 0 24-28 42-28s16 56 36 56 19-28 42-28h54" stroke-dasharray="4 6"/>
+    </g>
+    <path class="route" d="M54 64H396C439 64 441 26 485 26H589C635 26 631 64 677 64H792C822 64 822 24 842 24S862 104 883 104 909 64 932 64H1023" stroke-width="3.5"/>
+    <g fill="currentColor" stroke="none">
+      <circle cx="54" cy="64" r="6.5"/>
+      <circle cx="184" cy="64" r="7"/>
+      <rect x="532" y="19" width="14" height="14" rx="3"/>
+      <path d="m1026 53 11 11-11 11-11-11Z"/>
+    </g>
+    <circle cx="184" cy="64" r="15" stroke-width="2.5"/>
+  </g>
+  <g class="type" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="22" letter-spacing="-.45">
+    <text x="184" y="150">Idea Grill</text>
+    <text x="540" y="150">Open-Scout</text>
+    <text x="887" y="150">Tech Review</text>
+  </g>
+</svg>

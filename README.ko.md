@@ -1,8 +1,12 @@
-# <img src="docs/assets/idea-flow.svg" alt="" width="40" height="25"> Idea Flow
+# <img src="docs/assets/idea-flow.svg" alt="" width="34" height="24"> Idea Flow
 
 **아이디어를 구체화하고, 기존 기술을 조사해 직접 개발할 범위를 정하는 세 가지 AI 스킬**
 
 [설치와 실행](hosts/idea-flow/USAGE.md) · [사용 사례](examples/README.md) · [스킬 사용 전후 비교](examples/with-skills.md) · [English](README.md)
+
+[![Idea Grill에서 질문을 좁히고 Open-Scout에서 후보를 찾은 뒤 Tech Review에서 조건에 맞는지 확인합니다.](docs/assets/flow.svg)](examples/signal-lab.html)
+
+**속도가 달라도 같은 파형일까요?** [데모 파일](examples/signal-lab.html)을 내려받아 브라우저에서 열어 보세요.
 
 > 웹 모니터링 데이터가 몇 달치 쌓였다. 무엇부터 분석할까?
 

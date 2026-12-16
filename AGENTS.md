@@ -33,6 +33,8 @@ below apply to changes to this project.
 
 ## Product boundary
 
+The [signal lab](examples/signal-lab.html) is a standalone browser example. Its synthetic signals, comparison logic and SVG live in one file, outside the skills and the optional core.
+
 The optional local evidence/decision core belongs to Tech Review. The current
 host performs model inference. Do not add a required provider API key, extract
 host credentials, silently weaken a hard requirement, or claim an unobserved

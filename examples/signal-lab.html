@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Signal lab · Idea Flow</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  --paper:#fff; --ink:#171c28; --soft:#596273; --line:#dce1e9; --quiet:#818b9d; --active:#4054e8;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;
+  color:var(--ink); background:var(--paper); accent-color:var(--active); word-break:keep-all;
+}
+@media (prefers-color-scheme:dark) {
+  :root { --paper:#11141b; --ink:#f4f5fa; --soft:#aeb8c9; --line:#333b4a; --quiet:#8491a8; --active:#98aaff }
+}
+body, h1, h2, p, ul, figure, fieldset, legend { padding:0; margin:0 }
+main { max-width:1140px; margin:auto; padding:0 4% 40px }
+header, .brand, nav, h2, .choice, .trace, .finding { display:flex; align-items:center }
+header { justify-content:space-between; min-height:74px; border-bottom:1px solid var(--line) }
+.brand { gap:10px; font-weight:680; font-size:19px; letter-spacing:-.04em }
+.brand span { border-left:1px solid var(--line); margin-left:6px; padding-left:15px; font-weight:450; color:var(--soft); font-size:15px; letter-spacing:-.015em }
+button, input, label, summary { cursor:pointer }
+button { padding:10px 8px; font:inherit; font-size:14px; background:none; border:none; color:var(--soft) }
+button:last-child { padding-right:0 }
+button[aria-pressed=true] { color:var(--ink); font-weight:650; text-decoration:underline; text-underline-offset:5px }
+a { color:var(--active); text-underline-offset:3px }
+:focus-visible { outline:2px solid var(--active); outline-offset:4px }
+h1 { font-size:clamp(28px,3vw,40px); font-weight:620; letter-spacing:-.043em; line-height:1.15; margin:clamp(32px,6vh,72px) 0 11px }
+.intro { color:var(--soft); letter-spacing:-.01em }
+#map {
+  container-type:inline-size; --trace-width:15.6cqw; --trace-height:66px;
+  display:grid; grid-template-columns:24% 24% 30%; justify-content:space-between; position:relative; margin:44px 0 38px
+}
+#paths { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible }
+.connector { fill:none; stroke:var(--line); stroke-width:1.5 }
+.connector.selected { stroke:var(--active); stroke-width:2.5 }
+h2 { font-size:18px; font-weight:620; gap:9px; letter-spacing:-.035em; margin-bottom:17px }
+h2 svg,.brand svg { color:var(--active); fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:none }
+section { min-width:0 }
+.reference { position:relative }
+.reference svg, .trace svg {
+  width:var(--trace-width); height:var(--trace-height); display:block; flex:none; overflow:visible;
+}
+.reference svg { margin:12px 0 18px }
+.reference figcaption { color:var(--soft); font-size:14px }
+fieldset { border:none; min-width:0; margin-top:18px }
+legend { font-size:14px; color:var(--soft); margin-bottom:4px }
+.choice { gap:10px; min-height:36px; font-weight:520; width:fit-content }
+input { width:17px; height:17px; margin:0; flex:none }
+ul { list-style:none }
+#methods, #cases { display:flex; min-height:245px; flex-direction:column; justify-content:space-between }
+#methods li, .trace { position:relative; min-height:48px }
+#methods li { color:var(--soft); padding:2px 0 2px 14px; border-left:2px solid var(--line) }
+#methods li.active { border-color:var(--active); color:var(--ink) }
+#methods .active b { color:var(--active); font-weight:650 }
+#methods b { display:block; font-weight:520; line-height:1.3 }
+small { display:block; font-size:14px; color:var(--soft); line-height:1.45; margin-top:2px }
+.trace { justify-content:space-between; gap:5%; color:var(--soft); min-height:60px }
+.trace div { flex:1 }
+.trace strong { display:block; color:var(--ink); font-weight:550; white-space:nowrap }
+.trace.pass small { color:var(--active); font-weight:640 }
+.wave { fill:none; stroke:var(--soft); stroke-width:2.1; stroke-linejoin:round; stroke-linecap:round }
+.pass .wave,.reference .wave { stroke:var(--active); stroke-width:2.5 }
+.axis { stroke:var(--line) }
+.ghost { stroke:var(--quiet); stroke-dasharray:3 4; fill:none; stroke-width:1.8 }
+.finding { gap:36px; justify-content:space-between; padding:25px 0; border-top:1px solid var(--line) }
+.finding strong { font-size:clamp(21px,2.1vw,27px); font-weight:610; letter-spacing:-.035em; line-height:1.3 }
+.finding p { margin-top:6px; color:var(--soft); max-width:72ch }
+.finding a { flex:none; font-size:15px; text-decoration-thickness:1px }
+details, footer { font-size:14px; color:var(--soft) }
+summary { color:var(--ink); width:fit-content; font-weight:550 }
+details p { max-width:75ch; padding-top:10px; overflow-wrap:anywhere }
+footer { margin-top:32px; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between }
+@media (min-width:1140px) {main { padding-inline:48px }}
+@media (min-width:821px) and (max-height:740px) {
+  header { min-height:56px } h1 { margin-top:26px; font-size:32px } #map { margin:28px 0 20px }
+  .finding { padding:19px 0 } footer { margin-top:17px }
+}
+@media (max-width:950px) {
+  #map { grid-template-columns:25% 24% 33% }
+  .choice,#methods,.trace { font-size:15px }
+  small { font-size:13px }
+}
+@media (max-width:820px) {
+  main { padding-inline:5%; max-width:660px } header { min-height:61px }
+  .brand { gap:6px; font-size:17px } .brand span { margin-left:2px; padding-left:8px; font-size:14px }
+  h1 { margin:27px 0 8px } h2 { font-size:17px; margin:0 0 12px }
+  .intro, .finding p { font-size:15px } #map { display:block; margin:26px 0 18px; --trace-width:min(40cqw,176px); --trace-height:54px }
+  #paths { display:none } section+section { margin-top:22px }
+  .question { display:grid; grid-template-columns:44% 1fr; align-items:center; gap:6% }
+  .reference svg { margin:0 } .reference figcaption { font-size:13px }
+  fieldset { margin:0 } .choice { min-height:43px; gap:8px; font-size:14px }
+  legend { margin:0; font-size:13px }
+  #methods { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; min-height:0 }
+  #methods li { padding-left:10px; font-size:14px; min-height:40px }
+  #cases { min-height:0; gap:4px }
+  .trace { min-height:54px; gap:6% }
+  .trace div { display:flex; align-items:baseline; justify-content:space-between; gap:6px }
+  .trace strong { font-size:14px } .finding { align-items:start; flex-direction:column; gap:10px; padding:18px 0 }
+}
+@media (max-width:420px) {
+  .brand span { display:none } .choice { font-size:14px } #methods { gap:10px }
+  #map { --trace-width:34cqw } .trace strong { font-size:13px; white-space:normal } .trace div { flex-wrap:wrap; gap:0 4px }
+  nav button { min-height:44px } .trace { gap:5% } .intro { font-size:14px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="28" height="21" viewBox="0 0 40 28" aria-hidden="true" style="stroke-width:3.2">
+        <path d="M3 4C13 4 12 14 21 14S29 24 37 24M3 14H37M3 24C13 24 12 14 21 14S29 4 37 4"/>
+      </svg>
+      Idea Flow<span data-label="lab"></span>
+    </div>
+    <nav aria-label="Language">
+      <button lang="en" type="button" data-lang="en">EN</button>
+      <button lang="ko" type="button" data-lang="ko">한국어</button>
+    </nav>
+  </header>
+  <h1 data-label="title"></h1>
+  <p class="intro" data-label="intro"></p>
+  <noscript>This offline example requires JavaScript. 이 예시를 보려면 자바스크립트가 필요합니다.</noscript>
+
+  <div id="map">
+    <svg id="paths" aria-hidden="true"></svg>
+    <section>
+      <h2>
+        <svg width="27" height="21" viewBox="0 0 30 22" aria-hidden="true">
+          <path d="M1 3h4c6 0 6 8 12 8M1 19h4c6 0 6-8 12-8M1 11h15"/><circle cx="21" cy="11" r="5"/>
+        </svg>
+        Idea Grill
+      </h2>
+      <div class="question">
+        <figure class="reference">
+          <figcaption data-label="ref"></figcaption>
+          <svg id="ref" aria-hidden="true"></svg>
+        </figure>
+        <fieldset>
+          <legend data-label="allow"></legend>
+          <label class="choice"><input type="checkbox" id="time" checked><span data-label="time"></span></label>
+          <label class="choice"><input type="checkbox" id="gain"><span data-label="gain"></span></label>
+        </fieldset>
+      </div>
+    </section>
+    <section>
+      <h2>
+        <svg width="27" height="21" viewBox="0 0 30 22" aria-hidden="true">
+          <path d="M1 11h6c7 0 6-8 13-8h7M7 11h14M7 11c7 0 6 8 13 8h4"/><circle cx="27" cy="3" r="1.6" fill="currentColor"/>
+        </svg>
+        Open-Scout
+      </h2>
+      <ul id="methods"></ul>
+    </section>
+    <section>
+      <h2>
+        <svg width="28" height="21" viewBox="0 0 30 22" aria-hidden="true">
+          <path d="M1 11h4C9 11 8 3 12 3s3 16 7 16 3-8 7-8h3"/>
+          <path d="M5 11c3 0 4-4 7-4s3 8 7 8 4-4 7-4" stroke-width="1.2" stroke-dasharray="2 3"/>
+        </svg>
+        Tech Review
+      </h2>
+      <ul id="cases"></ul>
+    </section>
+  </div>
+
+  <div class="finding" role="status" aria-live="polite" aria-atomic="true">
+    <div><strong id="decision"></strong><p id="reason"></p></div>
+    <a id="source" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+  <details>
+    <summary data-label="how"></summary>
+    <p data-label="test"></p>
+    <p data-label="boundary"></p>
+    <p id="reference-data"></p>
+  </details>
+  <footer>
+    <span data-label="foot"></span>
+    <span data-label="note"></span>
+  </footer>
+</main>
+<script>
+const copy = {
+  en: {
+    lab:'Signal lab', title:'What counts as a match?',
+    intro:'Compare electrical current across machine runs. Choose which differences to ignore.',
+    ref:'Reference current', allow:'Allow changes in', time:'Duration', gain:'Peak height',
+    examples:['Slower run', 'Double height', 'Extra peak'], match:'Match', reject:'Distinct',
+    methods:[
+      ['Compare samples', 'Fixed template', 'Keep timing and height.', 'None of these runs match. Each reading must equal the reference at the same time.', 'Time alignment guide'],
+      ['Align time', 'Music retrieval', 'Stretch time. Keep the peak.', 'The slower run matches. Doubling the current still changes the result.', 'Music retrieval'],
+      ['Scale height', 'Signal scaling', 'Compare the shapes at the same speed.', 'The taller trace matches. The slower run and the extra peak stay distinct.', 'Scaling method'],
+      ['Scale and align', 'Combined approach', 'Keep the sequence of peaks.', 'Both the slower and taller runs match. The extra peak still changes the pattern.', 'Time alignment']
+    ],
+    how:'How the comparison works',
+    test:'Each trace uses the same scale and sampling interval. The dotted line is the reference. A match requires zero error in this small example.',
+    boundary:'Allowing a height change scales each trace to its own 0–1 range. Allowing a duration change uses dynamic time warping to align samples in order. The slower run repeats each reading. Real data needs a tolerance and a limit on time distortion.',
+    foot:'Synthetic data · Local calculation', note:'No live AI or search',
+  },
+  ko: {
+    lab:'신호 비교', title:'어디까지 같은 파형일까요?',
+    intro:'설비의 전류 파형을 비교합니다. 어떤 차이를 무시할지 골라 보세요.',
+    ref:'기준 전류', allow:'달라도 되는 조건', time:'동작 시간', gain:'전류 크기',
+    examples:['시간 2배', '전류 2배', '피크 추가'], match:'일치', reject:'불일치',
+    methods:[
+      ['측정값 비교', '같은 시점끼리', '시간과 높이를 모두 봅니다.', '세 파형 모두 기준과 다릅니다. 같은 시점마다 전류가 같아야 일치합니다.', '시간 정렬 가이드'],
+      ['시간 맞추기', '음악 검색', '시간축만 맞춥니다.', '시간이 두 배로 늘어난 파형은 일치하지만 전류가 두 배인 파형은 다릅니다.', '음악 검색 기법'],
+      ['높이 맞추기', '신호 크기 조정', '전류의 크기만 맞춥니다.', '전류가 두 배인 파형만 일치합니다. 동작 시간이 늘어난 파형은 다릅니다.', '크기 조정 방법'],
+      ['시간과 높이 맞추기', '두 방법 결합', '피크의 순서와 모양을 봅니다.', '시간이나 전류가 두 배여도 일치합니다. 피크가 하나 더 생긴 파형은 다릅니다.', '시간 정렬 기법']
+    ],
+    how:'어떻게 비교했나요?',
+    test:'모든 파형의 눈금과 측정 간격은 같습니다. 점선은 기준 파형입니다. 이 예시에서는 차이가 0일 때만 일치합니다.',
+    boundary:'전류 크기의 차이를 허용하면 각 파형의 최솟값과 최댓값을 0과 1에 맞춥니다. 동작 시간의 차이를 허용하면 동적 시간 왜곡(DTW)으로 순서를 지키면서 측정값을 맞춥니다. 느린 동작은 각 값을 두 번씩 반복한 예입니다. 실제 적용 전에는 허용 오차와 시간을 늘일 범위를 정해야 합니다.',
+    foot:'가상 데이터 · 브라우저에서 계산', note:'AI 호출과 실시간 검색은 없습니다.',
+  }
+}
+const sources = [
+  'https://tslearn.readthedocs.io/en/stable/user_guide/dtw.html',
+  'https://www.audiolabs-erlangen.de/resources/MIR/FMP/C7/C7S2_SubsequenceDTW.html',
+  'https://tslearn.readthedocs.io/en/stable/gen_modules/preprocessing/tslearn.preprocessing.TimeSeriesScalerMinMax.html',
+  'https://tslearn.readthedocs.io/en/stable/gen_modules/metrics/tslearn.metrics.dtw_path.html'
+]
+const $ = id => document.getElementById(id)
+const ref = [0,0,1,4,6,5,2,1,1,3,2,1,0,0]
+const cases = [
+  ref.flatMap(x => [x, x]),
+  ref.map(x => 2*x),
+  [0,0,1,4,6,5,2,1,1,3,1,3,0,0]
+]
+const normalize = v => {
+  const lo = Math.min(...v), range = Math.max(...v) - lo
+  return v.map(x => range ? (x-lo)/range : 0)
+}
+function samePattern(a,b,time,gain) {
+  if (gain) { a = normalize(a); b = normalize(b) }
+  if (!time) return a.length === b.length && a.every((x,i) => x === b[i])
+
+  // DTW on two complete example windows, with squared error at each aligned pair.
+  let prev = [0, ...b.map(() => Infinity)]
+  for (const x of a) {
+    const row = [Infinity]
+    for (const [j,y] of b.entries()) {
+      row.push((x-y)**2 + Math.min(row[j], prev[j], prev[j+1]))
+    }
+    prev = row
+  }
+  return prev[b.length] === 0
+}
+
+const svgNS = 'http://www.w3.org/2000/svg'
+function draw(parent, tag, attrs) {
+  const element = document.createElementNS(svgNS,tag)
+  for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value)
+  parent.append(element)
+  return element
+}
+function plot(svg, sample) {
+  const trace = series => series.map((v,i) => (i ? 'L' : 'M') + (3+i*6) + ' ' + (64-v*4.7)).join(' ')
+  svg.setAttribute('viewBox','0 0 168 72')
+  svg.setAttribute('preserveAspectRatio','none')
+  draw(svg, 'path', {d:'M0 65H168', class:'axis'})
+  if (sample !== ref) draw(svg,'path',{d:trace(ref),class:'ghost'})
+  draw(svg, 'path', {d:trace(sample),class:'wave'})
+}
+
+plot($('ref'),ref)
+const routes = sources.map(() => {
+  const li = document.createElement('li')
+  li.append(document.createElement('b'),document.createElement('small'))
+  $('methods').append(li)
+  return li
+})
+const trials = cases.map(sample => {
+  const li = document.createElement('li')
+  li.className = 'trace'
+  plot(draw(li,'svg',{'aria-hidden':'true'}),sample)
+  const label = document.createElement('div')
+  label.append(document.createElement('strong'),document.createElement('small'))
+  li.append(label)
+  $('cases').append(li)
+  return li
+})
+
+// Connect the actual element positions so translated labels and viewport changes stay aligned.
+function connect() {
+  const layer = $('paths')
+  layer.replaceChildren()
+  const box = layer.getBoundingClientRect()
+  if (!box.width) return
+  const pin = (node,right) => {
+    const r = node.getBoundingClientRect()
+    return [right ? r.right-box.left+10 : r.left-box.left-10, r.top-box.top+r.height/2]
+  }
+  function route([x,y],[u,v],active) {
+    const mid = (x+u)/2
+    draw(layer,'path',{d:'M'+x+' '+y+'C'+mid+' '+y+' '+mid+' '+v+' '+u+' '+v,
+      class:active ? 'connector selected' : 'connector'})
+    draw(layer,'circle',{cx:u, cy:v, r:active ? 3.5 : 2.5, fill:active ? 'var(--active)' : 'var(--quiet)'})
+  }
+  const from = pin($('ref'),true)
+  const chosen = routes.find(el => el.classList.contains('active'))
+  for (const el of routes) if (el !== chosen) route(from,pin(el,false),false)
+  route(from,pin(chosen,false),true)
+  draw(layer,'circle',{cx:from[0],cy:from[1],r:4,fill:'var(--active)'})
+  const fork = pin(chosen,true)
+  for (const hit of [false,true]) for (const el of trials) {
+    if (el.classList.contains('pass') === hit) route(fork,pin(el,false),hit)
+  }
+  draw(layer,'rect',{x:fork[0]-3.5,y:fork[1]-3.5,width:7,height:7,rx:1.4,fill:'var(--active)'})
+}
+
+function update() {
+  const c = copy[document.documentElement.lang]
+  const time = $('time').checked, gain = $('gain').checked
+  const index = Number(time)+2*Number(gain)
+  routes.forEach((el,i) => {
+    el.classList.toggle('active',i === index)
+    el.setAttribute('aria-current', String(i === index))
+    el.firstChild.textContent = c.methods[i][0]
+    el.lastChild.textContent = c.methods[i][1]
+  })
+  trials.forEach((el,i) => {
+    const match = samePattern(ref,cases[i],time,gain)
+    el.classList.toggle('pass',match)
+    el.lastChild.firstChild.textContent = c.examples[i]
+    el.lastChild.lastChild.textContent = match ? c.match : c.reject
+  })
+  $('decision').textContent = c.methods[index][2]
+  $('reason').textContent = c.methods[index][3]
+  $('source').href = sources[index]
+  $('source').textContent = c.methods[index][4] + ' ↗'
+  connect()
+}
+function language(lang) {
+  document.documentElement.lang = lang
+  const c = copy[lang]
+  document.title = c.lab + ' · Idea Flow'
+  document.querySelectorAll('[data-label]').forEach(el => el.textContent=c[el.dataset.label])
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.setAttribute('aria-pressed',String(el.dataset.lang === lang))
+  })
+  $('reference-data').textContent = c.ref+' (A)  ['+ref.join(', ')+']'
+  update()
+}
+document.querySelectorAll('[data-lang]').forEach(el => el.addEventListener('click',() => language(el.dataset.lang)))
+for (const key of ['time','gain']) $(key).addEventListener('change',update)
+const requestedLanguage = new URLSearchParams(location.search).get('lang') || location.hash.slice(1)
+language((requestedLanguage || navigator.language).startsWith('ko') ? 'ko' : 'en')
+new ResizeObserver(connect).observe($('map'))
+document.fonts.ready.then(connect)
+</script>
+</body>
+</html>
