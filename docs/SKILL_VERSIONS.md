@@ -19,7 +19,7 @@ git diff 6597a88 27c40db -- skills/tech-review/SKILL.md
 
 `0.1.0-dev.1`은 Idea Grill `0.1.0-dev.12`와 Tech Review `0.3.0-dev.37`(`bc86a3c`), Open-Scout `0.4.0-dev.18`(`ed582fe`)을 한 스킬로 묶었다. 독립 스킬을 업데이트해도 기존 통합본은 바뀌지 않는다. 다음 구성으로 바꿀 때는 [진입 지침](../hosts/idea-flow/entry.md)의 버전을 올리고 다시 묶는다.
 
-**설치** · ZIP 안의 `idea-flow` 폴더를 통째로 [Codex 사용자 폴더](https://learn.chatgpt.com/docs/build-skills) `~/.agents/skills/` 또는 [Claude Code 사용자 폴더](https://code.claude.com/docs/en/skills) `~/.claude/skills/`에 넣는다. `idea-flow/SKILL.md`가 바로 보여야 한다. [첫 질문 예시](../README.md#한-번에-시작하려면)를 참고한다.
+**설치** · ZIP 안의 `idea-flow` 폴더를 통째로 [Codex 사용자 폴더](https://learn.chatgpt.com/docs/build-skills) `~/.agents/skills/` 또는 [Claude Code 사용자 폴더](https://code.claude.com/docs/en/skills) `~/.claude/skills/`에 넣는다. `idea-flow/SKILL.md`가 바로 보여야 한다. [첫 질문 예시](../README.md#quick-start)를 참고한다.
 
 **개발용 ZIP 생성** · 이 저장소에서 다음 명령을 실행한다. `../open-scout`에는 검토한 Open-Scout Git 작업 폴더를 지정한다. 빌더는 그 저장소의 `HEAD`에서 지침과 공개 조사용 명령, 사용법, 라이선스를 읽는다. 이 저장소에서는 현재 작업 폴더의 두 스킬과 진입 지침을 읽는다. 이미 있는 ZIP은 덮어쓰지 않는다.
 

@@ -1,8 +1,28 @@
-# 시연 결과물
+# Examples
 
-## 2026년 12월 15일 AI Skills 시연
+| Start here | What changes |
+|---|---|
+| [With and without skills](with-skills.md) | Compare the first question, the sources and the final recommendation. |
+| [Can random scores reach 0.969 F1?](with-skills.md#tech-review) | Check how an anomaly detector gets credit for a hit. |
+| [Try the alert rule](alert-lab.html) | Download the HTML file and change two missing values. Runs offline. |
 
-[Idea Grill의 가상 제조 사례](idea-grill.md)에서 관계와 단위를 정하는 과정을 볼 수 있습니다. [검색 결정 메모](search-decision.md)에는 가상 매뉴얼 실험과 조건이 바뀐 뒤의 판단을 담았습니다. 저장소 루트에서 아래 두 파일을 실행하세요. Python 표준 라이브러리와 FTS5 trigram을 지원하는 SQLite가 필요하며 인터넷은 필요 없습니다.
+## 업무 사례
+
+아래는 가상 업무에서 조건에 따라 판단이 달라지는 예입니다.
+
+| 궁금한 점 | 사례 | 달라지는 판단 |
+|---|---|---|
+| 서버가 느리면 사용자가 기다렸을까? | [검색 지연 경보](web-alert.md) | 서버 요청과 클릭을 구분하고, 기록을 어디까지 복원할지 정합니다. |
+| 어떤 분석으로 시작할까? | [라인 상태 이력](event-history.md) | 이력으로 작업 한 건을 추적할 수 있는지에 따라 첫 비교가 달라집니다. |
+| 다른 분야에 쓸 만한 방법이 있을까? | [파형과 음악 검색](analysis-method.md) | 동작 시간의 차이는 허용하고 전류 크기의 차이는 남깁니다. |
+| 빠진 측정값을 나중에 채워도 될까? | [실시간 경보와 사후 분석](monitoring-decision.md) | 판단할 때 도착한 값만 쓸 수 있는 경우를 가려냅니다. |
+| 예측을 잘하면 원인도 찾을 수 있을까? | [불량 원인 조사](idea-grill.md) | 제품과 공정 이력을 어디까지 연결할 수 있는지 확인합니다. |
+| 어떤 설비부터 점검할까? | [가동시간과 점검 순서](activity-time.md) | 정지 사유가 점검 순위를 바꾸는 구간부터 확인합니다. |
+| 기존 판단을 다시 써도 될까? | [대여 요금 계산](rental-decision.md) | 요금을 정하는 시점이 달라지면 다시 볼 근거를 찾습니다. |
+
+## 앞서 진행한 검색 실험
+
+[검색 결정 메모](search-decision.md)에는 가상 매뉴얼 실험과 조건이 바뀐 뒤의 판단을 담았습니다. 저장소 루트에서 아래 두 파일을 실행하세요. Python 표준 라이브러리와 FTS5 trigram을 지원하는 SQLite가 필요하며 인터넷은 필요 없습니다.
 
 ```powershell
 python -B -X utf8 examples/search_demo.py
@@ -30,7 +50,7 @@ SECOM: McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning R
 
 ## 심화 분석 재현
 
-[analyze_secom.py](secom-data-check/analyze_secom.py)는 README의 보조 사례(변수 선택 후 교차검증 누수)와 상관계수 기준 순위 변화를 계산합니다. numpy, pandas, scipy, scikit-learn이 필요하며 프로젝트 의존성에는 넣지 않았습니다. 2026-12-14 실행 출력과 패키지 버전은 [analyze-output.txt](secom-data-check/analyze-output.txt)에 있습니다. 저장소 최상위 폴더에서 실행합니다.
+[analyze_secom.py](secom-data-check/analyze_secom.py)는 변수 선택 후 교차검증에서 생기는 정보 누출과 상관계수 기준 순위 변화를 계산합니다. numpy, pandas, scipy, scikit-learn이 필요하며 프로젝트 의존성에는 넣지 않았습니다. 2026-12-14 실행 출력과 패키지 버전은 [analyze-output.txt](secom-data-check/analyze-output.txt)에 있습니다. 저장소 최상위 폴더에서 실행합니다.
 
 ```powershell
 uv run python examples/secom-data-check/download_secom.py data

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>검색 지연 경보 | Idea Flow</title>
+<style>
+* { box-sizing: border-box }
+:root { --ink:#101b2a; --muted:#4b5969; --rule:#d9e1e5; --ok:#b8d9d5; --late:#cb4c2a; --unknown:#ffe4a8 }
+body { margin:0; color:var(--ink); background:#f5f7f7; font:16px/1.58 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break:keep-all; letter-spacing:-.025em }
+main { max-width:1130px; margin:auto; padding:0 32px 24px }
+header,.heading,.row,.legend li,.counts,.answer { display:flex; align-items:center; justify-content:space-between; gap:16px }
+header { min-height:68px; border-bottom:1px solid var(--rule) }
+.logo { display:flex; align-items:center; gap:7px; font:700 22px Arial,sans-serif; letter-spacing:-1px }
+.logo::before { content:""; margin:0 17px 0 15px; width:8px; height:20px; box-shadow:-11px 0 #9a85ec,11px 0 #edac50; background:#39b599; transform:skew(-27deg) }
+.hint { font-size:14px; color:var(--muted) }
+.heading { margin:clamp(20px,3.6vh,44px) 0 22px; align-items:end }
+h1,h2,p,fieldset,ul { margin:0; padding:0 }
+h1 { font-size:clamp(27px,3vw,38px); line-height:1.24; letter-spacing:-.052em; font-weight:790 }
+.heading p { color:var(--muted); margin-top:10px; font-size:17px }
+button { font:inherit; font-size:14px; color:var(--ink); padding:9px 17px; background:white; border-radius:10px; border:1px solid #cbd5db; white-space:nowrap; cursor:pointer }
+button:hover { background:#eaf0f2 }
+section { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+article { border:1px solid var(--rule); border-radius:18px; background:#fff; padding:23px 28px }
+h2 { font-size:21px; line-height:1.4; letter-spacing:-.035em }
+article p { font-size:15px; color:var(--muted); margin:6px 0 20px }
+.counts { gap:7%; justify-content:start }
+#dots { width:min(52%,226px); display:grid; grid-template-columns:repeat(10,1fr); gap:4px; align-content:center }
+#dots span,.key { aspect-ratio:1; background:var(--ok); border-radius:50%; display:grid; place-items:center }
+#dots .late,.key.late { background:var(--late); border-radius:23% }
+#dots .unknown,.key.unknown { background:var(--unknown); border:1px dashed #8c5a11; color:#70460b; font:700 12px Arial,sans-serif; border-radius:23% }
+.legend { flex:1; list-style:none; font-size:15px }
+.legend li { gap:8px; padding:9px 0 }
+.legend li+li { border-top:1px solid #eef1f3 }
+.key { width:14px; flex:none }
+.legend b { margin-left:auto; font:700 22px Arial,sans-serif }
+fieldset { min-width:0; border:0 }
+legend { font-weight:680; padding:0 0 6px; font-size:14px }
+fieldset+fieldset { margin-top:13px }
+.options { display:flex; gap:4px; background:#eff3f5; padding:4px; border-radius:12px }
+label { flex:1; text-align:center; cursor:pointer; position:relative; min-width:0 }
+input { position:absolute; opacity:0; height:100%; width:100%; margin:0; left:0; cursor:pointer }
+label span { display:block; font-size:15px; font-weight:600; color:#465466; padding:9px 0; border-radius:9px }
+label:hover span { background:#e0e8ed }
+input:checked+span { background:#18485a; color:white }
+input:focus-visible+span,button:focus-visible,summary:focus-visible { outline:3px solid #6a54be; outline-offset:3px }
+.answer { background:var(--ink); color:white; border-radius:18px; padding:23px 29px; margin-top:18px; justify-content:start; gap:30px }
+.range { min-width:175px; text-align:center; line-height:1.12; border-right:1px solid #415266; padding-right:29px }
+.range small { color:#cbdae8; font-size:14px }
+.range strong { display:block; margin-top:4px; font:700 43px/1.1 Arial,sans-serif; letter-spacing:-1.5px; color:#ffce79; white-space:nowrap }
+.answer[data-state=no] strong { color:#7de6d1 }
+.answer[data-state=yes] strong { color:#ff9f80 }
+.answer h2 { font-size:24px }
+.answer p { color:#dce6f0; margin-top:4px }
+details { margin:17px 2px 0; font-size:15px; color:var(--muted) }
+summary { cursor:pointer; font-weight:700; color:#18485a }
+details p { padding-top:7px }
+@media (min-width:821px) and (max-height:850px) {
+  header { min-height:52px }
+  .heading { margin:16px 0 }
+  h1 { font-size:clamp(26px,3.05vw,35px) }
+  .heading p { margin-top:6px; font-size:16px }
+  article { padding:17px 24px }
+  article p { margin:4px 0 13px }
+  .answer { margin-top:14px; padding:18px 24px }
+  fieldset+fieldset { margin-top:10px }
+  button { padding:6px 14px }
+  label span { padding:7px 0 }
+  details { margin-top:12px }
+}
+@media (min-width:821px) and (max-height:680px) {
+  header { min-height:44px }
+  .heading { margin:12px 0 }
+  .heading h1 { font-size:clamp(26px,3vw,36px) }
+  .heading p { font-size:15px }
+  article { padding:12px 20px }
+  #dots { max-width:197px }
+  .answer { padding:11px 22px; margin-top:10px }
+  .answer h2 { font-size:22px }
+  .answer p { font-size:15px }
+  label span { padding:5px 0 }
+  fieldset+fieldset { margin-top:8px }
+  details { margin-top:9px }
+}
+@media (max-width:960px) {
+  main { padding-inline:20px } article { padding:20px } .counts { gap:5% } .legend { font-size:14px } .legend b { font-size:18px }
+  #dots { gap:3px } .legend li { gap:6px } .range { min-width:150px }
+}
+@media (max-width:820px) {
+  main { max-width:630px } section { grid-template-columns:1fr; gap:12px }
+  .heading { display:block; margin:22px 0 14px } .heading p { font-size:16px } button { padding:6px 11px; font-size:13px }
+  .answer { padding:20px; display:block; margin-top:12px }
+  .range { display:flex; gap:12px; padding:0; align-items:center; border:0; margin-bottom:8px }
+  .range strong { margin:0; font-size:32px } .answer h2 { font-size:21px } .answer p { font-size:15px }
+}
+@media (max-width:470px) {
+  main { padding-inline:13px } header { min-height:58px; gap:6px } .logo { font-size:18px } .logo::before { height:15px; width:6px }
+  .hint { font-size:12px } h1 { font-size:28px } h2 { font-size:19px } .heading p { font-size:15px }
+  article { padding:16px } article p { margin-bottom:13px; font-size:14px } #dots { gap:2px; width:51% }
+  #dots .unknown { font-size:9px } .legend { font-size:13px } .key { width:10px } .legend li { gap:4px; padding:6px 0 }
+  .legend b { font-size:17px } label span { font-size:14px } .answer { padding:16px } .row { gap:5px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">Idea Flow</div>
+    <div class="hint">가상 데이터　/　오프라인</div>
+  </header>
+  <div class="heading">
+    <div>
+      <h1>검색 지연 경보</h1>
+      <p>서버 요청은 9%가 지연됐습니다. 재시도가 섞여 있어 클릭 한 번을 기준으로 다시 봅니다.</p>
+    </div>
+  </div>
+
+  <section aria-label="검색 클릭과 경보 기준">
+    <article>
+      <h2>검색 클릭 100건</h2>
+      <p>클릭부터 첫 결과가 뜰 때까지</p>
+      <div class="counts">
+        <div id="dots" aria-hidden="true"></div>
+        <ul class="legend" aria-label="클릭 수">
+          <li><i class="key"></i>2초 이내 <b id="fast">94</b></li>
+          <li><i class="key late"></i>2초 초과 <b id="slow">4</b></li>
+          <li><i class="key unknown"></i>미확인 <b id="missing">2</b></li>
+        </ul>
+      </div>
+    </article>
+    <article>
+      <div class="row"><h2>누락된 기록</h2><button type="button" id="reset">처음으로</button></div>
+      <p>화면 기록에서 확인한 시간을 선택하세요.</p>
+      <form id="controls" autocomplete="off">
+        <fieldset><legend>클릭 A</legend><div class="options">
+          <label><input type="radio" name="a" value="unknown" checked><span>미확인</span></label>
+          <label><input type="radio" name="a" value="fast"><span>2초 이내</span></label>
+          <label><input type="radio" name="a" value="slow"><span>2초 초과</span></label>
+        </div></fieldset>
+        <fieldset><legend>클릭 B</legend><div class="options">
+          <label><input type="radio" name="b" value="unknown" checked><span>미확인</span></label>
+          <label><input type="radio" name="b" value="fast"><span>2초 이내</span></label>
+          <label><input type="radio" name="b" value="slow"><span>2초 초과</span></label>
+        </div></fieldset>
+        <fieldset><legend>경보 기준</legend><div class="options">
+          <label><input type="radio" name="threshold" value="strict" checked><span>5% 초과</span></label>
+          <label><input type="radio" name="threshold" value="inclusive"><span>5% 이상</span></label>
+        </div></fieldset>
+      </form>
+      <noscript>이 예시에서 기록을 바꾸려면 브라우저의 자바스크립트가 필요합니다.</noscript>
+    </article>
+  </section>
+
+  <div class="answer" role="status" aria-live="polite" aria-atomic="true">
+    <div class="range"><small>가능한 지연 비율</small><strong id="rate">4~6%</strong></div>
+    <div><h2 id="decision">판단 대기</h2><p id="reason">두 건 모두 2초를 넘겨야 경보를 보냅니다.</p></div>
+  </div>
+  <details>
+    <summary>판단 근거</summary>
+    <p><b>Idea Grill</b>　재시도를 제외하고 검색 클릭을 한 번씩 셉니다.</p>
+    <p><b>Open-Scout</b>　클릭 번호로 기존 요약과 화면 기록을 연결합니다.</p>
+    <p><b>Tech Review</b>　가능한 최솟값과 최댓값에서 경보 여부가 같으면 멈춥니다.</p>
+    <p>사례를 재구성한 계산기입니다. AI 호출과 실제 알림 발송은 없습니다.</p>
+  </details>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const form = byId('controls')
+const dots = Array.from({length: 100}, () => byId('dots').appendChild(document.createElement('span')))
+
+function render() {
+  const records = [form.elements.a.value, form.elements.b.value]
+  const inclusive = form.elements.threshold.value === 'inclusive'
+  const missing = records.filter(v => v === 'unknown').length
+  const low = 4 + records.filter(v => v === 'slow').length
+  const high = low + missing
+  const threshold = inclusive ? 5 : 6 // 클릭 100건에서 5%를 넘으려면 최소 6건이 느려야 합니다.
+  const state = low >= threshold ? 'yes' : high < threshold ? 'no' : 'unknown'
+  byId('fast').textContent = 100 - high
+  byId('slow').textContent = low
+  byId('missing').textContent = missing
+  dots.forEach((dot, i) => {
+    const type = i < 94 ? 'fast' : i < 98 ? 'slow' : records[i-98]
+    dot.className = type === 'slow' ? 'late' : type
+    dot.textContent = type === 'unknown' ? '?' : ''
+  })
+  byId('rate').textContent = (low === high ? low : low + '~' + high) + '%'
+  document.querySelector('.answer').dataset.state = state
+  byId('decision').textContent = {yes:'경보 발송 조건 충족', no:'경보 불필요', unknown:'판단 대기'}[state]
+  const reason = byId('reason')
+  if (!missing) {
+    const rule = inclusive ? '5% 이상' : '5% 초과'
+    const outcome = state === 'yes' ? '충족합니다.' : '충족하지 않습니다.'
+    reason.textContent = '클릭 100건 중 ' + low + '건이 2초를 넘겼습니다. ‘' + rule + '’ 조건을 ' + outcome
+  } else if (state === 'no') {
+    reason.textContent = '남은 한 건이 늦어도 최대 5%입니다. 여기서 멈춰도 됩니다.'
+  } else if (state === 'yes') {
+    reason.textContent = '이미 5건이 늦었습니다. 나머지 한 건은 확인하지 않아도 됩니다.'
+  } else if (missing === 1) {
+    reason.textContent = '남은 한 건을 확인하세요. 2초를 넘겼다면 ' + high + '%로 경보를 보내고, 2초 이내라면 ' + low + '%로 보내지 않습니다.'
+  } else {
+    reason.textContent = inclusive
+      ? '한 건만 2초를 넘겨도 경보를 보냅니다.'
+      : '두 건 모두 2초를 넘겨야 경보를 보냅니다.'
+  }
+}
+form.addEventListener('change', render)
+byId('reset').addEventListener('click', () => { form.reset(); render() })
+render()
+</script>
+</body>
+</html>

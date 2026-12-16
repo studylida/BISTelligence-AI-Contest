@@ -1,61 +1,56 @@
-# 이 데이터로 무엇을 알아낼 수 있을까요?
+# <img src="docs/assets/idea-flow.svg" alt="" width="40" height="25"> Idea Flow
 
-**막연한 아이디어에서 조사할 질문을 찾고, 쓸 만한 기법과 기존 해결책을 비교하고, 우리 조건에서 내릴 수 있는 결정을 정합니다.** 분석 방향만 필요하면 첫 비교 방법까지, 구현이 필요하면 이미 있는 것과 직접 보완할 범위까지 살펴봅니다.
+**Three research skills for Codex and Claude Code.** Start with a rough idea. Decide what to reuse, test, or build.
 
-| 지금 궁금한 것 | 쓸 스킬 | 다음 단계에 넘길 것 |
+[Quick start](#quick-start) · [Comparison](examples/with-skills.md) · [Examples](examples/README.md) · [한국어](hosts/idea-flow/USAGE.md)
+
+> “We have months of monitoring data. Where do we start?”
+
+| Skill | What it does | Example |
 |---|---|---|
-| 뭘 분석해야 판단에 도움이 될까? | [Idea Grill](skills/idea-grill/SKILL.md) | 관측한 값과 판단 대상 사이의 빠진 관계, 조사 질문 |
-| 다른 분야에서는 이 문제를 어떻게 풀었을까? | Open-Scout | 방법별 적용 조건, 기존 구현과 근거 |
-| 이 근거로 실제 결정을 내려도 될까? | [Tech Review](skills/tech-review/SKILL.md) | 가능한 결론과 한계, 대안, 다음 행동과 재검토 조건 |
+| [Idea Grill](skills/idea-grill/SKILL.md) | Clarifies your goal | [Detect slowdowns or diagnose them?](examples/with-skills.md#idea-grill) |
+| [Open-Scout](examples/with-skills.md#open-scout) | Searches across fields | [Can melody matching find sensor patterns?](examples/analysis-method.md) |
+| [Tech Review](skills/tech-review/SKILL.md) | Challenges the evidence | [**0.969 F1** from random guesses?](examples/with-skills.md#tech-review) |
 
-## 한 번에 시작하려면
+## Quick start
 
-[설치 안내](hosts/idea-flow/USAGE.md)에 따라 `idea-flow` 폴더 하나만 복사한 뒤, 아래처럼 평소 하던 질문 앞에 이름을 붙이세요. 쓰는 앱 하나면 충분합니다. 스킬 이름을 생략하면 일반 답변이 나올 수도 있습니다.
+Copy `idea-flow/` from the bundle into your app’s skills folder. Open a new chat. [Build instructions](docs/SKILL_VERSIONS.md#idea-flow)
 
-**Codex** · `$idea-flow 웹 모니터링에 재전송이 늘었어요. 사용자가 실제로 겪는 문제인지 어떻게 분석하면 좋을까요?`
+<details>
+<summary><strong>Source only? Start with a single skill</strong></summary>
 
-**Claude Code** · `/idea-flow 웹 모니터링에 재전송이 늘었어요. 사용자가 실제로 겪는 문제인지 어떻게 분석하면 좋을까요?`
+Copy [idea-grill/](skills/idea-grill/) or [tech-review/](skills/tech-review/) into your app’s skills folder.
 
-Idea Flow는 세 스킬의 지침을 한 번에 읽습니다. 무엇을 한 건으로 셀지 정하고, 쓸 수 있는 방법과 놓치기 쉬운 반례를 살핀 뒤 첫 행동을 제안합니다. 같은 대화에서 새 사실이 생기면 바뀐 조건만 알려 주세요.
-
-각 스킬도 따로 쓸 수 있습니다. [개별 폴더를 함께 담는 방법](docs/SKILL_VERSIONS.md#idea-flow)과 [검증한 범위](docs/STATUS.md)를 참고하세요. Open-Scout은 별도 프로젝트입니다. 기본 지침에는 Python이나 별도 서버가 필요 없습니다. 새 자료를 조사할 때는 허용된 웹 도구를 쓰거나 동봉한 Open-Scout을 Python 3.10 이상으로 실행하세요.
-
-막연한 질문에는 어떤 비교부터 해 볼지, 검토 요청에는 지금 할 일과 그 이유를 먼저 설명합니다. 예를 들어 “정오에 46초째 기다리던 장비가 지금은 값을 보내는지 확인하세요”처럼 바로 행동할 수 있게 씁니다.
-
-팀에 공유할 문서가 필요하면 이미 허용된 글쓰기 도구로 한 번 더 다듬어도 됩니다. 이때 숫자·단위·시점·출처와 판단을 바꾸는 조건을 원래 답과 대조하세요. 기본 스킬은 편집 도구를 자동 호출하지 않습니다.
-
-[스킬별 변경 이력](docs/SKILL_VERSIONS.md)에서 Idea Grill과 Tech Review의 개발 버전을 따로 고를 수 있습니다. 각 파일 첫머리의 `metadata.version`으로 복사해 둔 스킬도 구별할 수 있습니다.
-
-## 원하는 단계부터 시작하세요
-
-예시만 보고 싶다면 그만큼만 요청하세요. Idea Grill은 대화와 제공한 설명을 먼저 살핍니다. 직접 확인할 수 없고 답에 따라 첫 비교가 달라질 때만 묻습니다. [라인 상태 이력 사례](examples/event-history.md)에서 작업 하나를 구분할 수 있느냐에 따라 개발할 일이 어떻게 달라지는지 볼 수 있습니다.
-
-> 모니터링 화면에 보이는 값을 분석해 보고 싶어요. 무엇부터 확인하면 좋을까요?
-
-> 전류 기록에서 예전에 본 파형과 닮은 구간을 찾고 싶어요. 동작 속도는 달라도 되지만 전류가 두 배라면 다른 경우예요. 어떤 기법을 비교할까요?
-
-> 조사한 논문에 ‘가변 길이 검색’이라고 쓰여 있어요. 기준 파형 하나로 더 짧거나 긴 구간도 찾을 수 있다는 뜻인지 검토해 주세요.
-
-> 장비마다 기록 간격이 다르다는 걸 알았어요. 기존 비교에서 무엇을 유지하고 무엇을 다시 봐야 하나요?
-
-같은 대화에서는 확인한 사실을 이어 씁니다. 다른 대화에서는 앞서 만든 메모를 함께 주세요. 선택한 스킬 하나만 써도 됩니다. 스킬이 서로를 강제로 실행하거나 새 버전을 상시 감시하지는 않습니다. [파형 검색 사례](examples/analysis-method.md)에서 같은 ‘유사함’이 다른 분석으로 이어지는 이유를 볼 수 있습니다.
-
-## 어떤 관계를 찾느냐에 따라 조사 방향이 달라집니다
-
-| 처음 아이디어 | AI가 확인할 관계 | 조사와 결정 |
+| Task | Codex | Claude Code |
 |---|---|---|
-| 모니터링 화면에서 진동값이 가끔 비는데 어떻게 분석할까? | 측정한 시각과 판단할 때 실제로 받을 수 있었던 시각이 같은가? | [실시간 알림과 사후 추세](examples/monitoring-decision.md)에 쓸 입력을 구분하고 수신 이력을 재생해 비교합니다. |
-| 가동시간이 가장 긴 설비부터 점검할까? | 화면의 정지 중 어떤 시간이 활동에 해당하는가? | [정지 사유에 따라 순서가 바뀌는 조건](examples/activity-time.md)을 찾아 확인할 구간을 좁힙니다. |
-| 대여 요금 입력을 줄이자 | 대여 시작·반납·이용 구간 중 어느 때의 요금인가? | 시작 시점이 기준이면 거래 당시 시세를 찾는 방법을 재사용합니다. [결정 메모와 검산](examples/rental-decision.md) |
-| 번역 요청을 더 많이 배정하자 | 번역 방향이 맞는 사람에게 오늘 몇 건을 더 맡길 수 있는가? | 요청과 담당자를 한꺼번에 연결하는 최대 유량을 조사합니다. 업무량이 다르면 시간 제약을 다시 봅니다. |
-| 불량이 발생하면 점검할 공정을 좁히자 | 로트가 거친 장비와 당시 공정을 연결할 수 있는가? | 연결이 확인되기 전에는 장비 후보까지만 좁힙니다. [제조 사례](examples/idea-grill.md) |
+| Define the research question | `$idea-grill` | `/idea-grill` |
+| Find existing solutions (separate repo) | `$open-scout` | `/open-scout` |
+| Review a proposal | `$tech-review` | `/tech-review` |
 
-위 사례는 모두 합성 업무입니다. 기존 [검색 실험](examples/search-decision.md)도 같은 건수가 같은 결과를 뜻하는지 확인하는 예로 남겨 두었습니다.
+</details>
 
-## 어디까지 믿어도 될까요?
+**Codex** &nbsp; `~/.agents/skills/`
 
-한 번의 개발 시험에서 AI가 스킬 이름을 지정받지 않고 대여 기준을 묻고, 공개 자료를 조사하고, 미래 요금이 붙는 반례를 찾아 결정을 남겼습니다. 실행 환경에 따라 스킬 선택은 달라질 수 있습니다. [검증 현황](docs/STATUS.md)에 실제 실행과 미확인 사항을 구분했습니다. [이전 버전의 비교](docs/SKILL_COMPARISON.md)에서는 스킬을 제공했을 때 시간과 누적 토큰이 증가했습니다. 이미 조사한 자료가 있으면 해당 자료부터 검토하세요.
+```text
+$idea-flow What can our logs tell us?
+```
 
-**공개 조사에는 일반화한 기술 질문만 보냅니다.** 내부 자료의 존재와 연결 여부는 내부에서 확인하세요. 기본 Markdown 지침에는 자동 비밀 차단 기능이 없습니다. 기밀이나 인증값을 넣지 마세요.
+**Claude Code** &nbsp; `~/.claude/skills/`
 
-원문 사본과 변경 이력, 고정 보고서가 필요하면 전체 저장소에서 “로컬 코어로 상세 검토해 줘”라고 요청하세요. 선택 코어의 기능과 검사 범위는 [설치 안내](docs/INSTALLATION.md), [기존 사례](docs/CORE_EXAMPLES.md), [검증 현황](docs/STATUS.md)에 정리했습니다.
+```text
+/idea-flow What can our logs tell us?
+```
+
+[From question to decision](examples/event-history.md) (KO) · [Actual replies](examples/web-alert.md) (KO)
+
+<details>
+<summary><strong>What you need</strong></summary>
+
+- Run all three skills with one prompt in either app, or use each skill on its own.
+- Bring your own sources or use an approved web tool. The optional collector requires Python 3.10+.
+- When a condition changes, share the update in the same chat. In a new chat, include the earlier decision and its evidence.
+- Automatic selection varies. See [observed behavior](docs/STATUS.md), [earlier comparisons](docs/SKILL_COMPARISON.md) and the [optional local archive](docs/INSTALLATION.md).
+
+</details>
+
+Use public search terms only. The skill instructions cannot block sensitive data automatically.
